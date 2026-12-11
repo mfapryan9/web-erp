@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ERP ChokDee × JAPUNDA · PT Megah Abadi
 
-## Getting Started
+Prototype fase Realization dari Business Blueprint ERP PT Megah Abadi (manufaktur perhiasan emas dan perak).
+Satu aplikasi web dan satu basis data untuk empat modul:
 
-First, run the development server:
+| Modul | Kelompok | Isi |
+| --- | --- | --- |
+| MM · Material Management | JAPUNDA | Master material (kode otomatis, dual UOM), MR, PR + approval, PO + monitoring, GR + QC incoming, lot/serial, transfer, stock opname |
+| PP · Production Planning | JAPUNDA | BOM berbasis berat (sampel → aktif), work center & routing, forecast/MPS, MRP, CRP, SPK dengan konfirmasi berat & susut per operasi, QC, FG berserial |
+| SD · Sales & Distribution | ChokDee | Sales order dengan scan serial dan harga otomatis (berat × harga/gram + ongkos + batu), cek kredit, pesanan khusus ke PP, pengiriman/GI, faktur, retur |
+| FI · Financial Accounting | ChokDee | Jurnal otomatis dari SD/MM/PP, piutang + umur piutang, hutang + 3-way matching, jurnal manual, neraca saldo, neraca & laba rugi per cabang |
+
+Antarmuka INT-01 sampai INT-08 dari kedua laporan dicatat di menu **Log integrasi**. INT-02 dan INT-03 juga tersedia sebagai REST API:
+`GET /api/int/stok-fg?lokasi=WH-MKT` dan `GET /api/int/spk-status?so=SO-0001`.
+
+## Teknologi
+
+Next.js 16 (App Router, Server Actions), Tailwind CSS 4, PostgreSQL di Neon, hosting di Vercel (region Singapura).
+
+## Menjalankan di komputer sendiri
 
 ```bash
+npm install
+vercel env pull .env.local      # mengambil DATABASE_URL dari Vercel/Neon
+# tambahkan SESSION_SECRET="<teks acak panjang>" ke .env.local
+npm run db:setup                # PERINGATAN: menghapus dan mengisi ulang seluruh data
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Akun demo (password `megah123`): `admin`, `manager`, `purchasing`, `gudang`, `ppic`, `produksi`, `sales`, `keuangan`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Struktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/(erp)/mm, pp, sd, fi, master   halaman dan server action per modul
+app/api/int/                       REST API integrasi (INT-02, INT-03)
+lib/erp.ts                         penomoran dokumen, posting jurnal, log integrasi
+db/schema.sql, db/seed.sql         skema dan data awal
+```

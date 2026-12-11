@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { q } from "@/lib/db";
+import { date, idr, today } from "@/lib/fmt";
+import { ActionForm } from "@/components/action-form";
+import { Badge, Card, Empty, Field, IntTag, PageHeader } from "@/components/ui";
+import { manualJournal } from "../actions";
+
+export const metadata: Metadata = { title: "Jurnal umum" };
+
+const SOURCES = [["", "Semua"], ["SD", "SD"], ["MM", "MM"], ["PP", "PP"], ["FI", "FI"], ["OPENING", "Saldo awal"]];
+
+export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal">) {
+  const sp = await searchParams;
+  const src = typeof sp.src === "string" ? sp.src : "";
+  const [heads, lines, accounts] = await Promise.all([
+    q<{ id: number; no: string; jdate: string; source: string; ref_doc: string | null; int_code: string | null; branch: string; memo: string | null; user_name: string | null }>(
+      "select * from journal where ($1='' or source=$1) order by id desc limit 60", [src]),
+    q<{ journal_id: number; account_code: string; name: string; debit: number; credit: number }>(
+      `select jl.journal_id, jl.account_code, a.name, jl.debit, jl.credit from journal_line jl join account a on a.code=jl.account_code
+       where jl.journal_id in (select id from journal where ($1='' or source=$1) order by id desc limit 60) order by jl.id`, [src]),
+    q<{ code: string; name: string }>("select code, name from account order by code"),
+  ]);
+
+  return (
+    <>
+      <PageHeader
+        module="FI · General Ledger"
+        tcode="FBL3N / FB50"
+        title="Jurnal umum"
+        desc="Jurnal otomatis dari SD, MM, dan PP tercatat bersama kode antarmukanya, sehingga setiap baris dapat ditelusuri ke dokumen sumber. Jurnal non-otomatis diinput lewat form di kanan."
+      />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {SOURCES.map(([k, l]) => (
+          <Link key={k} href={k ? `/fi/jurnal?src=${k}` : "/fi/jurnal"} className={`btn btn-sm ${src === k ? "btn-primary" : ""}`}>{l}</Link>
+        ))}
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+        <Card title="Jurnal terakhir" flush>
+          {heads.length === 0 ? (
+            <Empty>Belum ada jurnal.</Empty>
+          ) : (
+            <div className="divide-y divide-line">
+              {heads.map((h) => {
+                const ls = lines.filter((l) => l.journal_id === h.id);
+                return (
+                  <div key={h.id} className="px-4 py-3">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12.5px]">
+                      <span className="code font-medium">{h.no}</span>
+                      <span className="text-muted">{date(h.jdate)}</span>
+                      <Badge tone="neutral">{h.source}</Badge>
+                      {h.int_code && <IntTag code={h.int_code} />}
+                      <span className="code text-muted">{h.ref_doc}</span>
+                      <span className="text-muted">· {h.branch}</span>
+                      <span className="ml-auto text-muted">{h.memo}</span>
+                    </div>
+                    <table className="w-full text-[12.5px]">
+                      <tbody>
+                        {ls.map((l, i) => (
+                          <tr key={i}>
+                            <td className={`py-0.5 ${Number(l.credit) ? "pl-8" : ""}`}>
+                              <span className="code text-muted">{l.account_code}</span> {l.name}
+                            </td>
+                            <td className="w-36 py-0.5 text-right tabular-nums">{Number(l.debit) ? idr(l.debit) : ""}</td>
+                            <td className="w-36 py-0.5 text-right tabular-nums">{Number(l.credit) ? idr(l.credit) : ""}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card title="Jurnal manual (FB50)">
+          <ActionForm action={manualJournal} submit="Posting jurnal">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Tanggal"><input type="date" name="date" className="inp" defaultValue={today()} /></Field>
+              <Field label="Cabang">
+                <select name="branch" className="inp">
+                  <option>PUSAT</option><option>CABANG-SBY</option><option>EVENT</option>
+                </select>
+              </Field>
+            </div>
+            <Field label="Keterangan"><input name="memo" className="inp" placeholder="Beban sewa toko Desember" required /></Field>
+            <div className="space-y-2">
+              <div className="grid grid-cols-[1fr_90px_90px] gap-2 text-[11.5px] font-medium text-muted"><span>Akun</span><span>Debit</span><span>Kredit</span></div>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="grid grid-cols-[1fr_90px_90px] gap-2">
+                  <select name="acc" className="inp" defaultValue={i === 0 ? "6102" : i === 1 ? "1102" : ""}>
+                    <option value="">–</option>
+                    {accounts.map((a) => <option key={a.code} value={a.code}>{a.code} {a.name}</option>)}
+                  </select>
+                  <input name="debit" className="inp text-right" inputMode="numeric" />
+                  <input name="credit" className="inp text-right" inputMode="numeric" />
+                </div>
+              ))}
+            </div>
+          </ActionForm>
+        </Card>
+      </div>
+    </>
+  );
+}

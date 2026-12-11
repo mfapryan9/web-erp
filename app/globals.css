@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-paper: #f5f4ef;
+  --color-panel: #ffffff;
+  --color-line: #e2dfd6;
+  --color-line-strong: #cbc6b8;
+  --color-ink: #1d1c19;
+  --color-muted: #6e6a60;
+  --color-faint: #9a958a;
+  --color-accent: #1e4d3f;
+  --color-accent-hover: #163a2f;
+  --color-accent-soft: #e5eee9;
+  --color-gold: #8a6514;
+  --color-gold-soft: #f6eedb;
+  --color-ok: #1f6a3c;
+  --color-ok-soft: #e4f1e7;
+  --color-warn: #96550a;
+  --color-warn-soft: #fbf0db;
+  --color-bad: #a1281c;
+  --color-bad-soft: #fae7e3;
+  --color-info: #2a4d82;
+  --color-info-soft: #e7edf7;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  font-size: 14px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+@layer components {
+  .card {
+    @apply rounded-md border border-line bg-panel;
+  }
+  .card-h {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
+  }
+  .card-t {
+    @apply text-[13px] font-semibold tracking-tight;
+  }
+  .card-b {
+    @apply p-4;
+  }
+
+  .lbl {
+    @apply mb-1 block text-[12px] font-medium text-muted;
+  }
+  .inp {
+    @apply h-8 w-full rounded border border-line-strong bg-white px-2 text-[13px] outline-none transition-colors placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/15;
+  }
+  textarea.inp {
+    @apply h-auto py-1.5;
+  }
+
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded border border-line-strong bg-white px-3 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:bg-paper disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-white hover:bg-accent-hover;
+  }
+  .btn-danger {
+    @apply border-bad/40 text-bad hover:bg-bad-soft;
+  }
+  .btn-sm {
+    @apply h-7 px-2.5 text-[12px];
+  }
+
+  .tbl {
+    @apply w-full border-collapse text-[13px];
+  }
+  .tbl th {
+    @apply border-b border-line bg-paper/60 px-3 py-2 text-left text-[11.5px] font-semibold tracking-wide whitespace-nowrap text-muted uppercase;
+  }
+  .tbl td {
+    @apply border-b border-line px-3 py-2 align-middle;
+  }
+  .tbl tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .tbl tbody tr:hover td {
+    @apply bg-paper/50;
+  }
+  .tbl .r {
+    @apply text-right tabular-nums;
+  }
+  .tbl tfoot td {
+    @apply border-t border-line-strong bg-paper/60 px-3 py-2 font-semibold;
+  }
+
+  .code {
+    @apply font-mono text-[12px] text-ink;
+  }
+  .muted {
+    @apply text-muted;
+  }
+
+  .msg-err {
+    @apply rounded border border-bad/25 bg-bad-soft px-2 py-1 text-[12.5px] text-bad;
+  }
+  .msg-ok {
+    @apply rounded border border-ok/25 bg-ok-soft px-2 py-1 text-[12.5px] text-ok;
+  }
+
+  .link {
+    @apply font-medium text-accent underline-offset-2 hover:underline;
+  }
 }
