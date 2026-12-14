@@ -31,7 +31,7 @@ export default async function BomPage() {
         desc="Berat FG dihitung dari komposisi komponen: berat logam ditambah berat batu (1 karat = 0,2 gram). Produk baru dibuat sebagai BOM sampel, diproduksi lewat SPK sampel, lalu berat aktualnya dipakai untuk menetapkan BOM aktif."
       />
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar BOM" flush>
           <table className="tbl">
             <thead>
@@ -57,7 +57,7 @@ export default async function BomPage() {
                     </td>
                     <td>
                       v{b.version}
-                      <div className="text-[11.5px] text-faint">{date(b.created_at)}</div>
+                      <div className="text-[12px] text-faint">{date(b.created_at)}</div>
                     </td>
                     <td className="r">{n(b.metal_g, "g")}</td>
                     <td className="r">{Number(b.stone_ct) ? n(b.stone_ct, "ct") : "–"}</td>
@@ -96,7 +96,7 @@ export default async function BomPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-1.5 text-[11.5px] text-faint">Logam diisi gram, batu dan komponen diisi pcs. Kolom ct untuk total karat batu.</p>
+              <p className="mt-1.5 text-[12px] text-faint">Logam diisi gram, batu dan komponen diisi pcs. Kolom ct untuk total karat batu.</p>
             </div>
             <Field label="Catatan desain">
               <input name="note" className="inp" />

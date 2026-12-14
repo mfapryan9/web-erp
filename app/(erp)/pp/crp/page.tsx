@@ -73,7 +73,7 @@ export default async function CrpPage() {
         </table>
       </Card>
 
-      <Card className="mt-5" title="Jadwal SPK aktif" flush>
+      <Card className="mt-4" title="Jadwal SPK aktif" flush>
         <table className="tbl">
           <thead><tr><th>SPK</th><th>Produk</th><th className="r">Qty</th><th className="r">Sisa beban</th><th>Status</th><th>Jatuh tempo</th><th>Jadwal ulang</th></tr></thead>
           <tbody>

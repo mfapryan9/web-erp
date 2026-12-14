@@ -1,99 +1,142 @@
 @import "tailwindcss";
 
+/* Nilai mengikuti design.md §9; nama token lama dipertahankan agar seluruh halaman ikut berubah. */
 @theme {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  --color-paper: #f5f4ef;
-  --color-panel: #ffffff;
-  --color-line: #e2dfd6;
-  --color-line-strong: #cbc6b8;
-  --color-ink: #1d1c19;
-  --color-muted: #6e6a60;
-  --color-faint: #9a958a;
-  --color-accent: #1e4d3f;
-  --color-accent-hover: #163a2f;
-  --color-accent-soft: #e5eee9;
-  --color-gold: #8a6514;
-  --color-gold-soft: #f6eedb;
-  --color-ok: #1f6a3c;
-  --color-ok-soft: #e4f1e7;
-  --color-warn: #96550a;
-  --color-warn-soft: #fbf0db;
-  --color-bad: #a1281c;
-  --color-bad-soft: #fae7e3;
-  --color-info: #2a4d82;
-  --color-info-soft: #e7edf7;
-}
+  /* Brand */
+  --color-forest: #0b2a1c;
+  --color-forest-2: #123a28;
+  --color-lime: #a6e03a;
+  --color-lime-soft: #eef8d6;
+  --color-action: #3e7c66;
+  --color-action-hover: #356d59;
+  --color-on-dark-muted: #a7b5ad;
+  --color-orange: #f2a65a;
 
-html {
-  font-size: 14px;
+  /* Netral */
+  --color-paper: #f6f7f5;
+  --color-panel: #ffffff;
+  --color-line: #e5e7e3;
+  --color-line-strong: #d9dcd6;
+  --color-divider: #eceeea;
+  --color-ink: #141414;
+  --color-muted: #6b706b;
+  --color-faint: #9aa09a;
+  --color-accent: #2f6b55;
+  --color-accent-hover: #356d59;
+  --color-accent-soft: #eef8d6;
+  --color-gold: #123a28;
+  --color-gold-soft: #eef8d6;
+
+  /* Status */
+  --color-ok: #2e8b57;
+  --color-ok-soft: #e6f4ec;
+  --color-warn: #e0a100;
+  --color-warn-soft: #fff6db;
+  --color-bad: #d64545;
+  --color-bad-soft: #fdecec;
+  --color-info: #2f6b55;
+  --color-info-soft: #e7f0ec;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 20, 0.04);
+  --shadow-card-hover: 0 4px 16px rgba(16, 24, 20, 0.06);
+  --shadow-popover: 0 8px 24px rgba(16, 24, 20, 0.1);
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-panel);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
   font-feature-settings: "tnum" 1;
+}
+
+a, button, input, select, textarea, summary, label {
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+:where(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(47, 107, 85, 0.2);
+}
+
+.on-dark :where(a, button, summary):focus-visible {
+  box-shadow: 0 0 0 3px rgba(166, 224, 58, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #141414; }
+  @page { size: A4 portrait; margin: 12mm; }
 }
 
 @layer components {
   .card {
-    @apply rounded-md border border-line bg-panel;
+    @apply rounded-[20px] border border-line bg-panel;
   }
   .card-h {
-    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
+    @apply flex items-center justify-between gap-3 border-b border-divider px-6 py-4;
   }
   .card-t {
-    @apply text-[13px] font-semibold tracking-tight;
+    @apply text-[18px] leading-[26px] font-medium;
   }
   .card-b {
-    @apply p-4;
+    @apply p-6;
   }
 
   .lbl {
-    @apply mb-1 block text-[12px] font-medium text-muted;
+    @apply mb-1.5 block text-[13px] leading-[18px] font-medium text-ink;
   }
   .inp {
-    @apply h-8 w-full rounded border border-line-strong bg-white px-2 text-[13px] outline-none transition-colors placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/15;
+    @apply h-11 w-full rounded-[10px] border border-line bg-white px-3 text-[14px] outline-none placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-paper disabled:text-faint;
   }
   textarea.inp {
-    @apply h-auto py-1.5;
+    @apply h-auto py-2.5;
   }
 
   .btn {
-    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded border border-line-strong bg-white px-3 text-[13px] font-medium whitespace-nowrap text-ink transition-colors hover:bg-paper disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-white px-5 text-[14px] font-medium whitespace-nowrap text-ink hover:bg-paper active:translate-y-px active:bg-divider disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
-    @apply border-accent bg-accent text-white hover:bg-accent-hover;
+    @apply border-action bg-action text-white hover:bg-action-hover active:bg-accent;
   }
   .btn-danger {
     @apply border-bad/40 text-bad hover:bg-bad-soft;
   }
   .btn-sm {
-    @apply h-7 px-2.5 text-[12px];
+    @apply h-9 px-4 text-[13px];
   }
 
   .tbl {
-    @apply w-full border-collapse text-[13px];
+    @apply w-full border-collapse text-[14px];
   }
   .tbl th {
-    @apply border-b border-line bg-paper/60 px-3 py-2 text-left text-[11.5px] font-semibold tracking-wide whitespace-nowrap text-muted uppercase;
+    @apply h-11 border-b border-divider bg-paper px-4 text-left text-[13px] font-medium whitespace-nowrap text-muted;
   }
   .tbl td {
-    @apply border-b border-line px-3 py-2 align-middle;
+    @apply h-[52px] border-b border-divider px-4 py-2 align-middle;
   }
   .tbl tbody tr:last-child td {
     @apply border-b-0;
   }
   .tbl tbody tr:hover td {
-    @apply bg-paper/50;
+    @apply bg-paper;
   }
   .tbl .r {
     @apply text-right tabular-nums;
   }
   .tbl tfoot td {
-    @apply border-t border-line-strong bg-paper/60 px-3 py-2 font-semibold;
+    @apply border-t border-line-strong bg-paper px-4 py-2 font-semibold;
   }
 
   .code {
@@ -104,10 +147,10 @@ body {
   }
 
   .msg-err {
-    @apply rounded border border-bad/25 bg-bad-soft px-2 py-1 text-[12.5px] text-bad;
+    @apply rounded-[10px] bg-bad-soft px-3 py-1.5 text-[13px] text-bad;
   }
   .msg-ok {
-    @apply rounded border border-ok/25 bg-ok-soft px-2 py-1 text-[12.5px] text-ok;
+    @apply rounded-[10px] bg-ok-soft px-3 py-1.5 text-[13px] text-ok;
   }
 
   .link {

@@ -9,26 +9,30 @@ function Nav({ path }: { path: string }) {
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
   return (
-    <nav className="flex flex-col gap-5 px-3 py-4 text-[13px]">
-      {NAV.map((g) => (
-        <div key={g.key}>
-          <div className="mb-1 flex items-baseline justify-between px-2">
-            <span className="text-[11px] font-semibold tracking-wider text-faint uppercase">{g.title}</span>
-            {g.owner && <span className="text-[10.5px] text-faint">{g.owner}</span>}
+    <nav className="flex flex-col pb-6" aria-label="Menu modul">
+      {NAV.map((g, gi) => (
+        <div key={g.key} className={gi ? "mt-4 border-t border-white/12 pt-4" : ""}>
+          <div className="mb-2 flex items-baseline justify-between px-6">
+            <span className="text-[12px] leading-4 font-medium tracking-[0.08em] text-on-dark-muted uppercase">{g.title}</span>
+            {g.owner && <span className="text-[11px] text-on-dark-muted">{g.owner}</span>}
           </div>
           <ul>
             {g.items.map((it) => {
               const on = active(it.href);
               return (
-                <li key={it.href}>
+                <li key={it.href} className="relative">
+                  {on && <span className="absolute top-1/2 left-0 h-8 w-1 -translate-y-1/2 rounded-r bg-lime" aria-hidden />}
                   <Link
                     href={it.href}
-                    className={`flex items-center justify-between gap-2 rounded px-2 py-[5px] ${
-                      on ? "bg-accent-soft font-medium text-accent" : "text-ink/85 hover:bg-paper"
+                    aria-current={on ? "page" : undefined}
+                    // Menutup drawer mobile (<details>) setelah pindah halaman.
+                    onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
+                    className={`mx-3 flex min-h-10 items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-[14px] ${
+                      on ? "font-medium text-white" : "text-white/80 hover:bg-white/6 hover:text-white"
                     }`}
                   >
                     <span className="truncate">{it.label}</span>
-                    {it.tcode && <span className={`font-mono text-[10.5px] ${on ? "text-accent/70" : "text-faint"}`}>{it.tcode}</span>}
+                    {it.tcode && <span className={`font-mono text-[11px] ${on ? "text-lime" : "text-on-dark-muted"}`}>{it.tcode}</span>}
                   </Link>
                 </li>
               );

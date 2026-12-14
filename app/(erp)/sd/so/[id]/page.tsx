@@ -55,7 +55,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
       </PageHeader>
 
       {so.status !== "CANCELLED" && (
-        <ol className="mb-5 grid grid-cols-5 overflow-hidden rounded-md border border-line bg-panel text-[12.5px]">
+        <ol className="mb-6 grid grid-cols-5 overflow-x-auto rounded-[20px] border border-line bg-panel text-[13px]">
           {["Draft", "Dikonfirmasi", "Dikirim (GI)", "Difakturkan", "Lunas"].map((label, i) => (
             <li key={label} className={`border-r border-line px-3 py-2 last:border-0 ${i <= step ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}>
               <span className="mr-1.5 font-mono text-[11px]">{i + 1}</span>{label}
@@ -64,8 +64,8 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
         </ol>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-4">
           <Card title="Barang" aside={<span className="text-ink">Total <b>{idr(so.total)}</b></span>} flush>
             <table className="tbl">
               <thead>
@@ -145,7 +145,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card title="Langkah berikutnya">
             {so.status === "DRAFT" && (
               <div className="space-y-3">
@@ -230,7 +230,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11.5px] text-faint">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu.</p>
+            <p className="mt-2 text-[12px] text-faint">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu.</p>
           </Card>
         </div>
       </div>

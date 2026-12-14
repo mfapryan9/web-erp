@@ -44,7 +44,7 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
         ))}
       </PageHeader>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card title={`Master production schedule · ${period}`} flush>
           <ActionForm action={saveForecast} submit="Simpan forecast" tone="default" className="pb-4 [&>div:last-child]:px-4">
             <input type="hidden" name="period" value={period} />
@@ -62,7 +62,7 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
               {families.map((f) => (
                 <tbody key={f}>
                   <tr>
-                    <td colSpan={6} className="bg-paper/70 text-[11.5px] font-semibold tracking-wider text-muted uppercase">Family {f}</td>
+                    <td colSpan={6} className="bg-paper/70 text-[12px] font-semibold tracking-wider text-muted uppercase">Family {f}</td>
                   </tr>
                   {rows.filter((r) => r.family === f).map((r) => {
                     const net = Math.max(0, r.fc - r.stock - r.open_spk);
@@ -89,7 +89,7 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
           </ActionForm>
         </Card>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card title="Jalankan MRP">
             <p className="mb-3 text-[13px] text-muted">
               Membuat SPK planned untuk pesanan SO dan kebutuhan bersih forecast <b className="text-ink">{period}</b>, lalu mengirim kekurangan material ke MM sebagai MR.
@@ -97,7 +97,7 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
             <ActionForm action={runMRP} submit={`Jalankan MRP ${period}`}>
               <input type="hidden" name="period" value={period} />
             </ActionForm>
-            <div className="mt-4 flex gap-2 border-t border-line pt-3 text-[12.5px]">
+            <div className="mt-4 flex gap-2 border-t border-line pt-3 text-[13px]">
               <Link href="/pp/spk" className="link">Lihat SPK</Link>·<Link href="/mm/mr" className="link">Lihat MR</Link>·<Link href="/pp/crp" className="link">Cek kapasitas</Link>
             </div>
           </Card>

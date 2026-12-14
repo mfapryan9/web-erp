@@ -14,7 +14,7 @@ function Section({ title, rows, total }: { title: string; rows: Acc[]; total?: s
   const sum = rows.reduce((s, r) => s + r.bal, 0);
   return (
     <>
-      <tr><td colSpan={2} className="bg-paper/70 text-[11.5px] font-semibold tracking-wider text-muted uppercase">{title}</td></tr>
+      <tr><td colSpan={2} className="bg-paper/70 text-[12px] font-semibold tracking-wider text-muted uppercase">{title}</td></tr>
       {rows.map((r) => (
         <tr key={r.code}>
           <td className="pl-6"><span className="code text-muted">{r.code}</span> {r.name}</td>
@@ -58,7 +58,7 @@ export default async function LaporanFIPage({ searchParams }: PageProps<"/fi/lap
         ))}
       </PageHeader>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Laba rugi" flush>
           <table className="tbl">
             <tbody>

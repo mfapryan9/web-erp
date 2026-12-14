@@ -36,7 +36,7 @@ export default async function POPage() {
         <Link href="/mm/gr" className="btn btn-primary">Terima barang (GR)</Link>
       </PageHeader>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="PO terbuka" value={open.length} />
         <Stat label="Terlambat dari vendor" value={late.length} tone={late.length ? "bad" : undefined} />
         <Stat label="Jatuh tempo ≤ 3 hari" value={soon.length} tone={soon.length ? "warn" : undefined} />
@@ -70,7 +70,7 @@ export default async function POPage() {
                   <tr key={r.id}>
                     <td>
                       <div className="code">{r.no}</div>
-                      <div className="text-[11.5px] text-faint">{r.pr_no ?? "–"} · {date(r.created_at)}</div>
+                      <div className="text-[12px] text-faint">{r.pr_no ?? "–"} · {date(r.created_at)}</div>
                     </td>
                     <td>{r.vname}</td>
                     <td>

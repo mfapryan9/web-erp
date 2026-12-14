@@ -26,7 +26,7 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
         <a href="/api/int/spk-status" className="btn" target="_blank">GET /api/int/spk-status</a>
       </PageHeader>
 
-      <div className="mb-5 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-line bg-line md:grid-cols-3">
         {Object.keys(INT_DIR).map((k) => {
           const c = counts.find((x) => x.code === k);
           return (
@@ -35,8 +35,8 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
                 <span className="code font-semibold">{k}</span>
                 <span className="text-[12px] text-muted">{INT_DIR[k]}</span>
               </div>
-              <div className="mt-0.5 text-[12.5px]">{INT_DESC[k]}</div>
-              <div className="mt-1 text-[11.5px] text-faint">{c ? `${c.c} pesan · terakhir ${datetime(c.last)}` : "belum ada"}</div>
+              <div className="mt-0.5 text-[13px]">{INT_DESC[k]}</div>
+              <div className="mt-1 text-[12px] text-faint">{c ? `${c.c} pesan · terakhir ${datetime(c.last)}` : "belum ada"}</div>
             </Link>
           );
         })}
@@ -52,9 +52,9 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="text-[12px] whitespace-nowrap text-muted">{datetime(r.created_at)}<div>{r.user_name}</div></td>
-                  <td><span className="code font-medium">{r.code}</span><div className="text-[11.5px] text-muted">{r.direction}</div></td>
+                  <td><span className="code font-medium">{r.code}</span><div className="text-[12px] text-muted">{r.direction}</div></td>
                   <td className="code">{r.ref_doc}</td>
-                  <td><pre className="max-w-[640px] overflow-x-auto font-mono text-[11.5px] whitespace-pre-wrap text-muted">{JSON.stringify(r.payload)}</pre></td>
+                  <td><pre className="max-w-[640px] overflow-x-auto font-mono text-[12px] whitespace-pre-wrap text-muted">{JSON.stringify(r.payload)}</pre></td>
                 </tr>
               ))}
             </tbody>

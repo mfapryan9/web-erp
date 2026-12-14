@@ -26,16 +26,16 @@ export default async function HargaPage() {
         title="Harga emas & perak per gram"
         desc="Admin memperbarui harga harian. Harga jual FG dihitung otomatis: berat × harga per gram sesuai kadar + ongkos pembuatan + harga batu. Riwayat harga disimpan untuk audit."
       />
-      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         {cur.map((p) => (
           <div key={`${p.metal}${p.kadar}`} className="card px-4 py-3">
             <div className="text-[12px] text-muted">{label(p.metal, p.kadar)}</div>
-            <div className="mt-1 text-[22px] font-semibold tabular-nums">{idr(p.price_per_gram)}<span className="text-[13px] font-normal text-muted">/g</span></div>
+            <div className="mt-1 text-[24px] font-medium tabular-nums">{idr(p.price_per_gram)}<span className="text-[13px] font-normal text-muted">/g</span></div>
             <div className="text-[12px] text-muted">berlaku {date(p.valid_from)}</div>
           </div>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Riwayat perubahan" flush>
           <table className="tbl">
             <thead><tr><th>Berlaku</th><th>Logam</th><th className="r">Harga/g</th><th>Oleh</th></tr></thead>

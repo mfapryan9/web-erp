@@ -23,7 +23,7 @@ export default async function ReturPage() {
         title="Retur penjualan"
         desc={<>Retur dicatat dengan memindai serial. Stok dikembalikan ke lokasi penjualan lewat MM (<IntTag code="INT-04" />), nota kredit membentuk jurnal retur, dan harga pokoknya dikembalikan ke persediaan barang jadi.</>}
       />
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Nota kredit" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada retur.</Empty>
@@ -36,7 +36,7 @@ export default async function ReturPage() {
                     <td className="code">{r.no}</td>
                     <td><div className="code">{r.sn}</div><div className="code text-[11px] text-muted">{r.mcode}</div></td>
                     <td><div className="code">{r.so_no}</div><div className="text-[12px] text-muted">{r.cname}</div></td>
-                    <td className="text-[12.5px]">{r.reason ?? "–"}</td>
+                    <td className="text-[13px]">{r.reason ?? "–"}</td>
                     <td className="r">{idr(r.amount)}</td>
                     <td className="text-[12px] text-muted">{r.user_name} · {datetime(r.created_at)}</td>
                   </tr>

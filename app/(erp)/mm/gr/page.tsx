@@ -46,7 +46,7 @@ export default async function GRPage() {
                 <div key={p.id} className="grid gap-4 px-4 py-4 lg:grid-cols-[260px_1fr]">
                   <div>
                     <div className="code text-[13px] font-medium">{p.no}</div>
-                    <div className="text-[12.5px]">{p.vname}</div>
+                    <div className="text-[13px]">{p.vname}</div>
                     <div className="mt-1 text-[12px] text-muted">
                       <span className="code">{p.mcode}</span> · {p.mname}
                     </div>
@@ -83,7 +83,7 @@ export default async function GRPage() {
         )}
       </Card>
 
-      <Card className="mt-5" title="Riwayat goods receipt" flush>
+      <Card className="mt-4" title="Riwayat goods receipt" flush>
         {hist.length === 0 ? (
           <Empty>Belum ada penerimaan.</Empty>
         ) : (
@@ -108,11 +108,11 @@ export default async function GRPage() {
                   <td className="code">{g.mcode}</td>
                   <td className="r">
                     {n(g.qty, g.base_uom)}
-                    {Number(g.carat) > 0 && <div className="text-[11.5px] text-muted">{n(g.carat, "ct")}</div>}
+                    {Number(g.carat) > 0 && <div className="text-[12px] text-muted">{n(g.carat, "ct")}</div>}
                   </td>
                   <td>
                     <Badge s={g.qc} />
-                    {g.qc_note && <div className="text-[11.5px] text-faint">{g.qc_note}</div>}
+                    {g.qc_note && <div className="text-[12px] text-faint">{g.qc_note}</div>}
                   </td>
                   <td className="code">{g.lot_code ?? "–"}</td>
                   <td className="r">{idr(g.value)}</td>

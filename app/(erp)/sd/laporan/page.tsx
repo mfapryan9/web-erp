@@ -56,13 +56,13 @@ export default async function LaporanPage() {
         title="Analisis penjualan"
         desc="Penjualan yang sudah dikirim, per lokasi, produk, dan pelanggan. Data langsung dari transaksi toko pusat, cabang, dan event tanpa rekap manual."
       />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Penjualan bersih" value={idr(rev)} sub={`${pcs} pcs terjual`} />
         <Stat label="Margin kotor" value={idr(rev - cost)} sub={rev ? pct(((rev - cost) / rev) * 100) : "–"} />
         <Stat label="Piutang terbuka" value={idr(ar[0].open)} href="/fi/ar" />
         <Stat label="Piutang lewat jatuh tempo" value={idr(ar[0].overdue)} tone={Number(ar[0].overdue) ? "bad" : undefined} href="/fi/ar" />
       </div>
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Per lokasi / kanal" flush><AggTable rows={byLoc} head="Lokasi" /></Card>
         <Card title="Per pelanggan" flush><AggTable rows={byCust} head="Pelanggan" /></Card>
         <Card title="Per produk" flush className="xl:col-span-2"><AggTable rows={byProd} head="Produk" /></Card>

@@ -63,8 +63,8 @@ export default async function TelusurPage({ searchParams }: PageProps<"/sd/telus
       ) : !lot ? (
         <Card><Empty>Serial <span className="code">{sn}</span> tidak ditemukan.</Empty></Card>
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[1fr_1.2fr]">
-          <div className="space-y-5">
+        <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
+          <div className="space-y-4">
             <Card title={lot.code} aside={<Badge s={lot.status} />}>
               <dl className="grid grid-cols-[120px_1fr] gap-y-1.5 text-[13px]">
                 <dt className="text-muted">Produk</dt><dd><span className="code">{lot.mcode}</span> · {lot.mname}</dd>
@@ -92,9 +92,9 @@ export default async function TelusurPage({ searchParams }: PageProps<"/sd/telus
                   <tbody>
                     {inputs.map((i, k) => (
                       <tr key={k}>
-                        <td><div className="code">{i.lot_code}</div><div className="text-[11.5px] text-muted">{i.mcode}</div></td>
+                        <td><div className="code">{i.lot_code}</div><div className="text-[12px] text-muted">{i.mcode}</div></td>
                         <td className="r">{Number(i.weight_gr) ? n(i.weight_gr, "g") : n(i.qty, "pcs")}</td>
-                        <td><div className="code text-[11.5px]">{i.po_no ? `${i.po_no} / ${i.gr_no}` : "saldo awal"}</div><div className="text-[12px] text-muted">{i.vname ?? "–"}</div></td>
+                        <td><div className="code text-[12px]">{i.po_no ? `${i.po_no} / ${i.gr_no}` : "saldo awal"}</div><div className="text-[12px] text-muted">{i.vname ?? "–"}</div></td>
                       </tr>
                     ))}
                   </tbody>
@@ -103,7 +103,7 @@ export default async function TelusurPage({ searchParams }: PageProps<"/sd/telus
             </Card>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-4">
             <Card title="Penjualan (SD)" flush>
               {sales.length === 0 ? (
                 <Empty>Belum pernah dijual.</Empty>

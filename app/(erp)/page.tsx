@@ -86,7 +86,7 @@ export default async function Dashboard() {
         desc="Ringkasan operasional PT Megah Abadi dari satu basis data: material, produksi, penjualan, dan keuangan."
       />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <Stat label={`Penjualan ${month}`} value={idr(k?.sales)} href="/sd/laporan" />
         <Stat label="Piutang terbuka" value={idr(k?.ar)} href="/fi/ar" />
         <Stat label="Nilai persediaan" value={idr(k?.inv)} href="/mm/stok" />
@@ -95,17 +95,17 @@ export default async function Dashboard() {
         <Stat label="Susut produksi" value={susutPct ? pct(susutPct, 2) : "–"} sub={Number(k?.susut) ? `${n(Number(k?.susut).toFixed(2), "g")} dari SPK selesai` : "belum ada SPK selesai"} href="/pp/spk?s=CLOSED" />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <Card title="Perlu tindakan Anda" aside={mine.length ? `${mine.length} antrean` : undefined} flush>
           {mine.length === 0 ? (
-            <p className="px-4 py-6 text-[13px] text-muted">Tidak ada antrean untuk peran Anda.</p>
+            <p className="px-6 py-8 text-[14px] text-muted">Tidak ada antrean untuk peran Anda.</p>
           ) : (
             <ul className="divide-y divide-line">
               {mine.map((x) => (
                 <li key={x.label}>
-                  <Link href={x.href} className="flex items-center justify-between px-4 py-2.5 text-[13px] hover:bg-paper">
+                  <Link href={x.href} className="flex min-h-11 items-center justify-between px-6 py-2.5 text-[14px] hover:bg-paper">
                     <span>{x.label}</span>
-                    <span className="min-w-7 rounded bg-accent-soft px-1.5 text-center font-semibold text-accent tabular-nums">{x.count}</span>
+                    <span className="inline-flex h-[18px] min-w-6 items-center justify-center rounded-full bg-lime px-1.5 text-[11px] font-semibold text-forest tabular-nums">{x.count}</span>
                   </Link>
                 </li>
               ))}
@@ -129,11 +129,11 @@ export default async function Dashboard() {
 
         <Card title="Produksi berjalan" aside={<Link href="/pp/crp" className="link">Kapasitas</Link>} flush>
           {spk.length === 0 ? (
-            <p className="px-4 py-6 text-[13px] text-muted">Tidak ada SPK yang sedang berjalan.</p>
+            <p className="px-6 py-8 text-[14px] text-muted">Tidak ada SPK yang sedang berjalan.</p>
           ) : (
             <ul className="divide-y divide-line">
               {spk.map((x) => (
-                <li key={x.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+                <li key={x.id} className="flex min-h-11 items-center justify-between gap-3 px-6 py-2.5 text-[14px]">
                   <Link href={`/pp/spk/${x.id}`} className="min-w-0">
                     <span className="code link">{x.no}</span> <span className="code text-muted">{x.mcode}</span>
                   </Link>
@@ -148,9 +148,9 @@ export default async function Dashboard() {
         </Card>
       </div>
 
-      <Card className="mt-5" title="Pertukaran data antarmodul terbaru" aside={<Link href="/integrasi" className="link">Semua log</Link>} flush>
+      <Card className="mt-4" title="Pertukaran data antarmodul terbaru" aside={<Link href="/integrasi" className="link">Semua log</Link>} flush>
         {ints.length === 0 ? (
-          <p className="px-4 py-6 text-[13px] text-muted">Belum ada transaksi lintas modul. Coba posting GR, release SPK, atau konfirmasi sales order.</p>
+          <p className="px-6 py-8 text-[14px] text-muted">Belum ada transaksi lintas modul. Coba posting GR, release SPK, atau konfirmasi sales order.</p>
         ) : (
           <table className="tbl">
             <tbody>

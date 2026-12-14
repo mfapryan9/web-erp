@@ -27,7 +27,7 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
           <Link key={k} href={k ? `/master/material?t=${k}` : "/master/material"} className={`btn btn-sm ${t === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card title={`${rows.length} material`} flush>
           <table className="tbl">
             <thead><tr><th>Kode</th><th>Kategori</th><th>Kadar</th><th>UOM</th><th>Tracking</th><th className="r">Harga std / ongkos</th><th>Reorder point · qty pesan</th></tr></thead>
@@ -35,12 +35,12 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
               {rows.map((m) => (
                 <tr key={m.id}>
                   <td><div className="code">{m.code}</div><div className="text-[12px] text-muted">{m.name}</div></td>
-                  <td className="text-[12.5px]">{m.category ?? "–"}</td>
+                  <td className="text-[13px]">{m.category ?? "–"}</td>
                   <td>{m.kadar ? `${m.metal} ${n(m.kadar)}%` : "–"}</td>
                   <td className="code">{m.base_uom}{m.uom2 && ` + ${m.uom2}`}</td>
-                  <td className="text-[12.5px]">{m.tracking === "SERIAL" ? "Serial (SN-)" : "Lot (LT-)"}</td>
+                  <td className="text-[13px]">{m.tracking === "SERIAL" ? "Serial (SN-)" : "Lot (LT-)"}</td>
                   <td className="r">
-                    {m.mtype === "FG" ? <>ongkos {idr(m.ongkos)}{Number(m.stone_price) > 0 && <div className="text-[11.5px] text-muted">batu {idr(m.stone_price)}</div>}</> : <>{idr(m.std_cost)}/{m.base_uom}</>}
+                    {m.mtype === "FG" ? <>ongkos {idr(m.ongkos)}{Number(m.stone_price) > 0 && <div className="text-[12px] text-muted">batu {idr(m.stone_price)}</div>}</> : <>{idr(m.std_cost)}/{m.base_uom}</>}
                   </td>
                   <td>
                     {m.mtype !== "FG" && m.category !== "SCRAP" ? (
@@ -96,7 +96,7 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
               <Field label="ROP"><input name="reorder_point" className="inp" inputMode="decimal" /></Field>
               <Field label="Qty pesan"><input name="reorder_qty" className="inp" inputMode="decimal" /></Field>
             </div>
-            <p className="text-[11.5px] text-faint">Kode dibuat sistem, contoh RM-AU-750-0002 atau FG-CIN-AU750-0003.</p>
+            <p className="text-[12px] text-faint">Kode dibuat sistem, contoh RM-AU-750-0002 atau FG-CIN-AU750-0003.</p>
           </ActionForm>
         </Card>
       </div>

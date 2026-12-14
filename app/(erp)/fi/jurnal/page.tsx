@@ -35,7 +35,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
           <Link key={k} href={k ? `/fi/jurnal?src=${k}` : "/fi/jurnal"} className={`btn btn-sm ${src === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
         <Card title="Jurnal terakhir" flush>
           {heads.length === 0 ? (
             <Empty>Belum ada jurnal.</Empty>
@@ -45,7 +45,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
                 const ls = lines.filter((l) => l.journal_id === h.id);
                 return (
                   <div key={h.id} className="px-4 py-3">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12.5px]">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px]">
                       <span className="code font-medium">{h.no}</span>
                       <span className="text-muted">{date(h.jdate)}</span>
                       <Badge tone="neutral">{h.source}</Badge>
@@ -54,7 +54,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
                       <span className="text-muted">· {h.branch}</span>
                       <span className="ml-auto text-muted">{h.memo}</span>
                     </div>
-                    <table className="w-full text-[12.5px]">
+                    <table className="w-full text-[13px]">
                       <tbody>
                         {ls.map((l, i) => (
                           <tr key={i}>
@@ -86,7 +86,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
             </div>
             <Field label="Keterangan"><input name="memo" className="inp" placeholder="Beban sewa toko Desember" required /></Field>
             <div className="space-y-2">
-              <div className="grid grid-cols-[1fr_90px_90px] gap-2 text-[11.5px] font-medium text-muted"><span>Akun</span><span>Debit</span><span>Kredit</span></div>
+              <div className="grid grid-cols-[1fr_90px_90px] gap-2 text-[12px] font-medium text-muted"><span>Akun</span><span>Debit</span><span>Kredit</span></div>
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="grid grid-cols-[1fr_90px_90px] gap-2">
                   <select name="acc" className="inp" defaultValue={i === 0 ? "6102" : i === 1 ? "1102" : ""}>

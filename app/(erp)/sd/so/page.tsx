@@ -35,7 +35,7 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
           <Link key={l.code} href={`/sd/so?loc=${l.code}`} className={`btn btn-sm ${loc === l.code ? "btn-primary" : ""}`}>{l.name}</Link>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Daftar sales order" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada sales order. Buat order baru di panel kanan.</Empty>
@@ -49,10 +49,10 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
                   <tr key={r.id}>
                     <td>
                       <Link href={`/sd/so/${r.id}`} className="code link">{r.no}</Link>
-                      <div className="text-[11.5px] text-faint">{date(r.order_date)}</div>
+                      <div className="text-[12px] text-faint">{date(r.order_date)}</div>
                     </td>
                     <td>{r.cname}{r.ctype === "RESELLER" && <> <Badge tone="info">reseller</Badge></>}</td>
-                    <td className="text-[12.5px]">{r.lname}</td>
+                    <td className="text-[13px]">{r.lname}</td>
                     <td>
                       {r.so_type === "PESANAN" ? <Badge tone="gold">pesanan</Badge> : <span className="text-muted">ready</span>}
                       {r.spk && <div className="code text-[11px] text-muted">{r.spk}</div>}

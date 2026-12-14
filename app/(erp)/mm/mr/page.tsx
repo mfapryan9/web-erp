@@ -30,7 +30,7 @@ export default async function MRPage() {
         <ActionForm action={runROP} submit="Cek reorder point sekarang" tone="default" variant="inline" />
       </PageHeader>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Daftar material request" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada MR.</Empty>
@@ -52,12 +52,12 @@ export default async function MRPage() {
                   <tr key={r.id}>
                     <td>
                       <div className="code">{r.no}</div>
-                      <div className="text-[11.5px] text-faint">{r.created_by} · {date(r.created_at)}</div>
+                      <div className="text-[12px] text-faint">{r.created_by} · {date(r.created_at)}</div>
                     </td>
                     <td>
                       <div className="code">{r.mcode}</div>
                       <div className="text-[12px] text-muted">{r.mname}</div>
-                      {r.note && <div className="text-[11.5px] text-faint">{r.note}</div>}
+                      {r.note && <div className="text-[12px] text-faint">{r.note}</div>}
                     </td>
                     <td className="r">{n(r.qty, r.base_uom)}</td>
                     <td>

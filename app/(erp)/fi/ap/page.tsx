@@ -59,7 +59,7 @@ export default async function APPage() {
         )}
       </Card>
 
-      <Card className="mt-5" title="Tagihan vendor" aside={`Hutang terbuka ${idr(owed)}`} flush>
+      <Card className="mt-4" title="Tagihan vendor" aside={`Hutang terbuka ${idr(owed)}`} flush>
         {vis.length === 0 ? (
           <Empty>Belum ada tagihan vendor.</Empty>
         ) : (

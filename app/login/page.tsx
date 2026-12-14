@@ -18,32 +18,32 @@ const DEMO = [
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_440px]">
-      <div className="hidden flex-col gap-10 border-r border-line bg-panel px-12 py-10 lg:flex">
+      <div className="hidden flex-col gap-10 bg-forest px-12 py-10 text-white lg:flex">
         <div>
-          <div className="text-[13px] font-semibold tracking-wide text-muted uppercase">PT Megah Abadi</div>
-          <h1 className="mt-6 max-w-xl text-[30px] leading-tight font-semibold tracking-tight">
+          <div className="flex items-center gap-3 text-[18px] font-medium"><span className="grid size-6 place-items-center rounded-md bg-lime text-[12px] font-bold text-forest" aria-hidden>M</span>PT Megah Abadi</div>
+          <h1 className="mt-12 max-w-xl text-[40px] leading-[48px] font-medium tracking-[-0.02em]">
             Satu basis data untuk material, produksi, penjualan, dan keuangan.
           </h1>
-          <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-muted">
+          <p className="mt-4 max-w-xl text-[15px] leading-[22px] text-on-dark-muted">
             Prototype fase Realization dari Business Blueprint ERP. Modul Material Management dan Production Planning
             dirancang kelompok JAPUNDA, modul Sales &amp; Distribution dan Financial Accounting dirancang kelompok ChokDee.
             Pertukaran data antarmodul mengikuti antarmuka INT-01 sampai INT-08.
           </p>
         </div>
-        <dl className="grid max-w-xl grid-cols-4 gap-px overflow-hidden rounded-md border border-line bg-line text-[12px]">
+        <dl className="grid max-w-xl grid-cols-4 gap-px overflow-hidden rounded-[20px] bg-white/12 text-[13px]">
           {[["MM", "Material Management"], ["PP", "Production Planning"], ["SD", "Sales & Distribution"], ["FI", "Financial Accounting"]].map(([k, v]) => (
-            <div key={k} className="bg-panel px-3 py-3">
-              <dt className="font-mono text-[13px] font-semibold">{k}</dt>
-              <dd className="mt-0.5 text-muted">{v}</dd>
+            <div key={k} className="bg-forest-2 px-4 py-4">
+              <dt className="font-mono text-[14px] font-semibold text-lime">{k}</dt>
+              <dd className="mt-1 text-on-dark-muted">{v}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-auto text-[12px] text-faint">Kelas TI-47-11 · Teknik Industri · Dosen: Fahmy Habib Hasanudin, S.T., M.T.</p>
+        <p className="mt-auto text-[13px] text-on-dark-muted">Kelas TI-47-11 · Teknik Industri · Dosen: Fahmy Habib Hasanudin, S.T., M.T.</p>
       </div>
 
-      <div className="flex flex-col justify-center px-8 py-10">
+      <div className="flex flex-col justify-center px-4 py-10 sm:px-8">
         <div className="mx-auto w-full max-w-sm">
-          <h2 className="text-[18px] font-semibold">Masuk ke ERP</h2>
+          <h1 className="text-[24px] leading-8 font-medium">Masuk ke ERP</h1>
           <p className="mt-1 mb-6 text-[13px] text-muted">Gunakan akun sesuai peran Anda.</p>
           <Suspense>
             {searchParams.then((sp) => (
@@ -51,17 +51,17 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             ))}
           </Suspense>
 
-          <div className="mt-8 rounded-md border border-line bg-panel">
-            <div className="border-b border-line px-3 py-2 text-[12px] font-medium">
+          <div className="mt-8 overflow-hidden rounded-[20px] border border-line bg-panel">
+            <div className="border-b border-divider bg-paper px-4 py-3 text-[13px] font-medium">
               Akun demo <span className="text-muted">· password semua akun: </span>
               <span className="font-mono">megah123</span>
             </div>
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[13px]">
               <tbody>
                 {DEMO.map(([u, d]) => (
-                  <tr key={u} className="border-b border-line last:border-0">
-                    <td className="px-3 py-1.5 font-mono">{u}</td>
-                    <td className="px-3 py-1.5 text-muted">{d}</td>
+                  <tr key={u} className="border-b border-divider last:border-0">
+                    <td className="px-4 py-2 font-mono">{u}</td>
+                    <td className="px-4 py-2 text-muted">{d}</td>
                   </tr>
                 ))}
               </tbody>

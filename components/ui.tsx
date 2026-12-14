@@ -14,14 +14,14 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <div className="mb-1 flex items-center gap-2 text-[11.5px] text-muted">
-          {module && <span className="font-semibold tracking-wider uppercase">{module}</span>}
-          {tcode && <span className="rounded border border-line px-1.5 py-px font-mono text-[10.5px]">{tcode}</span>}
+        <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
+          {module && <span className="font-medium tracking-[0.08em] uppercase">{module}</span>}
+          {tcode && <span className="rounded-full border border-line px-2 font-mono text-[11px] leading-[18px]">{tcode}</span>}
         </div>
-        <h1 className="text-[20px] font-semibold tracking-tight">{title}</h1>
-        {desc && <p className="mt-1 max-w-3xl text-[13px] text-muted">{desc}</p>}
+        <h1 className="text-[24px] leading-8 font-medium tracking-[-0.01em]">{title}</h1>
+        {desc && <p className="mt-1 max-w-3xl text-[13px] leading-[18px] text-muted">{desc}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -46,7 +46,7 @@ export function Card({
       {title && (
         <header className="card-h">
           <h2 className="card-t">{title}</h2>
-          {aside && <div className="text-[12px] text-muted">{aside}</div>}
+          {aside && <div className="text-[13px] text-muted">{aside}</div>}
         </header>
       )}
       <div className={flush ? "overflow-x-auto" : "card-b"}>{children}</div>
@@ -55,12 +55,13 @@ export function Card({
 }
 
 const TONE: Record<string, string> = {
-  ok: "bg-ok-soft text-ok border-ok/20",
-  warn: "bg-warn-soft text-warn border-warn/25",
-  bad: "bg-bad-soft text-bad border-bad/20",
-  info: "bg-info-soft text-info border-info/20",
-  gold: "bg-gold-soft text-gold border-gold/25",
-  neutral: "bg-paper text-muted border-line",
+  ok: "bg-ok-soft text-ok",
+  // Teks kuning #E0A100 tidak lolos kontras; referensi menulis "Pending" dengan teks primer.
+  warn: "bg-warn-soft text-ink",
+  bad: "bg-bad-soft text-bad",
+  info: "bg-info-soft text-info",
+  gold: "bg-gold-soft text-gold",
+  neutral: "bg-paper text-muted",
 };
 
 const STATUS_TONE: Record<string, keyof typeof TONE> = {
@@ -86,7 +87,7 @@ const STATUS_LABEL: Record<string, string> = {
 export function Badge({ s, tone, children }: { s?: string; tone?: keyof typeof TONE; children?: React.ReactNode }) {
   const t = tone ?? (s ? STATUS_TONE[s] : undefined) ?? "neutral";
   return (
-    <span className={`inline-flex items-center rounded border px-1.5 py-px text-[11.5px] font-medium whitespace-nowrap ${TONE[t]}`}>
+    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap ${TONE[t]}`}>
       {children ?? (s ? STATUS_LABEL[s] ?? s : "")}
     </span>
   );
@@ -106,15 +107,16 @@ export function Stat({
   tone?: "bad" | "warn";
 }) {
   const body = (
-    <div className="card h-full px-4 py-3 transition-colors hover:border-line-strong">
-      <div className="text-[12px] text-muted">{label}</div>
-      <div className={`mt-1 text-[22px] font-semibold tabular-nums tracking-tight ${tone === "bad" ? "text-bad" : tone === "warn" ? "text-warn" : ""}`}>
-        {value}
+    <div className={`card h-full p-5 ${href ? "hover:border-line-strong hover:shadow-[var(--shadow-card-hover)]" : ""}`}>
+      <div className="flex items-center gap-2 text-[14px] font-medium">
+        {tone && <span className={`size-2 rounded-full ${tone === "bad" ? "bg-bad" : "bg-warn"}`} aria-hidden />}
+        {label}
       </div>
-      {sub && <div className="mt-0.5 text-[12px] text-muted">{sub}</div>}
+      <div className="mt-3 text-[24px] leading-8 font-medium tracking-[-0.02em] tabular-nums">{value}</div>
+      {sub && <div className="mt-1 text-[13px] text-muted">{sub}</div>}
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? <Link href={href} className="block rounded-[20px]">{body}</Link> : body;
 }
 
 export function Field({ label, children, hint, className = "" }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
@@ -122,18 +124,18 @@ export function Field({ label, children, hint, className = "" }: { label: string
     <label className={`block ${className}`}>
       <span className="lbl">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11.5px] text-faint">{hint}</span>}
+      {hint && <span className="mt-1 block text-[13px] text-muted">{hint}</span>}
     </label>
   );
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="px-4 py-8 text-center text-[13px] text-muted">{children}</div>;
+  return <div className="px-6 py-8 text-center text-[14px] text-muted">{children}</div>;
 }
 
 export function IntTag({ code }: { code: string }) {
   return (
-    <Link href={`/integrasi?code=${code}`} className="rounded bg-gold-soft px-1 py-px font-mono text-[10.5px] font-medium text-gold hover:underline">
+    <Link href={`/integrasi?code=${code}`} className="rounded-full bg-gold-soft px-2 py-0.5 font-mono text-[11px] font-medium text-gold hover:underline">
       {code}
     </Link>
   );
@@ -141,10 +143,13 @@ export function IntTag({ code }: { code: string }) {
 
 export function Skeleton() {
   return (
-    <div className="animate-pulse space-y-4">
-      <div className="h-6 w-56 rounded bg-line" />
-      <div className="h-4 w-96 rounded bg-line/70" />
-      <div className="h-64 rounded-md border border-line bg-panel" />
+    <div className="animate-pulse space-y-4" role="status" aria-label="Memuat">
+      <div className="h-8 w-56 rounded bg-paper" />
+      <div className="h-4 w-96 max-w-full rounded bg-paper" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-[20px] bg-paper" />)}
+      </div>
+      <div className="h-64 rounded-[20px] bg-paper" />
     </div>
   );
 }

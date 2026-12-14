@@ -43,12 +43,12 @@ export default async function ARPage() {
         desc="Piutang terbentuk otomatis dari faktur SD. Pembayaran tunai, transfer, atau kartu diinput di pusat maupun cabang lalu di-clearing ke fakturnya."
       />
 
-      <Card title="Umur piutang" aside={`Total terbuka ${idr(total)}`} className="mb-5">
-        <div className="grid grid-cols-5 gap-px overflow-hidden rounded border border-line bg-line">
+      <Card title="Umur piutang" aside={`Total terbuka ${idr(total)}`} className="mb-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-5">
           {buckets.map((b, i) => (
             <div key={b.label} className="bg-panel px-3 py-2.5">
               <div className="text-[12px] text-muted">{b.label}</div>
-              <div className={`mt-0.5 text-[15px] font-semibold tabular-nums ${i >= 2 && b.v ? "text-bad" : ""}`}>{idr(b.v)}</div>
+              <div className={`mt-0.5 text-[14px] font-semibold tabular-nums ${i >= 2 && b.v ? "text-bad" : ""}`}>{idr(b.v)}</div>
               <div className="mt-1.5 h-1 rounded bg-line">
                 <div className={`h-1 rounded ${i === 0 ? "bg-accent" : i === 1 ? "bg-warn" : "bg-bad"}`} style={{ width: total ? `${(b.v / total) * 100}%` : 0 }} />
               </div>
@@ -93,7 +93,7 @@ export default async function ARPage() {
         )}
       </Card>
 
-      <Card className="mt-5" title="Penerimaan pembayaran terakhir" flush>
+      <Card className="mt-4" title="Penerimaan pembayaran terakhir" flush>
         {pays.length === 0 ? (
           <Empty>Belum ada pembayaran.</Empty>
         ) : (

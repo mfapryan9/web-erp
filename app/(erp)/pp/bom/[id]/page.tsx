@@ -43,7 +43,7 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
         <Link href="/pp/bom" className="btn">Kembali</Link>
       </PageHeader>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ["Berat logam", n(metal.toFixed(3), "g")],
           ["Berat batu", `${n(carat, "ct")} = ${n((carat * 0.2).toFixed(3), "g")}`],
@@ -53,12 +53,12 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
         ].map(([k, v]) => (
           <div key={k} className="card px-4 py-3">
             <div className="text-[12px] text-muted">{k}</div>
-            <div className="mt-1 text-[16px] font-semibold tabular-nums">{v}</div>
+            <div className="mt-1 text-[18px] font-medium tabular-nums">{v}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Komponen per 1 pcs" aside={`Estimasi biaya material ${idr(matCost)}`} flush>
           {b.status === "SAMPLE" ? (
             <ActionForm action={releaseBOM} submit="Validasi sampel & tetapkan BOM aktif" className="p-4">
@@ -82,7 +82,7 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
                 Toleransi susut <input name="shrink_pct" defaultValue={shrink} className="inp h-7 w-20" inputMode="decimal" /> %
               </label>
               {actual && (
-                <p className="text-[12.5px] text-muted">
+                <p className="text-[13px] text-muted">
                   Sampel <span className="code">{actual.no}</span>: logam dikeluarkan {n(actual.issued_weight, "g")}, berat akhir {n(actual.weight_out, "g")}.
                 </p>
               )}
@@ -104,7 +104,7 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
           )}
         </Card>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card title={`Routing family ${b.family}`} flush>
             <table className="tbl">
               <thead><tr><th>Seq</th><th>Operasi</th><th>Work center</th><th className="r">Waktu standar</th></tr></thead>

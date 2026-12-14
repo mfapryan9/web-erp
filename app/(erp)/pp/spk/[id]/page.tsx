@@ -56,7 +56,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
         <Link href="/pp/spk" className="btn">Daftar SPK</Link>
       </PageHeader>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ["Logam dikeluarkan", issued ? n(issued, "g") : "–"],
           ["Berat terakhir", lastOut != null ? n(lastOut, "g") : "–"],
@@ -66,13 +66,13 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
         ].map(([k, v]) => (
           <div key={k} className="card px-4 py-3">
             <div className="text-[12px] text-muted">{k}</div>
-            <div className="mt-1 text-[16px] font-semibold tabular-nums">{v}</div>
+            <div className="mt-1 text-[18px] font-medium tabular-nums">{v}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-4">
           {s.status === "PLANNED" ? (
             <Card title="Kebutuhan material & release" flush>
               <table className="tbl">
@@ -94,7 +94,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
               <div className="border-t border-line p-4">
                 <ActionForm action={releaseSPK} submit="Release SPK & issue material">
                   <input type="hidden" name="id" value={s.id} />
-                  <p className="text-[12.5px] text-muted">
+                  <p className="text-[13px] text-muted">
                     Material diambil FIFO dari gudang RM ke WIP dan nilainya dijurnal ke persediaan dalam proses (<IntTag code="INT-06" />).
                   </p>
                 </ActionForm>
@@ -113,7 +113,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                       <tr key={o.id}>
                         <td>
                           <span className="code text-muted">{o.seq}</span> {o.op_name} <span className="code text-faint">{o.wc_code}</span>
-                          <div className="text-[11.5px] text-faint">{n(o.planned_min)} mnt{o.operator && ` · ${o.operator} · ${datetime(o.done_at)}`}</div>
+                          <div className="text-[12px] text-faint">{n(o.planned_min)} mnt{o.operator && ` · ${o.operator} · ${datetime(o.done_at)}`}</div>
                         </td>
                         <td className="r">{o.weight_in != null ? n(o.weight_in) : "–"}</td>
                         <td className="r">{o.weight_out != null ? n(o.weight_out) : "–"}</td>
@@ -192,7 +192,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card title="Riwayat SPK">
             <dl className="grid grid-cols-[120px_1fr] gap-y-1.5 text-[13px]">
               <dt className="text-muted">Dibuat</dt><dd>{s.created_by} · {datetime(s.created_at)}</dd>

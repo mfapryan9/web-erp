@@ -35,7 +35,7 @@ export default async function PRPage() {
         desc="PR dibuat dari MR yang tidak tertutup stok atau diajukan manual. Manager menyetujui di sini, lalu purchasing memilih vendor berdasarkan riwayat harga dan lead time untuk menerbitkan PO."
       />
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Daftar PR" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada PR.</Empty>
@@ -59,7 +59,7 @@ export default async function PRPage() {
                     <tr key={r.id}>
                       <td>
                         <div className="code">{r.no}</div>
-                        <div className="text-[11.5px] text-faint">
+                        <div className="text-[12px] text-faint">
                           {r.mr_no ? `dari ${r.mr_no}` : "manual"} · {r.requested_by}
                         </div>
                       </td>
@@ -71,7 +71,7 @@ export default async function PRPage() {
                       <td>{date(r.need_date)}</td>
                       <td>
                         <Badge s={r.status} />
-                        {r.approved_by && <div className="mt-0.5 text-[11.5px] text-faint">oleh {r.approved_by}</div>}
+                        {r.approved_by && <div className="mt-0.5 text-[12px] text-faint">oleh {r.approved_by}</div>}
                       </td>
                       <td className="min-w-[340px]">
                         {r.status === "PENDING" && (

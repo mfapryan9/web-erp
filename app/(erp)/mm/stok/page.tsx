@@ -103,7 +103,7 @@ export default async function StokPage({ searchParams }: PageProps<"/mm/stok">) 
                   <td className="r">{cell(r.evt)}</td>
                   <td className="r font-medium">
                     {n(r.total, r.base_uom)}
-                    {r.uom2 && Number(r.carat) > 0 && <div className="text-[11.5px] font-normal text-muted">{n(r.carat, r.uom2)}</div>}
+                    {r.uom2 && Number(r.carat) > 0 && <div className="text-[12px] font-normal text-muted">{n(r.carat, r.uom2)}</div>}
                   </td>
                   <td className="r">{idr(r.value)}</td>
                 </tr>
@@ -114,7 +114,7 @@ export default async function StokPage({ searchParams }: PageProps<"/mm/stok">) 
       </Card>
 
       <Card
-        className="mt-5"
+        className="mt-4"
         title="Lot dan nomor serial aktif"
         aside={
           <form className="flex items-center gap-2">

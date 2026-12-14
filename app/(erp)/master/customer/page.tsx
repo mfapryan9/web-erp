@@ -18,7 +18,7 @@ export default async function CustomerPage() {
   return (
     <>
       <PageHeader module="Master Data · SD" tcode="XD01 / FD32" title="Pelanggan" desc="Data pelanggan toko, cabang, dan reseller dikelola terpusat. Reseller memiliki batas kredit yang diperiksa saat sales order dikonfirmasi." />
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Daftar pelanggan" flush>
           <table className="tbl">
             <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th className="r">Termin</th><th className="r">Total faktur</th><th className="r">Piutang</th><th>Batas kredit</th></tr></thead>

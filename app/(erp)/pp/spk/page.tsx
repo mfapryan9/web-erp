@@ -48,7 +48,7 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
           <Link key={k} href={`/pp/spk?s=${k}`} className={`btn btn-sm ${tab === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_300px]">
         <Card title="Daftar SPK" flush>
           {rows.length === 0 ? (
             <Empty>Tidak ada SPK pada status ini.</Empty>

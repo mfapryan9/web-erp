@@ -22,7 +22,7 @@ export default async function WorkCenterPage() {
         title="Work center & routing"
         desc="Kapasitas harian dan tarif biaya konversi tiap work center. Routing disusun per family produk dan disalin ke SPK saat dirilis; operasi pasang batu dilewati bila BOM tidak memiliki batu."
       />
-      <div className="grid gap-5 xl:grid-cols-[1fr_1.3fr]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_1.3fr]">
         <Card title="Work center" flush>
           <table className="tbl">
             <thead><tr><th>Kode</th><th>Nama</th><th className="r">Kapasitas/hari</th><th className="r">Tarif konversi</th></tr></thead>

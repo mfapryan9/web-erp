@@ -29,7 +29,7 @@ export default async function TransferPage() {
         title="Transfer stok ke toko, cabang, dan event"
         desc={<>Toko, cabang, atau tim event mengajukan permintaan dari modul SD (<IntTag code="INT-05" />). Gudang menjalankannya: serial FG dipilih FIFO, lokasi asal berkurang, lokasi tujuan bertambah.</>}
       />
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card title="Permintaan transfer" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada permintaan transfer.</Empty>
@@ -43,7 +43,7 @@ export default async function TransferPage() {
                   <tr key={r.id}>
                     <td>
                       <div className="code">{r.no}</div>
-                      <div className="text-[11.5px] text-faint">{r.requested_by} · {datetime(r.created_at)}</div>
+                      <div className="text-[12px] text-faint">{r.requested_by} · {datetime(r.created_at)}</div>
                     </td>
                     <td>
                       <div className="code">{r.mcode}</div>
