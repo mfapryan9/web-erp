@@ -13,16 +13,22 @@ async function UserBox({ dark }: { dark?: boolean }) {
       <div className="grid size-10 shrink-0 place-items-center rounded-full bg-lime text-[14px] font-semibold text-forest" aria-hidden>
         {s.name.charAt(0)}
       </div>
-      <div className="min-w-0 flex-1 leading-tight">
+      <div className="min-w-0 flex-1 leading-tight" title={`${s.name} · ${ROLE_LABEL[s.role] ?? s.role}`}>
         <div className={`truncate text-[14px] font-semibold ${dark ? "text-white" : ""}`}>{s.name}</div>
         <div className={`truncate text-[13px] ${dark ? "text-on-dark-muted" : "text-muted"}`}>{ROLE_LABEL[s.role] ?? s.role}</div>
       </div>
       <form action={logout}>
-        <button
-          className={dark ? "h-9 rounded-[10px] px-3 text-[13px] font-medium text-on-dark-muted hover:bg-white/6 hover:text-white" : "btn btn-sm"}
-        >
-          Keluar
-        </button>
+        {dark ? (
+          // Ikon saja di sidebar agar nama & peran tidak terpotong.
+          <button aria-label="Keluar" title="Keluar" className="grid size-9 place-items-center rounded-full text-on-dark-muted hover:bg-white/6 hover:text-white">
+            <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="m16 17 5-5-5-5M21 12H9" />
+            </svg>
+          </button>
+        ) : (
+          <button className="btn btn-sm">Keluar</button>
+        )}
       </form>
     </div>
   );
