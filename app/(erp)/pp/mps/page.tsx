@@ -44,7 +44,7 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
         ))}
       </PageHeader>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title={`Master production schedule · ${period}`} flush>
           <ActionForm action={saveForecast} submit="Simpan forecast" tone="default" className="pb-4 [&>div:last-child]:px-4">
             <input type="hidden" name="period" value={period} />
@@ -74,12 +74,12 @@ export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
                         </td>
                         <td className="r">
                           <input type="hidden" name="material_id" value={r.id} />
-                          <input name="qty" defaultValue={r.fc} className="inp ml-auto h-7 w-16 text-right" inputMode="numeric" />
+                          <input name="qty" defaultValue={r.fc} className="inp inp-sm ml-auto w-16 text-right" inputMode="numeric" />
                         </td>
                         <td className="r">{r.so || "–"}</td>
                         <td className="r">{r.stock}</td>
                         <td className="r">{r.open_spk || "–"}</td>
-                        <td className={`r font-semibold ${net > 0 ? "text-warn" : "text-faint"}`}>{net || "–"}</td>
+                        <td className="r font-semibold">{net > 0 ? <Badge tone="warn">{net}</Badge> : <span className="text-faint">–</span>}</td>
                       </tr>
                     );
                   })}

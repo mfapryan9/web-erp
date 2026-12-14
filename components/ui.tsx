@@ -112,7 +112,7 @@ export function Stat({
         {tone && <span className={`size-2 rounded-full ${tone === "bad" ? "bg-bad" : "bg-warn"}`} aria-hidden />}
         {label}
       </div>
-      <div className="mt-3 text-[24px] leading-8 font-medium tracking-[-0.02em] tabular-nums">{value}</div>
+      <div className="mt-3 text-[24px] leading-8 font-medium tracking-[-0.02em] tabular-nums wrap-anywhere">{value}</div>
       {sub && <div className="mt-1 text-[13px] text-muted">{sub}</div>}
     </div>
   );

@@ -86,7 +86,7 @@ export default async function Dashboard() {
         desc="Ringkasan operasional PT Megah Abadi dari satu basis data: material, produksi, penjualan, dan keuangan."
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label={`Penjualan ${month}`} value={idr(k?.sales)} href="/sd/laporan" />
         <Stat label="Piutang terbuka" value={idr(k?.ar)} href="/fi/ar" />
         <Stat label="Nilai persediaan" value={idr(k?.inv)} href="/mm/stok" />
@@ -118,7 +118,7 @@ export default async function Dashboard() {
             <tbody>
               {fgLoc.map((l) => (
                 <tr key={l.code}>
-                  <td>{l.name}<div className="code text-[11px] text-faint">{l.code}</div></td>
+                  <td>{l.name}<div className="code text-[11px] text-muted">{l.code}</div></td>
                   <td className="r">{l.pcs} pcs</td>
                   <td className="r text-muted">{idr(l.value)}</td>
                 </tr>

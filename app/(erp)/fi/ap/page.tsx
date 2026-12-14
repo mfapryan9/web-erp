@@ -48,8 +48,8 @@ export default async function APPage() {
                   <td>
                     <ActionForm action={postVendorInvoice} submit="Cocokkan & posting" variant="inline">
                       <input type="hidden" name="gr_id" value={g.id} />
-                      <input name="vendor_inv_no" className="inp h-7 w-28" placeholder="No. tagihan" required />
-                      <input name="amount" className="inp h-7 w-32 text-right" defaultValue={Math.round(g.value)} inputMode="numeric" />
+                      <input name="vendor_inv_no" className="inp inp-sm w-28" placeholder="No. tagihan" required />
+                      <input name="amount" className="inp inp-sm w-32 text-right" defaultValue={Math.round(g.value)} inputMode="numeric" />
                     </ActionForm>
                   </td>
                 </tr>

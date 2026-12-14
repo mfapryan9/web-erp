@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { MobileNav } from "@/components/mobile-nav";
 import { Sidebar } from "@/components/sidebar";
 import { getSession, ROLE_LABEL } from "@/lib/auth";
 import { logout } from "../login/actions";
@@ -64,24 +65,14 @@ export default function ErpLayout({ children }: LayoutProps<"/">) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-20 flex h-[60px] items-center justify-between gap-4 border-b border-divider bg-panel px-4 md:h-[72px] md:px-6">
-          <details className="group relative lg:hidden">
-            <summary className="btn btn-sm cursor-pointer list-none" aria-label="Buka menu navigasi">Menu</summary>
-            <div className="on-dark fixed top-[60px] bottom-0 left-0 z-30 w-[280px] max-w-[85vw] overflow-y-auto bg-forest pt-6 shadow-[var(--shadow-popover)] md:top-[72px]">
-              <div className="px-6 pb-2"><Brand /></div>
-              <Sidebar />
-            </div>
-          </details>
-          <div className="hidden text-[13px] text-muted lg:block">
-            Prototype ERP manufaktur perhiasan emas &amp; perak · basis data bersama MM, PP, SD, FI
-          </div>
-          <div className="lg:hidden">
-            <Suspense fallback={<div className="h-10 w-40" />}>
-              <UserBox />
-            </Suspense>
-          </div>
+        {/* Header hanya untuk layar < lg (tombol menu + profil); di desktop keduanya sudah ada di sidebar. */}
+        <header className="no-print sticky top-0 z-20 flex h-[60px] items-center justify-between gap-4 border-b border-divider bg-panel px-4 md:h-[72px] md:px-6 lg:hidden">
+          <MobileNav brand={<Brand />} />
+          <Suspense fallback={<div className="h-10 w-40" />}>
+            <UserBox />
+          </Suspense>
         </header>
-        <main className="w-full max-w-[1440px] flex-1 px-4 py-6 md:px-6">{children}</main>
+        <main className="w-full max-w-[1920px] flex-1 px-4 py-6 md:px-6">{children}</main>
       </div>
     </div>
   );

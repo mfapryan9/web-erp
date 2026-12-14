@@ -23,7 +23,7 @@ export default async function ReturPage() {
         title="Retur penjualan"
         desc={<>Retur dicatat dengan memindai serial. Stok dikembalikan ke lokasi penjualan lewat MM (<IntTag code="INT-04" />), nota kredit membentuk jurnal retur, dan harga pokoknya dikembalikan ke persediaan barang jadi.</>}
       />
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Nota kredit" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada retur.</Empty>

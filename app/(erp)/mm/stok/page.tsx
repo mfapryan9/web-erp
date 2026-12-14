@@ -119,7 +119,7 @@ export default async function StokPage({ searchParams }: PageProps<"/mm/stok">) 
         aside={
           <form className="flex items-center gap-2">
             {t && <input type="hidden" name="t" value={t} />}
-            <input name="q" defaultValue={search} placeholder="Scan / ketik LT-, SN-, atau kode material" className="inp h-7 w-72" />
+            <input name="q" defaultValue={search} placeholder="Scan / ketik LT-, SN-, atau kode material" className="inp inp-sm w-72" />
             <button className="btn btn-sm">Cari</button>
           </form>
         }
@@ -162,7 +162,7 @@ export default async function StokPage({ searchParams }: PageProps<"/mm/stok">) 
                   <td className="r">{Number(l.weight_gr) ? n(l.weight_gr, "g") : "–"}</td>
                   <td className="r">{Number(l.carat) ? n(l.carat, "ct") : "–"}</td>
                   <td className="r">{l.kadar ? `${n(l.kadar)}%` : "–"}</td>
-                  <td className="r">{idr(l.unit_cost)}<span className="text-faint">/{l.base_uom === "gr" ? "g" : "pcs"}</span></td>
+                  <td className="r">{idr(l.unit_cost)}<span className="text-muted">/{l.base_uom === "gr" ? "g" : "pcs"}</span></td>
                   <td className="text-[12px] text-muted">
                     <span className="code">{l.source_doc}</span> · {date(l.received_at)}
                   </td>

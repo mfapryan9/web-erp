@@ -57,7 +57,7 @@ export default async function BomPage() {
                     </td>
                     <td>
                       v{b.version}
-                      <div className="text-[12px] text-faint">{date(b.created_at)}</div>
+                      <div className="text-[12px] text-muted">{date(b.created_at)}</div>
                     </td>
                     <td className="r">{n(b.metal_g, "g")}</td>
                     <td className="r">{Number(b.stone_ct) ? n(b.stone_ct, "ct") : "–"}</td>
@@ -96,7 +96,7 @@ export default async function BomPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-1.5 text-[12px] text-faint">Logam diisi gram, batu dan komponen diisi pcs. Kolom ct untuk total karat batu.</p>
+              <p className="mt-1.5 text-[12px] text-muted">Logam diisi gram, batu dan komponen diisi pcs. Kolom ct untuk total karat batu.</p>
             </div>
             <Field label="Catatan desain">
               <input name="note" className="inp" />

@@ -25,8 +25,6 @@ function Nav({ path }: { path: string }) {
                   <Link
                     href={it.href}
                     aria-current={on ? "page" : undefined}
-                    // Menutup drawer mobile (<details>) setelah pindah halaman.
-                    onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
                     className={`mx-3 flex min-h-10 items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-[14px] ${
                       on ? "font-medium text-white" : "text-white/80 hover:bg-white/6 hover:text-white"
                     }`}

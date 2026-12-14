@@ -112,7 +112,7 @@ export default async function GRPage() {
                   </td>
                   <td>
                     <Badge s={g.qc} />
-                    {g.qc_note && <div className="text-[12px] text-faint">{g.qc_note}</div>}
+                    {g.qc_note && <div className="text-[12px] text-muted">{g.qc_note}</div>}
                   </td>
                   <td className="code">{g.lot_code ?? "–"}</td>
                   <td className="r">{idr(g.value)}</td>

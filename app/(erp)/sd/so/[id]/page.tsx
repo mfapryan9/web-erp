@@ -55,12 +55,34 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
       </PageHeader>
 
       {so.status !== "CANCELLED" && (
-        <ol className="mb-6 grid grid-cols-5 overflow-x-auto rounded-[20px] border border-line bg-panel text-[13px]">
-          {["Draft", "Dikonfirmasi", "Dikirim (GI)", "Difakturkan", "Lunas"].map((label, i) => (
-            <li key={label} className={`border-r border-line px-3 py-2 last:border-0 ${i <= step ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}>
-              <span className="mr-1.5 font-mono text-[11px]">{i + 1}</span>{label}
-            </li>
-          ))}
+        <ol className="mb-6 grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-panel px-6 py-4 text-[13px] md:grid-cols-5 md:gap-2" aria-label="Progres sales order">
+          {["Draft", "Dikonfirmasi", "Dikirim (GI)", "Difakturkan", "Lunas"].map((label, i, all) => {
+            // Lunas adalah langkah terakhir: saat tercapai, semua langkah dianggap selesai.
+            const done = i < step || step === all.length - 1;
+            const active = i === step && !done;
+            return (
+              <li key={label} className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
+                <span
+                  className={`grid size-7 shrink-0 place-items-center rounded-full font-semibold tabular-nums ${
+                    done ? "bg-ok-soft text-ok" : active ? "bg-forest text-white" : "border border-line bg-paper text-muted"
+                  }`}
+                >
+                  {done ? (
+                    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  ) : (
+                    i + 1
+                  )}
+                </span>
+                <span className={`whitespace-nowrap ${done || active ? "font-medium text-ink" : "text-muted"}`}>
+                  {label}
+                  {done && <span className="sr-only"> (selesai)</span>}
+                </span>
+                {i < all.length - 1 && <span className={`hidden h-px min-w-2 flex-1 xl:block ${done ? "bg-ok" : "bg-divider"}`} aria-hidden />}
+              </li>
+            );
+          })}
         </ol>
       )}
 
@@ -82,7 +104,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                       {l.returned && <> <Badge tone="bad">diretur</Badge></>}
                       <div className="text-[12px] text-muted"><span className="code">{l.mcode}</span> {l.mname}</div>
                     </td>
-                    <td className="r">{n(l.weight_gr, "g")}{!l.lot_code && <div className="text-[11px] text-faint">estimasi BOM</div>}</td>
+                    <td className="r">{n(l.weight_gr, "g")}{!l.lot_code && <div className="text-[11px] text-muted">estimasi BOM</div>}</td>
                     <td className="r">{idr(l.price_per_gram)}</td>
                     <td className="r">{idr(l.ongkos)}</td>
                     <td className="r">{Number(l.stone_amt) ? idr(l.stone_amt) : "–"}</td>
@@ -230,7 +252,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[12px] text-faint">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu.</p>
+            <p className="mt-2 text-[12px] text-muted">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu.</p>
           </Card>
         </div>
       </div>

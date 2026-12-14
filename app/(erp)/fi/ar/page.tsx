@@ -77,12 +77,12 @@ export default async function ARPage() {
                     <td>
                       <ActionForm action={postPayment} submit="Clearing" variant="inline">
                         <input type="hidden" name="invoice_id" value={i.id} />
-                        <select name="method" className="inp h-7 w-24">
+                        <select name="method" className="inp inp-sm w-28">
                           <option value="TRANSFER">Transfer</option>
                           <option value="TUNAI">Tunai</option>
                           <option value="KARTU">Kartu</option>
                         </select>
-                        <input name="amount" className="inp h-7 w-32 text-right" defaultValue={Number(i.amount) - Number(i.paid)} inputMode="numeric" />
+                        <input name="amount" className="inp inp-sm w-32 text-right" defaultValue={Number(i.amount) - Number(i.paid)} inputMode="numeric" />
                       </ActionForm>
                     </td>
                   </tr>

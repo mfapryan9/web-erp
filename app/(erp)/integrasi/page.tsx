@@ -36,7 +36,7 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
                 <span className="text-[12px] text-muted">{INT_DIR[k]}</span>
               </div>
               <div className="mt-0.5 text-[13px]">{INT_DESC[k]}</div>
-              <div className="mt-1 text-[12px] text-faint">{c ? `${c.c} pesan · terakhir ${datetime(c.last)}` : "belum ada"}</div>
+              <div className="mt-1 text-[12px] text-muted">{c ? `${c.c} pesan · terakhir ${datetime(c.last)}` : "belum ada"}</div>
             </Link>
           );
         })}

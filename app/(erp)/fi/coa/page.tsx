@@ -28,7 +28,7 @@ export default async function CoaPage() {
               return (
                 <tr key={r.code}>
                   <td><span className="code text-muted">{r.code}</span> {r.name}</td>
-                  <td className="text-muted">{TYPE_LABEL[r.type]} <span className="text-faint">({r.normal})</span></td>
+                  <td className="text-muted">{TYPE_LABEL[r.type]} <span className="text-muted">({r.normal})</span></td>
                   <td className="r">{Number(r.d) ? idr(r.d) : "–"}</td>
                   <td className="r">{Number(r.k) ? idr(r.k) : "–"}</td>
                   <td className={`r font-medium ${bal < 0 ? "text-bad" : ""}`}>{idr(bal)}</td>

@@ -31,7 +31,7 @@ export default async function WorkCenterPage() {
                 <tr key={w.code}>
                   <td className="code">{w.code}</td>
                   <td>{w.name}</td>
-                  <td className="r">{n(w.capacity_min_per_day)} mnt <span className="text-faint">({n(w.capacity_min_per_day / 480)} operator)</span></td>
+                  <td className="r">{n(w.capacity_min_per_day)} mnt <span className="text-muted">({n(w.capacity_min_per_day / 480)} operator)</span></td>
                   <td className="r">{idr(w.rate_per_min)}/mnt</td>
                 </tr>
               ))}
@@ -49,7 +49,7 @@ export default async function WorkCenterPage() {
             <tbody>
               {[...new Map(routing.map((r) => [r.seq, r])).values()].sort((a, b) => a.seq - b.seq).map((r) => (
                 <tr key={r.seq}>
-                  <td><span className="code text-muted">{r.seq}</span> {r.op_name} <span className="code text-faint">{r.wc_code}</span></td>
+                  <td><span className="code text-muted">{r.seq}</span> {r.op_name} <span className="code text-muted">{r.wc_code}</span></td>
                   {families.map((f) => {
                     const x = routing.find((y) => y.family === f && y.seq === r.seq);
                     return <td key={f} className="r">{x ? `${n(x.std_min_per_unit)} mnt` : <span className="text-faint">–</span>}</td>;

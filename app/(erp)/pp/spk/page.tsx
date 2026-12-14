@@ -48,7 +48,7 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
           <Link key={k} href={`/pp/spk?s=${k}`} className={`btn btn-sm ${tab === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1fr_300px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar SPK" flush>
           {rows.length === 0 ? (
             <Empty>Tidak ada SPK pada status ini.</Empty>
@@ -66,7 +66,7 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
                     </td>
                     <td><div className="code">{r.mcode}</div><div className="text-[12px] text-muted">{r.mname}</div></td>
                     <td className="r">{r.qty}</td>
-                    <td>{r.so_no ? <><div className="code">{r.so_no}</div><div className="text-[12px] text-muted">{r.cname}</div></> : <span className="text-faint">stok</span>}</td>
+                    <td>{r.so_no ? <><div className="code">{r.so_no}</div><div className="text-[12px] text-muted">{r.cname}</div></> : <span className="text-muted">stok</span>}</td>
                     <td>
                       {r.total_ops ? (
                         <div className="flex items-center gap-2">

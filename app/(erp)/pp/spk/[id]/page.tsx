@@ -112,8 +112,8 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                     return (
                       <tr key={o.id}>
                         <td>
-                          <span className="code text-muted">{o.seq}</span> {o.op_name} <span className="code text-faint">{o.wc_code}</span>
-                          <div className="text-[12px] text-faint">{n(o.planned_min)} mnt{o.operator && ` · ${o.operator} · ${datetime(o.done_at)}`}</div>
+                          <span className="code text-muted">{o.seq}</span> {o.op_name} <span className="code text-muted">{o.wc_code}</span>
+                          <div className="text-[12px] text-muted">{n(o.planned_min)} mnt{o.operator && ` · ${o.operator} · ${datetime(o.done_at)}`}</div>
                         </td>
                         <td className="r">{o.weight_in != null ? n(o.weight_in) : "–"}</td>
                         <td className="r">{o.weight_out != null ? n(o.weight_out) : "–"}</td>

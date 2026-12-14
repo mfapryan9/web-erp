@@ -70,7 +70,7 @@ export default async function POPage() {
                   <tr key={r.id}>
                     <td>
                       <div className="code">{r.no}</div>
-                      <div className="text-[12px] text-faint">{r.pr_no ?? "–"} · {date(r.created_at)}</div>
+                      <div className="text-[12px] text-muted">{r.pr_no ?? "–"} · {date(r.created_at)}</div>
                     </td>
                     <td>{r.vname}</td>
                     <td>

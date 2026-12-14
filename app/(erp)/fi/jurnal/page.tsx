@@ -35,7 +35,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
           <Link key={k} href={k ? `/fi/jurnal?src=${k}` : "/fi/jurnal"} className={`btn btn-sm ${src === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Jurnal terakhir" flush>
           {heads.length === 0 ? (
             <Empty>Belum ada jurnal.</Empty>
@@ -85,18 +85,20 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
               </Field>
             </div>
             <Field label="Keterangan"><input name="memo" className="inp" placeholder="Beban sewa toko Desember" required /></Field>
-            <div className="space-y-2">
-              <div className="grid grid-cols-[1fr_90px_90px] gap-2 text-[12px] font-medium text-muted"><span>Akun</span><span>Debit</span><span>Kredit</span></div>
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="grid grid-cols-[1fr_90px_90px] gap-2">
-                  <select name="acc" className="inp" defaultValue={i === 0 ? "6102" : i === 1 ? "1102" : ""}>
-                    <option value="">–</option>
-                    {accounts.map((a) => <option key={a.code} value={a.code}>{a.code} {a.name}</option>)}
-                  </select>
-                  <input name="debit" className="inp text-right" inputMode="numeric" />
-                  <input name="credit" className="inp text-right" inputMode="numeric" />
-                </div>
-              ))}
+            <div>
+              <span className="lbl">Baris jurnal (akun, lalu debit atau kredit)</span>
+              <div className="divide-y divide-divider">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="grid grid-cols-2 gap-2 py-3 first:pt-0 last:pb-0">
+                    <select name="acc" aria-label={`Akun baris ${i + 1}`} className="inp col-span-2" defaultValue={i === 0 ? "6102" : i === 1 ? "1102" : ""}>
+                      <option value="">–</option>
+                      {accounts.map((a) => <option key={a.code} value={a.code}>{a.code} {a.name}</option>)}
+                    </select>
+                    <input name="debit" aria-label={`Debit baris ${i + 1}`} placeholder="Debit" className="inp text-right" inputMode="numeric" />
+                    <input name="credit" aria-label={`Kredit baris ${i + 1}`} placeholder="Kredit" className="inp text-right" inputMode="numeric" />
+                  </div>
+                ))}
+              </div>
             </div>
           </ActionForm>
         </Card>

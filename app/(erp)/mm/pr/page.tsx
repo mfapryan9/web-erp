@@ -35,7 +35,7 @@ export default async function PRPage() {
         desc="PR dibuat dari MR yang tidak tertutup stok atau diajukan manual. Manager menyetujui di sini, lalu purchasing memilih vendor berdasarkan riwayat harga dan lead time untuk menerbitkan PO."
       />
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 2xl:grid-cols-[1fr_380px]">
         <Card title="Daftar PR" flush>
           {rows.length === 0 ? (
             <Empty>Belum ada PR.</Empty>
@@ -59,7 +59,7 @@ export default async function PRPage() {
                     <tr key={r.id}>
                       <td>
                         <div className="code">{r.no}</div>
-                        <div className="text-[12px] text-faint">
+                        <div className="text-[12px] text-muted">
                           {r.mr_no ? `dari ${r.mr_no}` : "manual"} · {r.requested_by}
                         </div>
                       </td>
@@ -71,9 +71,9 @@ export default async function PRPage() {
                       <td>{date(r.need_date)}</td>
                       <td>
                         <Badge s={r.status} />
-                        {r.approved_by && <div className="mt-0.5 text-[12px] text-faint">oleh {r.approved_by}</div>}
+                        {r.approved_by && <div className="mt-0.5 text-[12px] text-muted">oleh {r.approved_by}</div>}
                       </td>
-                      <td className="min-w-[340px]">
+                      <td className="min-w-72">
                         {r.status === "PENDING" && (
                           <div className="flex gap-1.5">
                             <ActionForm action={decidePR} submit="Setujui" variant="inline">
@@ -87,9 +87,10 @@ export default async function PRPage() {
                           </div>
                         )}
                         {r.status === "APPROVED" && (
-                          <ActionForm action={createPO} submit="Terbitkan PO" variant="inline">
+                          <ActionForm action={createPO} submit="Terbitkan PO" variant="inline" className="w-72">
                             <input type="hidden" name="pr_id" value={r.id} />
-                            <select name="vendor_id" className="inp h-7 w-44" defaultValue={best?.vendor_id}>
+                            <div className="grid w-full grid-cols-2 gap-2">
+                            <select name="vendor_id" aria-label="Vendor" className="inp inp-sm col-span-2" defaultValue={best?.vendor_id}>
                               {vendors.map((v) => {
                                 const o = offers.find((p) => p.vendor_id === v.id);
                                 return (
@@ -99,8 +100,9 @@ export default async function PRPage() {
                                 );
                               })}
                             </select>
-                            <input name="price" className="inp h-7 w-28" defaultValue={best?.price} placeholder="Harga/satuan" inputMode="decimal" required />
-                            <input name="due_date" type="date" className="inp h-7 w-36" defaultValue={addDays(today(), best?.lead_time_days ?? 7)} required />
+                            <input name="price" aria-label="Harga per satuan" className="inp inp-sm" defaultValue={best?.price} placeholder="Harga/satuan" inputMode="decimal" required />
+                            <input name="due_date" aria-label="Jatuh tempo" type="date" className="inp inp-sm" defaultValue={addDays(today(), best?.lead_time_days ?? 7)} required />
+                            </div>
                           </ActionForm>
                         )}
                       </td>

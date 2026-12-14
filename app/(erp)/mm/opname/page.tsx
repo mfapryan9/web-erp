@@ -24,7 +24,7 @@ export default async function OpnamePage() {
         title="Stock opname"
         desc={<>Cycle count dengan memindai lot atau serial dan menimbang ulang. Sistem menghitung selisih; adjustment baru diposting setelah disetujui manager dan membentuk jurnal selisih persediaan (<IntTag code="INT-06" />).</>}
       />
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Hasil hitung" aside={`Selisih terposting: ${idr(totalDiff)}`} flush>
           {rows.length === 0 ? (
             <Empty>Belum ada hasil hitung.</Empty>
@@ -38,7 +38,7 @@ export default async function OpnamePage() {
                   <tr key={r.id}>
                     <td>
                       <div className="code">{r.no}</div>
-                      <div className="text-[12px] text-faint">{r.counted_by} · {datetime(r.created_at)}</div>
+                      <div className="text-[12px] text-muted">{r.counted_by} · {datetime(r.created_at)}</div>
                     </td>
                     <td><div className="code">{r.lot_code}</div><div className="code text-muted">{r.mcode}</div></td>
                     <td className="r">{n(r.system_qty, r.base_uom)}</td>
@@ -47,7 +47,7 @@ export default async function OpnamePage() {
                       {Number(r.diff) > 0 ? "+" : ""}{n(r.diff)}
                     </td>
                     <td className="r">{idr(r.value)}</td>
-                    <td><Badge s={r.status} />{r.approved_by && <div className="text-[12px] text-faint">{r.approved_by}</div>}</td>
+                    <td><Badge s={r.status} />{r.approved_by && <div className="text-[12px] text-muted">{r.approved_by}</div>}</td>
                     <td className="text-right">
                       {r.status === "PENDING" && (
                         <div className="flex justify-end gap-1.5">

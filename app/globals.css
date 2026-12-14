@@ -88,7 +88,7 @@ a, button, input, select, textarea, summary, label {
 
 @layer components {
   .card {
-    @apply rounded-[20px] border border-line bg-panel;
+    @apply min-w-0 rounded-[20px] border border-line bg-panel;
   }
   .card-h {
     @apply flex items-center justify-between gap-3 border-b border-divider px-6 py-4;
@@ -108,6 +108,10 @@ a, button, input, select, textarea, summary, label {
   }
   textarea.inp {
     @apply h-auto py-2.5;
+  }
+  /* Ukuran compact (36px) untuk input di dalam tabel, sejajar dengan .btn-sm. */
+  .inp-sm {
+    @apply h-9 px-2.5 text-[13px];
   }
 
   .btn {
@@ -146,7 +150,7 @@ a, button, input, select, textarea, summary, label {
   }
 
   .code {
-    @apply font-mono text-[12px] text-ink;
+    @apply font-mono text-[12px] whitespace-nowrap text-ink;
   }
   .muted {
     @apply text-muted;

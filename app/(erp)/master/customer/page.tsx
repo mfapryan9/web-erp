@@ -18,7 +18,7 @@ export default async function CustomerPage() {
   return (
     <>
       <PageHeader module="Master Data · SD" tcode="XD01 / FD32" title="Pelanggan" desc="Data pelanggan toko, cabang, dan reseller dikelola terpusat. Reseller memiliki batas kredit yang diperiksa saat sales order dikonfirmasi." />
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar pelanggan" flush>
           <table className="tbl">
             <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th className="r">Termin</th><th className="r">Total faktur</th><th className="r">Piutang</th><th>Batas kredit</th></tr></thead>
@@ -37,7 +37,7 @@ export default async function CustomerPage() {
                       {c.type === "RESELLER" ? (
                         <ActionForm action={updateCredit} submit="Simpan" variant="inline" tone="default">
                           <input type="hidden" name="id" value={c.id} />
-                          <input name="credit_limit" defaultValue={c.credit_limit} className="inp h-7 w-32 text-right" inputMode="numeric" />
+                          <input name="credit_limit" defaultValue={c.credit_limit} className="inp inp-sm w-32 text-right" inputMode="numeric" />
                         </ActionForm>
                       ) : <span className="text-faint">–</span>}
                     </td>

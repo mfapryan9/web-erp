@@ -23,7 +23,7 @@ export default async function VendorPage() {
   return (
     <>
       <PageHeader module="Master Data · MM" tcode="XK01 / ME1L" title="Vendor" desc="Data vendor beserta lead time dan harga terakhir per material, dipakai purchasing saat memilih vendor untuk PO." />
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar vendor" flush>
           <table className="tbl">
             <thead><tr><th>Vendor</th><th className="r">Lead time</th><th>Harga terakhir</th><th className="r">PO</th><th className="r">Terlambat</th><th className="r">Hutang</th></tr></thead>

@@ -71,7 +71,7 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
                       <td><div className="code">{i.code}</div><div className="text-[12px] text-muted">{i.name}</div></td>
                       <td className="r">
                         <input type="hidden" name="item_id" value={i.id} />
-                        <input name="item_qty" defaultValue={i.qty} className="inp ml-auto h-7 w-24 text-right" inputMode="decimal" /> <span className="text-muted">{i.base_uom}</span>
+                        <input name="item_qty" defaultValue={i.qty} className="inp inp-sm ml-auto w-24 text-right" inputMode="decimal" /> <span className="text-muted">{i.base_uom}</span>
                       </td>
                       <td className="r">{Number(i.carat) ? n(i.carat, "ct") : "–"}</td>
                     </tr>
@@ -79,7 +79,7 @@ export default async function BomDetail({ params }: PageProps<"/pp/bom/[id]">) {
                 </tbody>
               </table>
               <label className="flex items-center gap-2 text-[13px]">
-                Toleransi susut <input name="shrink_pct" defaultValue={shrink} className="inp h-7 w-20" inputMode="decimal" /> %
+                Toleransi susut <input name="shrink_pct" defaultValue={shrink} className="inp inp-sm w-20" inputMode="decimal" /> %
               </label>
               {actual && (
                 <p className="text-[13px] text-muted">

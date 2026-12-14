@@ -53,7 +53,7 @@ export default async function TelusurPage({ searchParams }: PageProps<"/sd/telus
         desc="Penelusuran dua arah: dari serial barang jadi ke SPK, lot bahan, PO, dan vendor; serta ke penjualan, pengiriman, dan faktur."
       >
         <form className="flex items-center gap-2">
-          <input name="sn" defaultValue={sn} placeholder="Scan serial SN-…" className="inp h-8 w-56 font-mono uppercase" />
+          <input name="sn" defaultValue={sn} placeholder="Scan serial SN-…" className="inp inp-sm w-56 font-mono uppercase" />
           <button className="btn btn-primary">Telusuri</button>
         </form>
       </PageHeader>

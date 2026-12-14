@@ -27,7 +27,7 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
           <Link key={k} href={k ? `/master/material?t=${k}` : "/master/material"} className={`btn btn-sm ${t === k ? "btn-primary" : ""}`}>{l}</Link>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title={`${rows.length} material`} flush>
           <table className="tbl">
             <thead><tr><th>Kode</th><th>Kategori</th><th>Kadar</th><th>UOM</th><th>Tracking</th><th className="r">Harga std / ongkos</th><th>Reorder point · qty pesan</th></tr></thead>
@@ -46,8 +46,8 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
                     {m.mtype !== "FG" && m.category !== "SCRAP" ? (
                       <ActionForm action={updateROP} submit="Simpan" variant="inline" tone="default">
                         <input type="hidden" name="id" value={m.id} />
-                        <input name="reorder_point" defaultValue={m.reorder_point} className="inp h-7 w-20 text-right" inputMode="decimal" />
-                        <input name="reorder_qty" defaultValue={m.reorder_qty} className="inp h-7 w-20 text-right" inputMode="decimal" />
+                        <input name="reorder_point" defaultValue={m.reorder_point} className="inp inp-sm w-20 text-right" inputMode="decimal" />
+                        <input name="reorder_qty" defaultValue={m.reorder_qty} className="inp inp-sm w-20 text-right" inputMode="decimal" />
                       </ActionForm>
                     ) : <span className="text-faint">–</span>}
                   </td>
@@ -96,7 +96,7 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
               <Field label="ROP"><input name="reorder_point" className="inp" inputMode="decimal" /></Field>
               <Field label="Qty pesan"><input name="reorder_qty" className="inp" inputMode="decimal" /></Field>
             </div>
-            <p className="text-[12px] text-faint">Kode dibuat sistem, contoh RM-AU-750-0002 atau FG-CIN-AU750-0003.</p>
+            <p className="text-[12px] text-muted">Kode dibuat sistem, contoh RM-AU-750-0002 atau FG-CIN-AU750-0003.</p>
           </ActionForm>
         </Card>
       </div>

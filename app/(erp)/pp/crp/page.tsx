@@ -91,7 +91,7 @@ export default async function CrpPage() {
                 <td>
                   <ActionForm action={rescheduleSPK} submit="Geser" variant="inline" tone="default">
                     <input type="hidden" name="id" value={s.id} />
-                    <input type="date" name="due_date" defaultValue={s.due} className="inp h-7 w-36" />
+                    <input type="date" name="due_date" defaultValue={s.due} className="inp inp-sm w-36" />
                   </ActionForm>
                 </td>
               </tr>

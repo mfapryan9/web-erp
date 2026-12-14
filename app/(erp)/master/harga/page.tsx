@@ -35,7 +35,7 @@ export default async function HargaPage() {
           </div>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Riwayat perubahan" flush>
           <table className="tbl">
             <thead><tr><th>Berlaku</th><th>Logam</th><th className="r">Harga/g</th><th>Oleh</th></tr></thead>
