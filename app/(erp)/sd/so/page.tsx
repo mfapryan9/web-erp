@@ -97,6 +97,7 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
               <select name="so_type" className="inp">
                 <option value="READY">Ready stock (scan serial)</option>
                 <option value="PESANAN">Pesanan khusus (diproduksi)</option>
+                <option value="QUOTATION">Quotation pesanan khusus (penawaran)</option>
               </select>
             </Field>
             <Field label="Janji selesai (pesanan)">

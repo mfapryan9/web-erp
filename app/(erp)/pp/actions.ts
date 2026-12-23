@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { tx, type Tx } from "@/lib/db";
-import { act, type ActionState } from "@/lib/action";
+import { act, audit, type ActionState } from "@/lib/action";
 import { requireRole, UserError } from "@/lib/auth";
 import { logInt, nextNo, num, postJournal, str } from "@/lib/erp";
 import { addDays, today } from "@/lib/fmt";
@@ -45,6 +45,7 @@ export async function createBOM(_: ActionState, fd: FormData) {
       }
       return b!.id;
     });
+    await audit(`BOM sampel baru dibuat (id ${bomId}).`);
     redirect(`/pp/bom/${bomId}`);
   });
 }
@@ -84,6 +85,7 @@ export async function createSampleSPK(_: ActionState, fd: FormData) {
       );
       return r!.id;
     });
+    await audit(`SPK baru diterbitkan (id ${spkId}).`);
     redirect(`/pp/spk/${spkId}`);
   });
 }
@@ -218,6 +220,7 @@ export async function createSPK(_: ActionState, fd: FormData) {
       );
       return r!.id;
     });
+    await audit(`SPK baru diterbitkan (id ${spkId}).`);
     redirect(`/pp/spk/${spkId}`);
   });
 }
@@ -365,7 +368,8 @@ export async function qcSPK(_: ActionState, fd: FormData) {
   return act(async () => {
     const s = await requireRole("PRODUKSI", "PPIC");
     const id = num(fd.get("id"), "SPK");
-    const result = fd.get("result") === "REWORK" ? "REWORK" : "PASS";
+    const r0 = String(fd.get("result") || "PASS");
+    const result = r0 === "REWORK" ? "REWORK" : r0 === "REJECT" ? "REJECT" : "PASS";
     const note = String(fd.get("note") || "") || null;
     return tx(async (t) => {
       const sp = await t.one<{ id: number; no: string; qty: number; status: string; material_id: number; bom_id: number; so_id: number | null; wip_value: number; issued_weight: number; kadar: number | null; is_sample: boolean; mcode: string }>(
@@ -396,8 +400,44 @@ export async function qcSPK(_: ActionState, fd: FormData) {
         ? (await t.one<{ v: number }>(
             "select coalesce(sum(value)/nullif(sum(weight_gr),0),0)::float8 v from stock_move where spk_id=$1 and mtype='GI_SPK' and weight_gr>0", [id]))!.v
         : 0;
+      const scrapMatId = (await t.one<{ id: number }>("select id from material where code='SC-SCR-AU750'"))?.id;
+
+      // Tolak/lebur (laporan JAPUNDA Tabel VI.2): produk tidak bisa di-rework, seluruh logam dilebur menjadi lot scrap.
+      if (result === "REJECT") {
+        const stoneRecorded = prod.reduce((a, o) => a + Number(o.stone_gr ?? 0), 0);
+        const melted = Math.round((scrap + Math.max(0, metalOut - stoneRecorded)) * 1000) / 1000;
+        const meltValue = Math.round(melted * Number(avgMetal));
+        const loss = Math.round(Number(sp.wip_value) + conversion - meltValue);
+        await t.q("update spk_op set status='DONE', operator=$2, done_at=now() where spk_id=$1 and wc_code='WC-QC'", [id, s.username]);
+        let lotNo = "";
+        if (melted > 0 && scrapMatId) {
+          lotNo = await nextNo(t, "LT");
+          const l = await t.one<{ id: number }>(
+            `insert into lot (code, material_id, location_code, weight_gr, kadar, unit_cost, source_doc, spk_id) values ($1,$2,'WH-RM',$3,$4,$5,$6,$7) returning id`,
+            [lotNo, scrapMatId, melted, sp.kadar, avgMetal, sp.no, id]);
+          await t.q(
+            `insert into stock_move (mtype, material_id, lot_id, from_loc, to_loc, weight_gr, value, ref_doc, spk_id, user_name)
+             values ('RETURN_SPK',$1,$2,'WH-WIP','WH-RM',$3,$4,$5,$6,$7)`,
+            [scrapMatId, l!.id, melted, meltValue, sp.no, id, s.username]);
+        }
+        await t.q("update spk set status='CLOSED', qc_result='REJECT', qc_note=$2, closed_at=now(), wip_value=0 where id=$1", [id, note]);
+        const jv = await postJournal(t, { source: "PP", ref: sp.no, int: "INT-08", memo: `Penutupan ${sp.no}: produk ditolak QC dan dilebur`, user: s.username }, [
+          { acc: "1302", d: conversion }, { acc: "5301", k: conversion },
+          { acc: "1301", d: meltValue }, { acc: "5201", d: loss },
+          { acc: "1302", k: Number(sp.wip_value) + conversion },
+        ]);
+        await logInt(t, "INT-08", sp.no, { spk: sp.no, hasil: "DITOLAK_DILEBUR", lot_scrap: lotNo, berat_lebur: melted, nilai_lebur: meltValue, kerugian: loss, journal: jv }, s.username);
+        if (sp.so_id && so) {
+          // Pesanan pelanggan tetap harus dipenuhi: demand baru agar MRP menerbitkan SPK pengganti.
+          const due = await t.one<{ d: string }>("select to_char(due_date,'YYYY-MM-DD') d from spk where id=$1", [id]);
+          await t.q("insert into demand (source, so_id, material_id, qty, due_date) values ('SO',$1,$2,$3,$4)", [sp.so_id, sp.material_id, sp.qty, due!.d]);
+          await logInt(t, "INT-03", so.no, { spk: sp.no, status: "DITOLAK", catatan: "SPK pengganti dibuat saat MRP berikutnya" }, s.username);
+        }
+        return `${sp.no} ditolak QC: ${melted} g dilebur menjadi ${lotNo || "scrap"}, kerugian Rp${loss.toLocaleString("id-ID")} dibebankan ke selisih persediaan. Jurnal ${jv}.${sp.so_id ? " Demand pengganti dikirim ke MRP." : ""}`;
+      }
+
       const scrapValue = Math.round(scrap * Number(avgMetal));
-      const scrapMat = await t.one<{ id: number }>("select id from material where code='SC-SCR-AU750'");
+      const scrapMat = scrapMatId ? { id: scrapMatId } : undefined;
       let scrapLot = "";
       if (scrap > 0 && scrapMat) {
         scrapLot = await nextNo(t, "LT");

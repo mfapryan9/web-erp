@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeftRight, BookOpen, CalendarCheck, Boxes, Building2, CalendarRange, ChartColumn, ChartPie, ClipboardList, CreditCard, Factory,
+  ArrowLeftRight, BookOpen, CalendarCheck, History, Landmark, Boxes, Building2, CalendarRange, ChartColumn, ChartPie, ClipboardList, CreditCard, Factory,
   FileCheck2, Gauge, Hammer, LayoutDashboard, Layers, ListTree, MapPin, Package, PackageCheck, Receipt, ScanBarcode,
   ScanSearch, ShoppingCart, Tag, Undo2, Users, Wallet, Workflow,
 } from "lucide-react";
@@ -15,6 +15,7 @@ export const NAV: NavGroup[] = [
     title: "Ringkasan",
     items: [
       { href: "/", icon: LayoutDashboard, label: "Dashboard" },
+      { href: "/audit", icon: History, label: "Audit trail" },
       { href: "/integrasi", icon: Workflow, label: "Log integrasi INT-01–08" },
     ],
   },
@@ -65,6 +66,7 @@ export const NAV: NavGroup[] = [
       { href: "/fi/jurnal", icon: BookOpen, label: "Jurnal umum", tcode: "FB50" },
       { href: "/fi/coa", icon: ListTree, label: "Bagan akun & saldo", tcode: "FS00" },
       { href: "/fi/laporan", icon: ChartPie, label: "Neraca & laba rugi", tcode: "F.01" },
+      { href: "/fi/kas", icon: Landmark, label: "Kas, bank & rekonsiliasi", tcode: "FBCJ" },
       { href: "/fi/periode", icon: CalendarCheck, label: "Periode & tutup buku", tcode: "OB52" },
     ],
   },
@@ -80,3 +82,24 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
+
+/**
+ * Menu per peran (FR-31 laporan ChokDee). ADMIN dan MANAGER melihat semua menu.
+ * Pola diakhiri "/*" berarti seluruh menu di bawah awalan tersebut. Halaman lain tetap bisa dibuka lewat pencarian
+ * atau tautan, tetapi transaksinya tetap dibatasi di server.
+ */
+export const ROLE_MENU: Record<string, string[]> = {
+  PURCHASING: ["/", "/audit", "/integrasi", "/mm/stok", "/mm/mr", "/mm/pr", "/mm/po", "/mm/gr", "/master/material", "/master/vendor"],
+  GUDANG: ["/", "/audit", "/integrasi", "/mm/*", "/pp/spk", "/sd/so", "/sd/telusur", "/master/material", "/master/lokasi"],
+  PPIC: ["/", "/audit", "/integrasi", "/mm/stok", "/mm/mr", "/mm/pr", "/mm/po", "/pp/*", "/master/material"],
+  PRODUKSI: ["/", "/audit", "/mm/stok", "/mm/mr", "/pp/bom", "/pp/workcenter", "/pp/spk", "/sd/telusur"],
+  SALES: ["/", "/audit", "/integrasi", "/sd/*", "/mm/stok", "/mm/transfer", "/fi/ar", "/master/harga", "/master/customer"],
+  KEUANGAN: ["/", "/audit", "/integrasi", "/fi/*", "/sd/so", "/sd/laporan", "/sd/telusur", "/mm/po", "/mm/gr", "/master/harga", "/master/customer", "/master/vendor"],
+};
+
+export function menuFor(role: string | null | undefined): NavGroup[] {
+  const allow = role ? ROLE_MENU[role] : undefined;
+  if (!allow) return NAV; // ADMIN, MANAGER, atau belum diketahui
+  const ok = (href: string) => allow.some((p) => (p.endsWith("/*") ? href.startsWith(p.slice(0, -1)) : href === p));
+  return NAV.map((g) => ({ ...g, items: g.items.filter((i) => ok(i.href)) })).filter((g) => g.items.length > 0);
+}

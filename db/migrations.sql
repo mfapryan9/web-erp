@@ -34,3 +34,35 @@ insert into payment_alloc (payment_id, invoice_id, amount)
   select p.id, p.invoice_id, p.amount from payment p
   where p.invoice_id is not null and not exists (select 1 from payment_alloc a where a.payment_id = p.id);
 update payment p set customer_id = i.customer_id from invoice i where i.id = p.invoice_id and p.customer_id is null;
+
+-- 2026-12: kelengkapan laporan ChokDee (prioritas Sedang) dan audit trail.
+-- FR-04: quotation (sales_order berstatus QUOTATION) dengan masa berlaku.
+alter table sales_order add column if not exists valid_until date;
+-- FR-21: riwayat pengingat tagihan (dunning).
+create table if not exists dunning (
+  id serial primary key,
+  invoice_id int not null references invoice(id),
+  level int not null,
+  user_name text,
+  created_at timestamptz not null default now()
+);
+-- FR-30: mutasi rekening bank yang diunggah untuk rekonsiliasi.
+create table if not exists bank_stmt (
+  id serial primary key,
+  stmt_date date not null,
+  description text,
+  amount double precision not null,         -- positif = uang masuk, negatif = keluar
+  journal_line_id int references journal_line(id),
+  status text not null default 'UNMATCHED', -- UNMATCHED, MATCHED
+  uploaded_by text,
+  created_at timestamptz not null default now()
+);
+-- FR-32: audit trail setiap transaksi yang berhasil.
+create table if not exists audit_log (
+  id serial primary key,
+  user_name text,
+  role text,
+  path text,
+  message text not null,
+  created_at timestamptz not null default now()
+);

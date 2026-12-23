@@ -70,7 +70,7 @@ const STATUS_TONE: Record<string, keyof typeof TONE> = {
   PARTIAL: "warn", COMPLETE: "ok", CANCELLED: "neutral", COVERED: "ok",
   AVAILABLE: "ok", RESERVED: "warn", SOLD: "neutral", CONSUMED: "neutral", QC_HOLD: "warn",
   PLANNED: "neutral", RELEASED: "info", IN_PROGRESS: "info", QC: "warn", DONE: "ok", CLOSED: "neutral",
-  DRAFT: "neutral", CONFIRMED: "info", DELIVERED: "warn", INVOICED: "warn", PAID: "ok",
+  QUOTATION: "gold", DRAFT: "neutral", CONFIRMED: "info", DELIVERED: "warn", INVOICED: "warn", PAID: "ok",
   REQUESTED: "warn", POSTED: "ok", PASS: "ok", FAIL: "bad",
   SAMPLE: "gold", ACTIVE: "ok", OBSOLETE: "neutral", LATE: "bad",
 };
@@ -80,7 +80,7 @@ const STATUS_LABEL: Record<string, string> = {
   PARTIAL: "Partial", COMPLETE: "Complete", CANCELLED: "Batal", COVERED: "Tertutup stok",
   AVAILABLE: "Tersedia", RESERVED: "Direservasi", SOLD: "Terjual", CONSUMED: "Terpakai", QC_HOLD: "Tahan QC",
   PLANNED: "Planned", RELEASED: "Released", IN_PROGRESS: "Dikerjakan", QC: "Menunggu QC", DONE: "Selesai QC", CLOSED: "Closed",
-  DRAFT: "Draft", CONFIRMED: "Dikonfirmasi", DELIVERED: "Dikirim", INVOICED: "Difakturkan", PAID: "Lunas",
+  QUOTATION: "Quotation", DRAFT: "Draft", CONFIRMED: "Dikonfirmasi", DELIVERED: "Dikirim", INVOICED: "Difakturkan", PAID: "Lunas",
   REQUESTED: "Diminta", POSTED: "Diposting", PASS: "Lulus", FAIL: "Gagal",
   SAMPLE: "Sampel", ACTIVE: "Aktif", OBSOLETE: "Usang", LATE: "Terlambat",
 };

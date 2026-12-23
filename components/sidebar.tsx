@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { NAV } from "./nav";
+import { menuFor } from "./nav";
 
-function Nav({ path }: { path: string }) {
+function Nav({ path, role }: { path: string; role?: string | null }) {
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
   return (
     <nav className="flex flex-col pb-6" aria-label="Menu modul">
-      {NAV.map((g, gi) => (
+      {menuFor(role).map((g, gi) => (
         <div key={g.key} className={gi ? "mt-4 border-t border-white/12 pt-4" : ""}>
           <div className="mb-2 flex items-baseline justify-between px-6">
             <span className="text-[12px] leading-4 font-medium tracking-[0.08em] text-on-dark-muted uppercase">{g.title}</span>
@@ -46,15 +46,15 @@ function Nav({ path }: { path: string }) {
   );
 }
 
-function ActiveNav() {
-  return <Nav path={usePathname()} />;
+function ActiveNav({ role }: { role?: string | null }) {
+  return <Nav path={usePathname()} role={role} />;
 }
 
 /** Menu modul. Penanda halaman aktif dibaca dari URL setelah halaman tampil. */
-export function Sidebar() {
+export function Sidebar({ role }: { role?: string | null }) {
   return (
-    <Suspense fallback={<Nav path="" />}>
-      <ActiveNav />
+    <Suspense fallback={<Nav path="" role={role} />}>
+      <ActiveNav role={role} />
     </Suspense>
   );
 }

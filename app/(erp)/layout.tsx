@@ -37,6 +37,17 @@ async function UserBox({ dark }: { dark?: boolean }) {
   );
 }
 
+/** Menu disaring per peran (FR-31); dibaca dari sesi di dalam Suspense agar kerangka halaman tetap tampil cepat. */
+async function RoleSidebar() {
+  const s = await getSession();
+  return <Sidebar role={s?.role} />;
+}
+
+async function RoleMobileNav() {
+  const s = await getSession();
+  return <MobileNav brand={<Brand />} role={s?.role} />;
+}
+
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-3 rounded-[10px]">
@@ -57,7 +68,9 @@ export default function ErpLayout({ children }: LayoutProps<"/">) {
           <Brand />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <Sidebar />
+          <Suspense fallback={<div className="px-6 py-4 text-[12px] text-on-dark-muted">Memuat menu…</div>}>
+            <RoleSidebar />
+          </Suspense>
         </div>
         <div className="border-t border-white/12 px-6 py-5">
           <Suspense fallback={<div className="h-10" />}>
@@ -70,7 +83,9 @@ export default function ErpLayout({ children }: LayoutProps<"/">) {
         {/* Header hanya untuk layar < lg (tombol menu + profil); di desktop keduanya sudah ada di sidebar. */}
         <header className="no-print sticky top-0 z-20 flex h-[60px] items-center justify-between gap-4 border-b border-divider bg-panel px-4 md:h-[72px] md:px-6 lg:hidden">
           <div className="flex items-center gap-2">
-            <MobileNav brand={<Brand />} />
+            <Suspense fallback={<div className="h-8 w-16" />}>
+              <RoleMobileNav />
+            </Suspense>
             <Link href="/cari" aria-label="Cari dokumen" className="grid size-9 place-items-center rounded-full border border-line hover:bg-paper">
               <Search className="size-4" strokeWidth={1.75} aria-hidden />
             </Link>
