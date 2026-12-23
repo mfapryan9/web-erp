@@ -5,7 +5,7 @@ import { one, q } from "@/lib/db";
 import { date, datetime, idr, n } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, Field, IntTag, PageHeader } from "@/components/ui";
-import { addCustomLine, addSerial, cancelSO, confirmSO, deliverSO, invoiceSO, removeLine } from "../../actions";
+import { addCustomLine, addSerial, cancelSO, confirmSO, convertQuotation, deliverSO, invoiceSO, removeLine } from "../../actions";
 import { postPayment } from "../../../fi/actions";
 
 export const metadata: Metadata = { title: "Detail sales order" };
@@ -14,7 +14,7 @@ const STEPS = ["DRAFT", "CONFIRMED", "DELIVERED", "INVOICED", "PAID"];
 
 export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
   const { id } = await params;
-  const so = await one<{ id: number; no: string; status: string; so_type: string; order_date: string; due_date: string | null; total: number; note: string | null; created_by: string; location_code: string; lname: string; cname: string; ctype: string; credit_limit: number; term_days: number }>(
+  const so = await one<{ id: number; no: string; status: string; so_type: string; valid_until: string | null; order_date: string; due_date: string | null; total: number; note: string | null; created_by: string; location_code: string; lname: string; cname: string; ctype: string; credit_limit: number; term_days: number }>(
     `select so.*, l.name lname, c.name cname, c.type ctype, c.credit_limit, c.term_days from sales_order so
      join location l on l.code=so.location_code join customer c on c.id=so.customer_id where so.id=$1`, [Number(id)]);
   if (!so) notFound();
@@ -38,7 +38,8 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
       "select distinct on (metal, kadar) metal, kadar, price_per_gram, valid_from from price_condition order by metal, kadar, valid_from desc, id desc"),
   ]);
 
-  const draft = so.status === "DRAFT";
+  const quote = so.status === "QUOTATION";
+  const draft = so.status === "DRAFT" || quote;
   const step = STEPS.indexOf(so.status);
   const hasCustom = lines.some((l) => !l.lot_code);
 
@@ -56,7 +57,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
         <Link href="/sd/so" className="btn">Daftar SO</Link>
       </PageHeader>
 
-      {so.status !== "CANCELLED" && (
+      {so.status !== "CANCELLED" && !quote && (
         <ol className="mb-6 grid grid-cols-1 gap-3 rounded-[14px] border border-line bg-panel px-6 py-4 text-[13px] md:grid-cols-5 md:gap-2" aria-label="Progres sales order">
           {["Draft", "Dikonfirmasi", "Dikirim (GI)", "Difakturkan", "Lunas"].map((label, i, all) => {
             // Lunas adalah langkah terakhir: saat tercapai, semua langkah dianggap selesai.
@@ -125,6 +126,9 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
             </table>
             {draft && (
               <div className="grid gap-4 border-t border-line bg-paper/40 p-4 md:grid-cols-2">
+                {quote ? (
+                  <p className="text-[12.5px] text-muted">Quotation hanya memuat pesanan khusus (produksi) dan tidak mereservasi stok. Barang ready ditambahkan setelah dikonversi menjadi SO.</p>
+                ) : (
                 <ActionForm action={addSerial} submit="Tambah">
                   <input type="hidden" name="so_id" value={so.id} />
                   <Field label="Scan barcode serial FG" hint={`${avail.length} serial tersedia di ${so.lname} (cek stok INT-02)`}>
@@ -134,6 +138,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                     {avail.map((a) => <option key={a.code} value={a.code}>{a.mcode} · {a.weight_gr} g</option>)}
                   </datalist>
                 </ActionForm>
+                )}
                 <ActionForm action={addCustomLine} submit="Tambah pesanan" tone="default">
                   <input type="hidden" name="so_id" value={so.id} />
                   <div className="grid grid-cols-[1fr_70px] gap-2">
@@ -172,6 +177,19 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
 
         <div className="space-y-4">
           <Card title="Langkah berikutnya">
+            {quote && (
+              <div className="space-y-3">
+                <p className="text-[13px] text-muted">
+                  Quotation berlaku sampai <b className="text-ink">{date(so.valid_until)}</b>. Cetak dan kirim ke pelanggan; jika disetujui, konversi menjadi sales order.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/sd/so/${so.id}/cetak?doc=quotation`} className="btn">Cetak quotation</Link>
+                  <ActionForm action={convertQuotation} submit="Konversi ke sales order" variant="inline">
+                    <input type="hidden" name="so_id" value={so.id} />
+                  </ActionForm>
+                </div>
+              </div>
+            )}
             {so.status === "DRAFT" && (
               <div className="space-y-3">
                 <p className="text-[13px] text-muted">

@@ -165,12 +165,13 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                         <select name="result" className="inp">
                           <option value="PASS">Lulus: terima FG berserial & tutup SPK</option>
                           <option value="REWORK">Rework: ulangi operasi terakhir</option>
+                          <option value="REJECT">Tolak: tidak bisa di-rework, lebur jadi scrap</option>
                         </select>
                       </Field>
                       <Field label="Catatan QC"><input name="note" className="inp" placeholder="Kadar, dimensi, finishing" /></Field>
                     </div>
                     <p className="text-[12px] text-muted">
-                      Lulus: FG masuk gudang FG dengan serial SN-, scrap kembali ke stok, biaya SPK dikirim ke FI (<IntTag code="INT-08" />), status pesanan ke SD (<IntTag code="INT-03" />).
+                      Lulus: FG masuk gudang FG dengan serial SN-, scrap kembali ke stok. Tolak: seluruh logam dilebur menjadi lot scrap SC-SCR-AU750 dan kerugiannya dijurnal ke selisih persediaan. Biaya SPK dikirim ke FI (<IntTag code="INT-08" />), status pesanan ke SD (<IntTag code="INT-03" />).
                     </p>
                   </ActionForm>
                 </div>

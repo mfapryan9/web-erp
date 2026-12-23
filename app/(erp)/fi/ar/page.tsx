@@ -5,7 +5,7 @@ import { q } from "@/lib/db";
 import { date, datetime, idr, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, Empty, Field, PageHeader } from "@/components/ui";
-import { postPayment, receiveCustomerPayment } from "../actions";
+import { postPayment, receiveCustomerPayment, sendReminder } from "../actions";
 
 export const metadata: Metadata = { title: "Piutang (AR)" };
 
@@ -21,8 +21,9 @@ export default async function ARPage() {
   await connection();
   const t = today();
   const [open, pays, unbilled] = await Promise.all([
-    q<{ id: number; no: string; so_id: number; so_no: string; customer_id: number; cname: string; branch: string; amount: number; paid: number; due_date: string; due: string; created_at: string }>(
-      `select i.*, to_char(i.due_date,'YYYY-MM-DD') due, so.no so_no, c.name cname from invoice i join sales_order so on so.id=i.so_id
+    q<{ id: number; no: string; so_id: number; so_no: string; customer_id: number; dun: number; dun_last: string | null; cname: string; branch: string; amount: number; paid: number; due_date: string; due: string; created_at: string }>(
+      `select i.*, to_char(i.due_date,'YYYY-MM-DD') due, so.no so_no, c.name cname,
+         (select count(*) from dunning d where d.invoice_id=i.id)::int dun, (select max(created_at) from dunning d where d.invoice_id=i.id) dun_last from invoice i join sales_order so on so.id=i.so_id
        join customer c on c.id=i.customer_id where i.status='OPEN' and i.kind='INV' order by i.due_date`),
     q<{ no: string; inv_no: string; amount: number; method: string; branch: string; user_name: string; created_at: string }>(
       `select p.*, (select string_agg(i.no || case when a.amount < i.amount then ' (parsial)' else '' end, ', ' order by i.no)
@@ -122,7 +123,7 @@ export default async function ARPage() {
           <Empty>Tidak ada piutang terbuka.</Empty>
         ) : (
           <table className="tbl">
-            <thead><tr><th>Faktur</th><th>Pelanggan</th><th>Cabang</th><th className="r">Tagihan</th><th className="r">Sisa</th><th>Jatuh tempo</th><th>Terima pembayaran</th></tr></thead>
+            <thead><tr><th>Faktur</th><th>Pelanggan</th><th>Cabang</th><th className="r">Tagihan</th><th className="r">Sisa</th><th>Jatuh tempo</th><th>Pengingat</th><th>Terima pembayaran</th></tr></thead>
             <tbody>
               {open.map((i) => {
                 const d = age(i.due);
@@ -134,6 +135,19 @@ export default async function ARPage() {
                     <td className="r">{idr(i.amount)}</td>
                     <td className="r font-medium">{idr(Number(i.amount) - Number(i.paid))}</td>
                     <td>{date(i.due_date)} {d > 0 && <Badge tone="bad">{d} hari</Badge>}</td>
+                    <td>
+                      {i.dun > 0 && (
+                        <div className="mb-1 text-[11.5px] text-muted">
+                          Ke-{i.dun} · {date(i.dun_last)} · <Link href={`/fi/ar/pengingat/${i.id}`} className="link">surat</Link>
+                        </div>
+                      )}
+                      {d > 0 && (
+                        <ActionForm action={sendReminder} submit={i.dun ? `Pengingat ke-${i.dun + 1}` : "Kirim pengingat"} variant="inline" tone="default">
+                          <input type="hidden" name="invoice_id" value={i.id} />
+                        </ActionForm>
+                      )}
+                      {d <= 0 && !i.dun && <span className="text-faint">–</span>}
+                    </td>
                     <td>
                       <ActionForm action={postPayment} submit="Clearing" variant="inline">
                         <input type="hidden" name="invoice_id" value={i.id} />

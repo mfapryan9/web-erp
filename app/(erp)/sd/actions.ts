@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { tx, type Tx } from "@/lib/db";
-import { act, type ActionState } from "@/lib/action";
+import { act, audit, type ActionState } from "@/lib/action";
 import { requireRole, UserError } from "@/lib/auth";
 import { branchOf, logInt, nextNo, num, postJournal, pricePerGram, str } from "@/lib/erp";
 import { addDays, today } from "@/lib/fmt";
@@ -34,17 +34,22 @@ export async function createSO(_: ActionState, fd: FormData) {
     const customer = num(fd.get("customer_id"), "Pelanggan");
     const loc = str(fd.get("location_code"), "Lokasi penjualan");
     assertLoc(s, loc);
-    const type = fd.get("so_type") === "PESANAN" ? "PESANAN" : "READY";
+    // FR-04: QUOTATION = penawaran pesanan khusus/reseller; tidak mereservasi stok dan dikonversi ke SO bila disetujui.
+    const kind = String(fd.get("so_type") || "READY");
+    const quote = kind === "QUOTATION";
+    const type = kind === "PESANAN" || quote ? "PESANAN" : "READY";
     const due = String(fd.get("due_date") || "") || null;
     if (type === "PESANAN" && !due) throw new UserError("Pesanan khusus wajib memiliki tanggal janji selesai.");
-    const id = await tx(async (t) => {
-      const no = await nextNo(t, "SO");
+    const { id, no } = await tx(async (t) => {
+      const no = await nextNo(t, quote ? "QT" : "SO");
       const r = await t.one<{ id: number }>(
-        `insert into sales_order (no, customer_id, location_code, so_type, due_date, note, created_by) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-        [no, customer, loc, type, due, String(fd.get("note") || "") || null, s.username],
+        `insert into sales_order (no, customer_id, location_code, so_type, status, due_date, valid_until, note, created_by)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+        [no, customer, loc, type, quote ? "QUOTATION" : "DRAFT", due, quote ? addDays(today(), 14) : null, String(fd.get("note") || "") || null, s.username],
       );
-      return r!.id;
+      return { id: r!.id, no };
     });
+    await audit(`${no} dibuat (${quote ? "quotation" : type === "PESANAN" ? "pesanan khusus" : "ready stock"}, lokasi ${loc}).`);
     redirect(`/sd/so/${id}`);
   });
 }
@@ -91,7 +96,7 @@ export async function addCustomLine(_: ActionState, fd: FormData) {
     const materialId = num(fd.get("material_id"), "Produk");
     const qty = Math.round(num(fd.get("qty"), "Jumlah"));
     return tx(async (t) => {
-      await lockSO(t, soId, ["DRAFT"], s);
+      await lockSO(t, soId, ["DRAFT", "QUOTATION"], s);
       const m = await t.one<{ metal: string | null; kadar: number | null; ongkos: number; stone_price: number; discount: number; w: number | null }>(
         `select m.metal, m.kadar, m.ongkos, m.stone_price, m.discount,
            (select sum(case when c.base_uom='gr' then bi.qty else 0 end) + sum(bi.carat)*0.2 from bom b join bom_item bi on bi.bom_id=b.id
@@ -118,7 +123,7 @@ export async function removeLine(_: ActionState, fd: FormData) {
     return tx(async (t) => {
       const l = await t.one<{ so_id: number; lot_id: number | null }>("select so_id, lot_id from so_line where id=$1", [lineId]);
       if (!l) throw new UserError("Baris tidak ditemukan.");
-      await lockSO(t, l.so_id, ["DRAFT"], s);
+      await lockSO(t, l.so_id, ["DRAFT", "QUOTATION"], s);
       if (l.lot_id) await t.q("update lot set status='AVAILABLE' where id=$1 and status='RESERVED'", [l.lot_id]);
       await t.q("delete from so_line where id=$1", [lineId]);
       await recalc(t, l.so_id);
@@ -179,6 +184,25 @@ export async function cancelSO(_: ActionState, fd: FormData) {
       await t.q("delete from demand where so_id=$1", [soId]);
       await t.q("update sales_order set status='CANCELLED' where id=$1", [soId]);
       return `${so.no} dibatalkan, serial dilepas kembali ke stok.`;
+    });
+  });
+}
+
+/** Quotation disetujui pelanggan → menjadi SO draft dengan nomor SO baru (FR-04). */
+export async function convertQuotation(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("SALES");
+    const soId = num(fd.get("so_id"), "Quotation");
+    return tx(async (t) => {
+      const so = await lockSO(t, soId, ["QUOTATION"], s);
+      const v = await t.one<{ expired: boolean; lines: number }>(
+        `select coalesce(valid_until < (now() at time zone 'Asia/Jakarta')::date, false) expired,
+           (select count(*) from so_line where so_id=$1)::int lines from sales_order where id=$1`, [soId]);
+      if (v!.expired) throw new UserError(`${so.no} sudah melewati masa berlaku. Buat quotation baru dengan harga terkini.`);
+      if (!v!.lines) throw new UserError("Quotation belum memiliki barang.");
+      const no = await nextNo(t, "SO");
+      await t.q("update sales_order set no=$2, status='DRAFT', order_date=(now() at time zone 'Asia/Jakarta')::date, note=trim(coalesce(note,'') || ' (dari ' || $3 || ')') where id=$1", [soId, no, so.no]);
+      return `${so.no} dikonversi menjadi ${no}. Lanjutkan dengan konfirmasi sales order.`;
     });
   });
 }

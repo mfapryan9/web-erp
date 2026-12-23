@@ -112,12 +112,12 @@
 <div class="section">
   <h3>2.2 Aturan umum hak akses</h3>
   <ul>
-    <li><b>Melihat boleh, mengubah dibatasi.</b> Semua aktor bisa membuka semua menu dan laporan agar informasi transparan antardepartemen. Yang dibatasi adalah <b>transaksi</b>, yaitu tombol yang menyimpan atau mengubah data.</li>
+    <li><b>Menu sesuai peran.</b> Sidebar hanya menampilkan menu yang dipakai peran tersebut (admin dan manager melihat semua). Halaman lain tetap bisa dibuka lewat pencarian atau tautan untuk dilihat, tetapi <b>transaksi</b> (tombol yang menyimpan atau mengubah data) selalu dibatasi di server.</li>
     <li><b>Pengecekan dilakukan di server.</b> Jika aktor yang tidak berwenang menekan tombol, transaksi ditolak dengan pesan merah, misalnya <i>"Transaksi ini hanya untuk peran: Manager."</i> Data tidak berubah sama sekali.</li>
     <li><b>Admin selalu lolos</b> semua pengecekan.</li>
     <li><b>Pemisahan tugas.</b> Yang mengajukan tidak bisa menyetujui sendiri: PR diajukan purchasing/gudang/PPIC tetapi disetujui manager; selisih opname dihitung gudang tetapi disetujui manager; batas kredit diatur keuangan/manager, bukan sales; hutang vendor hanya tercatat jika PO (purchasing) dan GR (gudang) cocok dengan tagihan.</li>
     <li><b>Peran cadangan.</b> Beberapa transaksi boleh dilakukan dua aktor agar operasional tidak macet: release SPK (PPIC atau gudang), konfirmasi operasi dan QC (produksi atau PPIC), faktur (sales atau keuangan), terima pembayaran (keuangan atau kasir toko).</li>
-    <li><b>Tercatat siapa pelakunya.</b> Setiap dokumen dan jurnal menyimpan nama pengguna yang membuatnya.</li>
+    <li><b>Audit trail.</b> Setiap transaksi yang berhasil tercatat di menu <i>Audit trail</i> (pengguna, peran, halaman, isi transaksi, waktu). Dokumen dan jurnal juga menyimpan nama pembuat dan penyetujunya.</li>
     <li><b>Sesi login</b> berlaku 12 jam.</li>
   </ul>
   <h3>2.3 Matriks hak akses lengkap</h3>
@@ -288,7 +288,7 @@
   <div class="shot"><img src="shots/pp_spk.png"><div class="cap">Daftar SPK dengan tab status beserta jumlahnya.</div></div>
   <div class="step"><div class="n">1</div><div><b>Planned</b> → tabel kebutuhan material vs stok. Klik <b>Release SPK &amp; issue material</b> (<span class="who">ppic</span>/<span class="who">gudang</span>). Material diambil FIFO dari gudang RM ke WIP <span class="tag">INT-06</span>; operasi dibuat dari routing.</div></div>
   <div class="step"><div class="n">2</div><div><b>Released / Dikerjakan</b> → konfirmasi operasi berikutnya (<span class="who">produksi</span>). Berat masuk terisi otomatis dari berat keluar sebelumnya; pada operasi pasang batu, berat batu terisi dari BOM. Isi berat keluar dan scrap.</div></div>
-  <div class="step"><div class="n">3</div><div><b>Menunggu QC</b> → <b>Lulus</b> atau <b>Rework</b>. Lulus: FG mendapat serial di gudang FG, scrap kembali ke stok, SPK ditutup, harga pokok FG dihitung, jurnal <span class="tag">INT-08</span>.</div></div>
+  <div class="step"><div class="n">3</div><div><b>Menunggu QC</b> → <b>Lulus</b>, <b>Rework</b>, atau <b>Tolak</b>. Tolak dipakai bila produk tidak bisa diperbaiki: seluruh logam dilebur menjadi lot scrap <code>SC-SCR-AU750</code>, kerugiannya dijurnal ke selisih persediaan, dan untuk pesanan pelanggan dibuat demand pengganti untuk MRP. Lulus: FG mendapat serial di gudang FG, scrap kembali ke stok, SPK ditutup, harga pokok FG dihitung, jurnal <span class="tag">INT-08</span>.</div></div>
 </div>
 
 <!-- 8 -->
@@ -297,7 +297,7 @@
   <h2>Modul SD: Sales &amp; Distribution</h2>
   <h3>8.1 Sales order (VA01)</h3>
   <div class="shot"><img src="shots/sd_so.png"><div class="cap">Daftar SO dengan tab lokasi penjualan dan form SO baru.</div></div>
-  <div class="step"><div class="n">1</div><div><b>Buat SO</b>: pilih pelanggan, lokasi (Toko Pusat / Cabang Surabaya / Event), jenis (ready stock atau pesanan khusus).</div></div>
+  <div class="step"><div class="n">1</div><div><b>Buat SO</b>: pilih pelanggan, lokasi (Toko Pusat / Cabang Surabaya / Event), jenis (ready stock, pesanan khusus, atau <b>quotation</b>). Quotation bernomor <code>QT-</code>, berlaku 14 hari, hanya memuat pesanan khusus, bisa dicetak, lalu <b>dikonversi ke sales order</b> bila pelanggan setuju.</div></div>
   <div class="step"><div class="n">2</div><div><b>Isi barang</b>: scan serial <code>SN-…</code>; harga terhitung otomatis <span class="tag">INT-02</span>. Serial di lokasi lain ditolak dengan saran transfer. Pesanan khusus: pilih produk dan qty, harga dari berat BOM.</div></div>
   <div class="step"><div class="n">3</div><div><b>Konfirmasi</b>: untuk reseller, piutang + order terbuka + order ini tidak boleh melebihi batas kredit. Baris pesanan dikirim ke PP <span class="tag">INT-01</span>.</div></div>
   <div class="step"><div class="n">4</div><div><b>Picking</b>: pindai setiap serial di kolom <i>Scan serial saat picking</i>; jika tidak sama dengan isi SO, pengiriman ditolak. Lalu <b>Posting pengiriman &amp; goods issue</b>: serial "Terjual", stok berkurang <span class="tag">INT-04</span>, jurnal HPP. Pesanan khusus mengambil FG dari SPK milik SO dan harga dihitung ulang dari berat aktual.</div></div>
@@ -334,7 +334,7 @@
   <p>Jurnal SD membawa kode cabang dari lokasi penjualan (PUSAT, CABANG-SBY, EVENT); jurnal MM dan PP dicatat di PUSAT. Sistem menolak jurnal yang tidak seimbang.</p>
   <h3>9.2 Piutang / AR (F-28)</h3>
   <div class="shot"><img src="shots/fi_ar.png"><div class="cap">Umur piutang, faktur terbuka, dan riwayat pembayaran.</div></div>
-  <p>Pilih metode, ubah jumlah bila bayar sebagian, lalu klik <b>Clearing</b>. Untuk satu pembayaran yang menutup beberapa faktur, isi kartu <b>Terima pembayaran untuk beberapa faktur</b>: pilih pelanggan, jumlah, dan centang fakturnya (tanpa centang = faktur tertua dulu); faktur terakhir boleh terbayar sebagian. Kartu <b>DO belum ditagihkan</b> menampilkan pengiriman yang belum difakturkan.</p>
+  <p>Pilih metode, ubah jumlah bila bayar sebagian, lalu klik <b>Clearing</b>. Untuk satu pembayaran yang menutup beberapa faktur, isi kartu <b>Terima pembayaran untuk beberapa faktur</b>: pilih pelanggan, jumlah, dan centang fakturnya (tanpa centang = faktur tertua dulu); faktur terakhir boleh terbayar sebagian. Kartu <b>DO belum ditagihkan</b> menampilkan pengiriman yang belum difakturkan. Faktur yang lewat jatuh tempo punya tombol <b>Kirim pengingat</b> (bertingkat ke-1, ke-2, …) dengan surat pengingat siap cetak.</p>
 </div>
 <div class="section">
   <h3>9.3 Hutang &amp; 3-way match (MIRO)</h3>
@@ -343,6 +343,8 @@
   <p>Daftar jurnal dengan tab sumber (SD, MM, PP, FI, saldo awal). Form kanan untuk jurnal non-otomatis seperti sewa, gaji, dan listrik.</p>
   <h3>9.5 Bagan akun &amp; saldo (FS00)</h3>
   <p>Neraca saldo semua akun. Total debit dan kredit selalu sama. Keuangan bisa menambah akun baru (saldo normal mengikuti kelompok akun), dan tabel <b>Penentuan akun otomatis</b> menunjukkan akun yang dijurnal sistem untuk setiap transaksi.</p>
+  <h3>9.5b Kas, bank &amp; rekonsiliasi (FBCJ, FF67)</h3>
+  <p>Saldo kas (1101) dan bank (1102) per lokasi. <b>Cash journal</b> mencatat kas masuk/keluar di pusat, cabang, atau event. Mutasi rekening bank diunggah (file CSV atau tempel teks <code>tanggal;keterangan;jumlah</code>) lalu dicocokkan otomatis dengan jurnal bank: jumlah sama dan tanggal selisih paling lama 3 hari. Daftar jurnal bank yang belum muncul di mutasi membantu menelusuri selisih.</p>
   <h3>9.5a Periode &amp; tutup buku (OB52)</h3>
   <p>Keuangan atau manager menutup periode bulanan; setelah ditutup, jurnal baru ke bulan itu dari modul mana pun ditolak. Periode bisa dibuka kembali. Di akhir tahun, <b>Posting jurnal penutup</b> memindahkan saldo pendapatan dan beban ke 3201 Laba Ditahan (pindah saldo tahunan); laporan laba rugi tidak menghitung jurnal penutup ini.</p>
   <h3>9.6 Neraca &amp; laba rugi (F.01)</h3>
@@ -457,7 +459,6 @@
   <ul>
     <li>Integrasi timbangan digital: berat diketik manual.</li>
     <li>Cetak label barcode lot/serial dan PO (surat jalan dan faktur sudah bisa dicetak).</li>
-    <li>Quotation, pengingat tagihan (dunning), cash journal per lokasi, dan unggah mutasi bank untuk rekonsiliasi (prioritas Sedang di laporan ChokDee).</li>
     <li>Upload master data dari Excel.</li>
     <li>Forecast statistik dan penjadwalan finite.</li>
     <li>Refining scrap ke pihak luar.</li>

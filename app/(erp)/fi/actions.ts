@@ -242,3 +242,98 @@ export async function createAccount(_: ActionState, fd: FormData) {
     });
   });
 }
+
+// ---------- Pengingat tagihan (F150, FR-21) ----------
+
+/** Mencatat pengingat tagihan bertingkat untuk faktur yang lewat jatuh tempo. */
+export async function sendReminder(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN");
+    const invId = num(fd.get("invoice_id"), "Faktur");
+    return tx(async (t) => {
+      const inv = await t.one<{ no: string; status: string; overdue: boolean; level: number }>(
+        `select i.no, i.status, i.due_date < (now() at time zone 'Asia/Jakarta')::date overdue,
+           (select count(*) from dunning d where d.invoice_id=i.id)::int level from invoice i where i.id=$1`, [invId]);
+      if (!inv || inv.status !== "OPEN") throw new UserError("Faktur sudah lunas.");
+      if (!inv.overdue) throw new UserError(`${inv.no} belum lewat jatuh tempo.`);
+      const level = inv.level + 1;
+      await t.q("insert into dunning (invoice_id, level, user_name) values ($1,$2,$3)", [invId, level, s.username]);
+      return `Pengingat ke-${level} untuk ${inv.no} dicatat. Cetak suratnya dari tautan di kolom pengingat.`;
+    });
+  });
+}
+
+// ---------- Kas & bank (FBCJ, FF67) ----------
+
+/** Cash journal: kas masuk/keluar per lokasi (FR-29). */
+export async function cashJournal(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN");
+    const branch = str(fd.get("branch"), "Lokasi kas");
+    const dir = fd.get("dir") === "KELUAR" ? "KELUAR" : "MASUK";
+    const contra = str(fd.get("contra"), "Akun lawan");
+    if (contra === "1101") throw new UserError("Akun lawan tidak boleh akun kas.");
+    const amount = Math.round(num(fd.get("amount"), "Jumlah"));
+    const memo = str(fd.get("memo"), "Keterangan");
+    return tx(async (t) => {
+      const jv = await postJournal(t, { source: "FI", ref: `KAS-${dir}`, branch, memo: `Kas ${dir.toLowerCase()} ${branch}: ${memo}`, user: s.username },
+        dir === "MASUK" ? [{ acc: "1101", d: amount }, { acc: contra, k: amount }] : [{ acc: contra, d: amount }, { acc: "1101", k: amount }]);
+      return `Kas ${dir.toLowerCase()} Rp${amount.toLocaleString("id-ID")} di ${branch} dicatat. Jurnal ${jv}.`;
+    });
+  });
+}
+
+/** Mencocokkan mutasi bank yang belum cocok dengan baris jurnal akun 1102 (jumlah sama, tanggal selisih ≤ 3 hari). */
+async function matchBank(t: Tx) {
+  const open = await t.q<{ id: number; stmt_date: string; amount: number }>(
+    "select id, to_char(stmt_date,'YYYY-MM-DD') stmt_date, amount from bank_stmt where status='UNMATCHED' order by stmt_date, id");
+  let matched = 0;
+  for (const b of open) {
+    const jl = await t.one<{ id: number }>(
+      `select jl.id from journal_line jl join journal j on j.id=jl.journal_id
+       where jl.account_code='1102' and round(jl.debit - jl.credit) = round($1::float8)
+         and abs(j.jdate - $2::date) <= 3
+         and not exists (select 1 from bank_stmt x where x.journal_line_id = jl.id)
+       order by abs(j.jdate - $2::date), jl.id limit 1`,
+      [b.amount, b.stmt_date]);
+    if (jl) {
+      await t.q("update bank_stmt set journal_line_id=$2, status='MATCHED' where id=$1", [b.id, jl.id]);
+      matched++;
+    }
+  }
+  return { matched, total: open.length };
+}
+
+/** Unggah mutasi rekening (CSV: tanggal;keterangan;jumlah) lalu cocokkan otomatis (FR-30). */
+export async function uploadBankStatement(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN");
+    const file = fd.get("file");
+    let text = String(fd.get("csv") || "");
+    if (file && typeof file === "object" && "text" in file && (file as File).size > 0) text = await (file as File).text();
+    const rows = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+      .map((l) => (/[;\t]/.test(l) ? l.split(/[;\t]/) : l.split(",")).map((x) => x.trim()))
+      .filter((c) => /^\d{4}-\d{2}-\d{2}$/.test(c[0]));
+    if (!rows.length) throw new UserError("Tidak ada baris valid. Format: YYYY-MM-DD;keterangan;jumlah (negatif untuk uang keluar).");
+    return tx(async (t) => {
+      for (const c of rows) {
+        const amount = Number(String(c[c.length - 1]).replace(/\./g, "").replace(",", "."));
+        if (!Number.isFinite(amount) || amount === 0) throw new UserError(`Jumlah tidak valid pada baris: ${c.join(" ; ")}`);
+        const desc = c.length > 2 ? c.slice(1, -1).join(" ") : "";
+        await t.q("insert into bank_stmt (stmt_date, description, amount, uploaded_by) values ($1,$2,$3,$4)", [c[0], desc, amount, s.username]);
+      }
+      const r = await matchBank(t);
+      return `${rows.length} baris mutasi diunggah; ${r.matched} dari ${r.total} baris belum cocok kini cocok dengan jurnal bank.`;
+    });
+  });
+}
+
+export async function rematchBank() {
+  return act(async () => {
+    await requireRole("KEUANGAN");
+    return tx(async (t) => {
+      const r = await matchBank(t);
+      return `${r.matched} dari ${r.total} mutasi berhasil dicocokkan.`;
+    });
+  });
+}

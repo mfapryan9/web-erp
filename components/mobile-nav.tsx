@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Sidebar } from "./sidebar";
 
 /** Drawer navigasi untuk layar < lg. Desktop memakai sidebar tetap di layout. */
-export function MobileNav({ brand }: { brand: React.ReactNode }) {
+export function MobileNav({ brand, role }: { brand: React.ReactNode; role?: string | null }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export function MobileNav({ brand }: { brand: React.ReactNode }) {
             onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
           >
             <div className="px-6 pb-2">{brand}</div>
-            <Sidebar />
+            <Sidebar role={role} />
           </div>
         </>
       )}
