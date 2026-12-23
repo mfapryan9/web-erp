@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Web ERP PT Megah Abadi</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: #141414; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 16pt; margin: 0 0 3mm; padding-top: 1mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: .8mm; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  code { background: #eef2ed; padding: 0 1mm; border-radius: 1mm; }
+  .section { break-before: page; }
+  .kicker { font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: #6b706b; font-weight: 600; margin-bottom: 1.5mm; }
+  .lead { color: #454a45; font-size: 10.6pt; margin-bottom: 4mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; font-size: 9.2pt; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: #eef2ed; color: #454a45; font-weight: 600; padding: 1.6mm 2mm; border-bottom: 1px solid #d9dcd6; }
+  td { padding: 1.5mm 2mm; border-bottom: 1px solid #e3e8e2; vertical-align: top; }
+  .shot { margin: 2mm 0 4mm; break-inside: avoid; }
+  .shot img { width: 100%; border: 1px solid #d9dcd6; border-radius: 1.5mm; display: block; }
+  .shot .cap { font-size: 8.5pt; color: #6b706b; margin-top: 1.2mm; }
+  .box { border: 1px solid #d9dcd6; border-left: 3px solid #1f8a5c; background: #f2f5f1; padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; border-radius: 1mm; break-inside: avoid; }
+  .box.warn { border-left-color: #e0a100; background: #fff8e3; }
+  .box b:first-child { display: block; margin-bottom: .8mm; }
+  .tag { display: inline-block; font-family: Consolas, monospace; font-size: 8.3pt; background: #eef8d6; color: #0d3325; padding: 0 1.2mm; border-radius: .8mm; font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2mm; margin: 2mm 0 4mm; font-size: 8.8pt; }
+  .flow span.s { border: 1px solid #1f8a5c; background: #e6f4ec; color: #0d3325; padding: 1mm 2mm; border-radius: 1mm; font-weight: 600; }
+  .flow span.a { color: #9aa09a; }
+  .step { display: grid; grid-template-columns: 7mm 1fr; gap: 2mm; margin-bottom: 2.4mm; break-inside: avoid; }
+  .step .n { width: 6mm; height: 6mm; border-radius: 50%; background: #0d3325; color: #a6e03a; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .who { font-family: Consolas, monospace; font-size: 8.5pt; background: #e6f0fa; color: #1d6fb8; padding: 0 1.2mm; border-radius: .8mm; }
+  .cover { height: 255mm; display: flex; flex-direction: column; }
+  .cover .top { font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #6b706b; font-weight: 600; }
+  .cover .brand { display: inline-flex; align-items: center; gap: 2.5mm; margin-top: 26mm; font-weight: 600; font-size: 11pt; }
+  .cover .brand span { display: inline-grid; place-items: center; width: 8mm; height: 8mm; border-radius: 1.5mm; background: #a6e03a; color: #0d3325; font-weight: 800; }
+  .cover h1 { font-size: 30pt; margin-top: 6mm; letter-spacing: -.01em; }
+  .cover .sub { font-size: 13pt; color: #454a45; margin-top: 4mm; max-width: 140mm; }
+  .cover .mods { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 2mm; margin-top: 18mm; overflow: hidden; background: #0d3325; color: #fff; }
+  .cover .mods div { padding: 4mm; border-right: 1px solid rgba(255,255,255,.12); }
+  .cover .mods div:last-child { border-right: 0; }
+  .cover .mods b { font-family: Consolas, monospace; font-size: 13pt; display: block; color: #a6e03a; }
+  .cover .mods span { font-size: 8.8pt; color: #c9d4cd; }
+  .cover .meta { margin-top: auto; font-size: 9pt; color: #6b706b; border-top: 1px solid #e3e8e2; padding-top: 4mm; }
+  .toc ol { padding-left: 6mm; }
+  .toc li { margin-bottom: 1.4mm; font-size: 10.5pt; }
+  table.mx { font-size: 8.4pt; }
+  table.mx th { padding: 1.3mm 1.2mm; }
+  table.mx td { padding: 1.05mm 1.2mm; }
+  table.mx .c { text-align: center; width: 7.2%; color: #1f8a5c; font-size: 9.5pt; }
+  table.mx th.c { font-size: 7.6pt; color: #454a45; }
+  table.mx .loc { color: #6b706b; font-size: 7.8pt; }
+  table.mx tr.grp td { background: #0d3325; color: #a6e03a; font-weight: 700; font-size: 8.3pt; }
+  table.mx tr.tot td { font-weight: 700; background: #eef2ed; border-top: 1px solid #d9dcd6; }
+  .actor { border: 1px solid #d9dcd6; border-radius: 1.5mm; margin: 0 0 3.2mm; break-inside: avoid; overflow: hidden; }
+  .actor .ah { display: flex; align-items: baseline; gap: 2.5mm; background: #eef2ed; padding: 1.8mm 3mm; border-bottom: 1px solid #e3e8e2; }
+  .actor .ah .mono { background: #e6f0fa; color: #1d6fb8; padding: 0 1.2mm; border-radius: .8mm; }
+  .actor .ah .cnt { margin-left: auto; font-size: 8.5pt; color: #6b706b; }
+  .actor .ad { margin: 1.8mm 3mm 1mm; color: #454a45; }
+  .actor table.at { margin: 0 0 1mm; font-size: 9pt; }
+  .actor table.at td { border-bottom: 0; padding: 1mm 3mm; }
+  .actor table.at td:first-child { width: 27mm; color: #6b706b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="top">Panduan Pengguna · Prototype ERP</div>
+  <div class="brand"><span>M</span>PT Megah Abadi</div>
+  <h1>Memahami Web ERP<br>PT Megah Abadi</h1>
+  <div class="sub">Penjelasan isi, alur, hak akses, dan cara memakai web ERP hasil gabungan blueprint kelompok ChokDee dan JAPUNDA.</div>
+  <div class="mods">
+    <div><b>MM</b><span>Material Management<br>JAPUNDA</span></div>
+    <div><b>PP</b><span>Production Planning<br>JAPUNDA</span></div>
+    <div><b>SD</b><span>Sales &amp; Distribution<br>ChokDee</span></div>
+    <div><b>FI</b><span>Financial Accounting<br>ChokDee</span></div>
+  </div>
+  <div class="meta">
+    Alamat web: <b>https://erpchookdeexjapunda.vercel.app</b> · Kode: <b>github.com/mfapryan9/web-erp</b><br>
+    Kelas TI-47-11 · S1 Teknik Industri · Dosen Pengampu: Fahmy Habib Hasanudin, S.T., M.T.<br>
+    Versi panduan: {{TANGGAL}}
+  </div>
+</div>
+
+<div class="section toc">
+  <div class="kicker">Isi panduan</div>
+  <h2>Daftar isi</h2>
+  <ol>
+    <li>Gambaran umum: web ini apa dan untuk apa</li>
+    <li>Masuk ke web, aktor, dan hak akses (matriks lengkap)</li>
+    <li>Mengenal tampilan layar dan pencarian dokumen</li>
+    <li>Konsep penting yang perlu dipahami dulu</li>
+    <li>Alur bisnis dari ujung ke ujung</li>
+    <li>Modul MM: Material Management</li>
+    <li>Modul PP: Production Planning</li>
+    <li>Modul SD: Sales &amp; Distribution</li>
+    <li>Modul FI: Financial Accounting</li>
+    <li>Master data dan log integrasi</li>
+    <li>Skenario demo langkah demi langkah</li>
+    <li>Keterkaitan dengan isi laporan (FR, INT, pain point)</li>
+    <li>Data awal, batasan, dan hal teknis</li>
+    <li>Kerja tim: GitHub, database, dan deploy</li>
+  </ol>
+  <div class="box" style="margin-top:8mm">
+    <b>Cara membaca panduan ini</b>
+    Baca bab 1–5 dulu untuk gambaran besar. Bab 6–10 adalah penjelasan per menu yang bisa dibuka sambil mencoba web. Bab 11 adalah naskah demo untuk presentasi. Bab 14 khusus untuk anggota tim yang ikut mengubah kode.
+  </div>
+</div>
+
+<!-- 1 -->
+<div class="section">
+  <div class="kicker">Bab 1</div>
+  <h2>Gambaran umum</h2>
+  <p class="lead">Web ini adalah <b>prototype fase Realization</b> dari Business Blueprint ERP PT Megah Abadi, perusahaan manufaktur perhiasan emas dan perak. Semua yang dirancang di dua laporan blueprint dijadikan satu aplikasi yang bisa benar-benar dipakai.</p>
+  <h3>Masalah yang mau diselesaikan</h3>
+  <p>Di kondisi As-Is (laporan Bab III), setiap departemen mencatat sendiri-sendiri di kertas, Excel, dan program pihak ketiga. Akibatnya:</p>
+  <ul>
+    <li>material baru ketahuan habis saat produksi mau mulai;</li>
+    <li>PR dan PO dibuat di kertas dengan tanda tangan basah;</li>
+    <li>barang tidak punya nomor lot atau serial, jadi tidak bisa ditelusuri;</li>
+    <li>BOM, berat, dan susut emas dihitung manual;</li>
+    <li>stok gudang dan stok marketing berbeda, cabang dan event harus menunggu rekap;</li>
+    <li>bagian keuangan mengetik ulang faktur dan jurnal dari rekap penjualan.</li>
+  </ul>
+  <h3>Jawaban web ini</h3>
+  <p><b>Satu basis data untuk semua departemen.</b> Transaksi cukup diinput sekali di tempat terjadinya, lalu langsung dibaca modul lain. Contoh: saat gudang memposting penerimaan barang (GR), stok langsung bertambah dan jurnal persediaan di FI langsung terbentuk tanpa diketik ulang.</p>
+  <table>
+    <tr><th style="width:16%">Modul</th><th style="width:16%">Perancang</th><th>Yang ditangani</th></tr>
+    <tr><td><b>MM</b></td><td>JAPUNDA</td><td>Data material, kebutuhan material, pembelian (PR, PO), penerimaan barang dan QC, stok per lot/serial, transfer, stock opname</td></tr>
+    <tr><td><b>PP</b></td><td>JAPUNDA</td><td>BOM berbasis berat, routing, forecast dan MPS, MRP, kapasitas work center, SPK, pencatatan berat dan susut, QC hasil produksi</td></tr>
+    <tr><td><b>SD</b></td><td>ChokDee</td><td>Harga emas harian, sales order dengan scan serial, cek kredit, pesanan khusus, pengiriman, faktur, retur, laporan penjualan</td></tr>
+    <tr><td><b>FI</b></td><td>ChokDee</td><td>Jurnal otomatis, piutang, hutang dengan 3-way matching, kas dan bank, neraca dan laba rugi per cabang</td></tr>
+  </table>
+  <h3>Teknologi (singkat)</h3>
+  <table>
+    <tr><th style="width:26%">Bagian</th><th>Yang dipakai</th></tr>
+    <tr><td>Tampilan dan logika</td><td>Next.js 16 (React) dan Tailwind CSS, satu aplikasi web untuk semua modul</td></tr>
+    <tr><td>Basis data</td><td>PostgreSQL di <b>Neon</b>, server Singapura</td></tr>
+    <tr><td>Hosting</td><td><b>Vercel</b>, terhubung ke GitHub. Perubahan yang masuk ke branch <code>main</code> otomatis online</td></tr>
+    <tr><td>Integrasi antarmodul</td><td>Basis data bersama, log INT-01 sampai INT-08, dan REST API JSON untuk INT-02 dan INT-03</td></tr>
+  </table>
+  <div class="box">
+    <b>Perbedaan dengan rancangan di laporan</b>
+    Laporan ChokDee (Tabel II.1) menyebut React + Express + PostgreSQL di VPS dengan Docker. Prototype ini memakai Next.js (React dan backend dalam satu proyek) dan PostgreSQL di Neon dengan hosting Vercel. Konsepnya sama (web dashboard, PostgreSQL, REST API JSON); infrastrukturnya lebih sederhana dan gratis untuk tahap prototype. Sebaiknya tabel di laporan disesuaikan.
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="section">
+  <div class="kicker">Bab 2</div>
+  <h2>Masuk ke web, aktor, dan hak akses</h2>
+  <p class="lead">Buka <b>https://erpchookdeexjapunda.vercel.app</b>. Semua halaman wajib login; tanpa login Anda diarahkan ke halaman masuk.</p>
+  <div class="shot"><img src="shots/login.png"><div class="cap">Halaman masuk. Daftar akun demo tercantum di kanan bawah.</div></div>
+  <h3>2.1 Delapan aktor</h3>
+  <p>Password semua akun demo adalah <code>megah123</code>. Setiap akun mewakili satu aktor (peran) di PT Megah Abadi, sesuai lapisan "Pengguna" dengan <i>role-based access</i> di laporan ChokDee dan pelaku di swimlane To-Be laporan JAPUNDA.</p>
+  <table>
+    <tr><th style="width:15%">Akun</th><th style="width:18%">Aktor</th><th>Departemen / tanggung jawab</th></tr>
+    <tr><td class="mono">admin</td><td>Administrator</td><td>Pengelola sistem; memegang semua hak (untuk latihan dan demo)</td></tr>
+    <tr><td class="mono">manager</td><td>Manager</td><td>Pimpinan yang memberi persetujuan pembelian dan penyesuaian stok</td></tr>
+    <tr><td class="mono">purchasing</td><td>Purchasing</td><td>Bagian pembelian bahan baku dan komponen</td></tr>
+    <tr><td class="mono">gudang</td><td>Gudang</td><td>Gudang bahan baku, gudang barang jadi, penerimaan dan pengeluaran barang</td></tr>
+    <tr><td class="mono">ppic</td><td>PPIC</td><td>Production Planning &amp; Inventory Control: BOM, MPS, MRP, jadwal produksi</td></tr>
+    <tr><td class="mono">produksi</td><td>Produksi</td><td>Operator lilin, cor, rakit, pasang batu, poles, dan QC</td></tr>
+    <tr><td class="mono">sales</td><td>Sales / Marketing</td><td>Penjualan di toko pusat, cabang Surabaya, dan event/pameran</td></tr>
+    <tr><td class="mono">keuangan</td><td>Keuangan</td><td>Piutang, hutang, kas dan bank, jurnal, laporan keuangan</td></tr>
+  </table>
+</div>
+<div class="section">
+  <h3>2.2 Aturan umum hak akses</h3>
+  <ul>
+    <li><b>Melihat boleh, mengubah dibatasi.</b> Semua aktor bisa membuka semua menu dan laporan agar informasi transparan antardepartemen. Yang dibatasi adalah <b>transaksi</b>, yaitu tombol yang menyimpan atau mengubah data.</li>
+    <li><b>Pengecekan dilakukan di server.</b> Jika aktor yang tidak berwenang menekan tombol, transaksi ditolak dengan pesan merah, misalnya <i>"Transaksi ini hanya untuk peran: Manager."</i> Data tidak berubah sama sekali.</li>
+    <li><b>Admin selalu lolos</b> semua pengecekan.</li>
+    <li><b>Pemisahan tugas.</b> Yang mengajukan tidak bisa menyetujui sendiri: PR diajukan purchasing/gudang/PPIC tetapi disetujui manager; selisih opname dihitung gudang tetapi disetujui manager; batas kredit diatur keuangan/manager, bukan sales; hutang vendor hanya tercatat jika PO (purchasing) dan GR (gudang) cocok dengan tagihan.</li>
+    <li><b>Peran cadangan.</b> Beberapa transaksi boleh dilakukan dua aktor agar operasional tidak macet: release SPK (PPIC atau gudang), konfirmasi operasi dan QC (produksi atau PPIC), faktur (sales atau keuangan), terima pembayaran (keuangan atau kasir toko).</li>
+    <li><b>Tercatat siapa pelakunya.</b> Setiap dokumen dan jurnal menyimpan nama pengguna yang membuatnya.</li>
+    <li><b>Sesi login</b> berlaku 12 jam.</li>
+  </ul>
+  <h3>2.3 Matriks hak akses lengkap</h3>
+  <p>Tanda ● berarti aktor boleh menjalankan transaksi tersebut. Total ada <b>{{JUMLAH_TRANSAKSI}} transaksi</b> yang dibatasi peran. Di luar tabel ini, semua aktor boleh login, keluar, mencari dokumen, dan membuka semua halaman.</p>
+  {{MATRIKS}}
+</div>
+<div class="section">
+  <h3>2.4 Profil hak tiap aktor</h3>
+  {{PROFIL}}
+</div>
+
+<!-- 3 -->
+<div class="section">
+  <div class="kicker">Bab 3</div>
+  <h2>Mengenal tampilan layar</h2>
+  <div class="shot"><img src="shots/dashboard.png"><div class="cap">Dashboard setelah login sebagai admin.</div></div>
+  <table>
+    <tr><th style="width:24%">Bagian</th><th>Penjelasan</th></tr>
+    <tr><td><b>Sidebar kiri</b></td><td>Menu per modul dengan ikon: Ringkasan, MM, PP, SD, FI, Master Data. Di samping judul grup tertulis kelompok perancangnya. Profil dan tombol keluar ada di bawah sidebar.</td></tr>
+    <tr><td><b>Kode kecil di menu</b> (MB52, ME21N, VA01, …)</td><td>Kode transaksi (T-code) SAP yang setara, sesuai tabel hierarki proses di laporan.</td></tr>
+    <tr><td><b>Kolom pencarian</b> (atas)</td><td>Cari dokumen apa pun dari halaman mana pun. Lihat 3.1.</td></tr>
+    <tr><td><b>Tanggal dan lonceng</b> (kanan atas)</td><td>Lonceng menampilkan jumlah antrean pekerjaan untuk peran Anda; klik untuk melihat daftarnya dan langsung membuka halamannya.</td></tr>
+    <tr><td><b>Judul halaman</b></td><td>Di atas judul tertulis modul + submodul dan T-code. Di bawah judul ada penjelasan fungsi halaman.</td></tr>
+    <tr><td><b>Tab filter</b></td><td>Di halaman daftar (SO, SPK, stok, jurnal, laporan, material) filter berbentuk tab. Tab hijau gelap adalah yang aktif; angka di tab = jumlah dokumen.</td></tr>
+    <tr><td><b>Kartu angka (KPI)</b></td><td>Ringkasan penting dengan ikon berwarna. Bisa diklik untuk membuka halaman detailnya.</td></tr>
+    <tr><td><b>Label status</b></td><td>Hijau = selesai/tersedia, biru = berjalan, kuning = menunggu, merah = bermasalah/terlambat, abu-abu = arsip.</td></tr>
+    <tr><td><b>Label <span class="tag">INT-06</span></b></td><td>Titik integrasi antarmodul. Klik untuk melihat log pesan integrasi tersebut.</td></tr>
+    <tr><td><b>Pesan hijau / merah</b></td><td>Muncul di bawah tombol setelah transaksi. Hijau = berhasil (biasanya menyebut nomor dokumen dan jurnal). Merah = ditolak beserta alasannya.</td></tr>
+  </table>
+  <h3>Isi dashboard</h3>
+  <ul>
+    <li><b>Tombol cepat</b>: Terima barang, Jalankan MRP, Sales order baru.</li>
+    <li><b>4 KPI</b>: penjualan bulan ini (dibanding periode sama bulan lalu), piutang terbuka, nilai persediaan, SPK aktif.</li>
+    <li><b>Pipeline sales order</b>: jumlah dan nilai order per tahap (Draft → Dikonfirmasi → Dikirim → Difakturkan → Lunas), lengkap dengan 3 order terbaru per tahap.</li>
+    <li><b>Beban kapasitas produksi</b>: persentase beban SPK terhadap kapasitas 5 hari kerja, plus peringatan PO terlambat, material di bawah reorder point, piutang lewat jatuh tempo, SPK menunggu QC.</li>
+    <li><b>Penjualan 30 hari</b> (arahkan kursor ke grafik untuk melihat nilai per hari) dan <b>stok barang jadi per lokasi</b> (donut).</li>
+    <li><b>Produk terlaris</b>, <b>perlu tindakan Anda</b>, <b>produksi berjalan</b>, dan <b>aktivitas lintas modul</b> terbaru.</li>
+  </ul>
+</div>
+<div class="section">
+  <h3>3.1 Pencarian dokumen</h3>
+  <div class="shot"><img src="shots/cari.png"><div class="cap">Hasil pencarian dikelompokkan per jenis dokumen.</div></div>
+  <p>Ketik minimal 2 karakter lalu tekan Enter. Yang bisa dicari: nomor SO, faktur, PO, PR, MR, SPK, lot <code>LT-</code>, serial <code>SN-</code>, kode atau nama material, pelanggan, dan vendor. Klik hasil untuk membuka dokumennya. Serial langsung membuka riwayat serialnya. Di HP, pencarian dibuka lewat tombol kaca pembesar di header.</p>
+  <div class="box"><b>Dipakai dengan barcode scanner</b>Scanner USB/Bluetooth bekerja seperti keyboard: arahkan kursor ke kolom pencarian, scan label lot/serial, dan Enter otomatis terkirim.</div>
+</div>
+
+<!-- 4 -->
+<div class="section">
+  <div class="kicker">Bab 4</div>
+  <h2>Konsep penting yang perlu dipahami dulu</h2>
+  <h3>4.1 Jenis material: RM, SC, FG</h3>
+  <table>
+    <tr><th style="width:12%">Tipe</th><th style="width:30%">Arti</th><th>Contoh di web</th></tr>
+    <tr><td><b>RM</b></td><td>Raw material, bahan baku logam</td><td><code>RM-AU-750-0001</code> emas 18K, <code>RM-AU-999-0001</code> emas 24K, <code>RM-AG-925-0001</code> perak 925</td></tr>
+    <tr><td><b>SC</b></td><td>Semi/komponen: batu, pengait, scrap</td><td><code>SC-BT-ZRC-0001</code> batu zirkonia, <code>SC-KMP-0001</code> klip anting, <code>SC-SCR-AU750</code> scrap emas</td></tr>
+    <tr><td><b>FG</b></td><td>Finished goods, perhiasan jadi</td><td><code>FG-CIN-AU750-0001</code> cincin solitaire, <code>FG-KAL-AG925-0001</code> kalung perak</td></tr>
+  </table>
+  <p>Kode dibuat otomatis: tipe + logam + kadar (750 = 75%) + nomor urut, sesuai contoh di laporan JAPUNDA.</p>
+  <h3>4.2 Satuan: gram, pcs, karat (dual UOM)</h3>
+  <ul>
+    <li><b>Logam</b> dihitung dalam <b>gram</b>.</li>
+    <li><b>Batu</b> dihitung dalam <b>butir (pcs)</b> dan <b>karat (ct)</b> sekaligus. 1 karat = 0,2 gram.</li>
+    <li><b>Barang jadi</b> dihitung per <b>pcs</b>, dan setiap pcs punya berat sendiri.</li>
+  </ul>
+  <h3>4.3 Lot dan serial number</h3>
+  <ul>
+    <li><b>Lot (<code>LT-000001</code>)</b> diberikan ke bahan yang diterima dari vendor. Satu lot = satu penerimaan.</li>
+    <li><b>Serial (<code>SN-000001</code>)</b> diberikan ke setiap barang jadi saat lulus QC. Satu serial = satu perhiasan.</li>
+  </ul>
+  <p>Karena setiap SPK mencatat lot bahan yang dipakai, sebuah serial bisa ditelusuri sampai ke SPK, lot emas, PO, dan vendornya (menu <b>Riwayat serial FG</b>).</p>
+  <h3>4.4 Harga jual otomatis</h3>
+  <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu</b>Contoh: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram diperbarui di menu Harga emas &amp; perak (VK11).</div>
+  <h3>4.5 Susut dan scrap</h3>
+  <p>Di setiap operasi SPK, operator mengisi <b>berat masuk</b>, <b>berat keluar</b>, dan <b>scrap</b> (serbuk/potongan emas yang masih bisa dikumpulkan).</p>
+  <div class="box"><b>Susut = berat masuk − berat keluar − scrap</b>Jika persentase susut melewati toleransi BOM, muncul peringatan. Scrap dikembalikan ke gudang sebagai stok <code>SC-SCR-AU750</code>.</div>
+  <h3>4.6 Jurnal otomatis</h3>
+  <p>Setiap transaksi bernilai uang langsung membentuk jurnal di FI. Daftar lengkapnya ada di bab 9.</p>
+  <h3>4.7 Antarmuka integrasi INT-01 sampai INT-08</h3>
+  <table>
+    <tr><th style="width:12%">Kode</th><th style="width:12%">Arah</th><th>Terjadi di web saat…</th></tr>
+    <tr><td><span class="tag">INT-01</span></td><td>SD → PP</td><td>SO berisi pesanan khusus dikonfirmasi → masuk sebagai demand untuk MRP</td></tr>
+    <tr><td><span class="tag">INT-02</span></td><td>MM → SD</td><td>Sales memindai serial di SO → sistem mengecek stok dan lokasinya</td></tr>
+    <tr><td><span class="tag">INT-03</span></td><td>PP → SD</td><td>Status SPK pesanan berubah → terlihat di halaman SO</td></tr>
+    <tr><td><span class="tag">INT-04</span></td><td>SD → MM</td><td>Pengiriman (goods issue) atau retur diposting → stok berkurang / bertambah</td></tr>
+    <tr><td><span class="tag">INT-05</span></td><td>SD → MM</td><td>Toko, cabang, atau event meminta transfer stok → gudang menjalankannya</td></tr>
+    <tr><td><span class="tag">INT-06</span></td><td>MM → FI</td><td>GR, issue material ke SPK, adjustment opname → jurnal persediaan</td></tr>
+    <tr><td><span class="tag">INT-07</span></td><td>MM → FI</td><td>GR diposting → data PO dan GR siap untuk 3-way matching</td></tr>
+    <tr><td><span class="tag">INT-08</span></td><td>PP → FI</td><td>SPK ditutup → biaya material, susut, dan konversi menjadi harga pokok FG</td></tr>
+    <tr><td><span class="tag">SD-FI</span></td><td>SD → FI</td><td>Goods issue membentuk jurnal HPP, faktur membentuk jurnal piutang dan pendapatan</td></tr>
+  </table>
+</div>
+
+<!-- 5 -->
+<div class="section">
+  <div class="kicker">Bab 5</div>
+  <h2>Alur bisnis dari ujung ke ujung</h2>
+  <h3>A. Pengadaan (Procure-to-Pay) · MM + FI</h3>
+  <div class="flow"><span class="s">MR</span><span class="a">→</span><span class="s">PR</span><span class="a">→</span><span class="s">Approval manager</span><span class="a">→</span><span class="s">PO</span><span class="a">→</span><span class="s">GR + QC</span><span class="a">→</span><span class="s">Lot LT-</span><span class="a">→</span><span class="s">Tagihan vendor (3-way)</span><span class="a">→</span><span class="s">Bayar</span></div>
+  <p>Kebutuhan material (MR) muncul dari MRP, reorder point, atau manual. Jika stok kurang, dibuat PR, disetujui manager, lalu purchasing menerbitkan PO. Barang datang, gudang menimbang dan QC; yang lulus mendapat nomor lot. Keuangan mencocokkan tagihan vendor dengan PO dan GR, lalu membayar.</p>
+  <h3>B. Produksi (Plan-to-Produce) · PP + MM</h3>
+  <div class="flow"><span class="s">Forecast + SO</span><span class="a">→</span><span class="s">MPS</span><span class="a">→</span><span class="s">MRP</span><span class="a">→</span><span class="s">SPK planned</span><span class="a">→</span><span class="s">Release + issue material</span><span class="a">→</span><span class="s">Operasi + berat</span><span class="a">→</span><span class="s">QC</span><span class="a">→</span><span class="s">FG serial SN-</span></div>
+  <p>PPIC mengisi forecast, sistem menggabungkannya dengan pesanan dari SD. MRP menghitung FG yang harus dibuat dan material yang kurang. SPK dirilis: material keluar ke lantai produksi. Operator mencatat berat per operasi, QC memutuskan lulus atau rework. FG yang lulus mendapat serial.</p>
+  <h3>C. Penjualan (Order-to-Cash) · SD + MM + FI</h3>
+  <div class="flow"><span class="s">Sales order</span><span class="a">→</span><span class="s">Scan serial</span><span class="a">→</span><span class="s">Konfirmasi (cek kredit)</span><span class="a">→</span><span class="s">Kirim / goods issue</span><span class="a">→</span><span class="s">Faktur</span><span class="a">→</span><span class="s">Pembayaran</span></div>
+  <p>Sales membuat order di toko pusat, cabang, atau event, lalu memindai serial sehingga harga terhitung otomatis. Saat dikonfirmasi, batas kredit reseller diperiksa. Pengiriman mengurangi stok dan membentuk jurnal HPP; faktur membentuk piutang; pembayaran melunasi piutang.</p>
+  <h3>D. Pesanan khusus (make-to-order) · SD ↔ PP</h3>
+  <div class="flow"><span class="s">SO pesanan</span><span class="a">→</span><span class="tag">INT-01</span><span class="a">→</span><span class="s">MRP buat SPK</span><span class="a">→</span><span class="s">Produksi</span><span class="a">→</span><span class="tag">INT-03</span><span class="a">→</span><span class="s">SO bisa dikirim</span></div>
+  <p>Untuk desain yang tidak ada di stok, sales menambah baris pesanan dengan harga estimasi dari berat BOM. Setelah SO dikonfirmasi, pesanan masuk ke PP. Pengiriman baru bisa dilakukan setelah SPK lulus QC, dan harga final dihitung dari berat aktual.</p>
+  <h3>E. Keuangan (Record-to-Report) · FI</h3>
+  <p>Semua alur di atas otomatis menghasilkan jurnal. Keuangan cukup menerima pembayaran, memverifikasi tagihan vendor, membayar, dan menginput jurnal non-otomatis. Neraca dan laba rugi langsung tersedia, termasuk per cabang.</p>
+</div>
+
+<!-- 6 -->
+<div class="section">
+  <div class="kicker">Bab 6</div>
+  <h2>Modul MM: Material Management</h2>
+  <h3>6.1 Stok &amp; lot/serial (MB52)</h3>
+  <div class="shot"><img src="shots/mm_stok.png"><div class="cap">Saldo stok per material per lokasi, dengan tab filter jenis material.</div></div>
+  <ul>
+    <li>Tabel atas: stok tiap material di Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, dan Event. Material di bawah reorder point diberi label merah.</li>
+    <li>Tabel bawah: lot dan serial aktif, dengan kotak pencarian. Serial <code>SN-</code> bisa diklik untuk melihat riwayatnya.</li>
+  </ul>
+  <h3>6.2 Material request (MD04)</h3>
+  <ul>
+    <li><b>Cek reorder point sekarang</b>: material yang stok + PO terbuka + MR terbuka-nya di bawah ROP dibuatkan MR otomatis bersumber <b>ROP</b>.</li>
+    <li>MR dari MRP bersumber <b>MRP</b> dan mencantumkan nomor SPK.</li>
+    <li><b>Proses</b>: jika stok cukup, MR "Tertutup stok"; jika kurang, sistem membuat PR untuk kekurangannya.</li>
+  </ul>
+  <h3>6.3 Purchase requisition (ME51N)</h3>
+  <div class="step"><div class="n">1</div><div>PR <b>Menunggu approval</b>. Login <span class="who">manager</span>, klik <b>Setujui</b> atau <b>Tolak</b>.</div></div>
+  <div class="step"><div class="n">2</div><div>PR <b>Disetujui</b>. Login <span class="who">purchasing</span>, pilih vendor (harga terakhir dan lead time tampil), periksa harga dan tanggal kirim, klik <b>Terbitkan PO</b>.</div></div>
+  <h3>6.4 Purchase order (ME21N)</h3>
+  <div class="shot"><img src="shots/mm_po.png"><div class="cap">Pemantauan PO. PO-0001 sengaja dibuat terlambat di data awal agar peringatannya terlihat.</div></div>
+  <p>Menampilkan PO terbuka, terlambat (merah), jatuh tempo ≤ 3 hari, dan nilai barang yang belum diterima. Bar kecil di kolom "Diterima" menunjukkan progres penerimaan.</p>
+</div>
+<div class="section">
+  <h3>6.5 Goods receipt &amp; QC (MIGO)</h3>
+  <div class="step"><div class="n">1</div><div>Login <span class="who">gudang</span>. Isi berat ditimbang (logam) atau jumlah pcs dan total karat (batu).</div></div>
+  <div class="step"><div class="n">2</div><div>Pilih hasil QC. <b>Lulus</b>: lot <code>LT-</code> baru dibuat, stok bertambah, jurnal <i>Persediaan (D) / GR-IR (K)</i> <span class="tag">INT-06</span> <span class="tag">INT-07</span>. <b>Gagal</b>: dicatat sebagai retur ke vendor, stok tidak berubah.</div></div>
+  <h3>6.6 Transfer stok (MB1B)</h3>
+  <p>Sales mengajukan permintaan (produk, jumlah, dari, ke) <span class="tag">INT-05</span>; gudang klik <b>Jalankan transfer</b> dan sistem memilih serial paling lama (FIFO). Diperlukan karena serial hanya bisa dijual di lokasi tempat barang berada.</p>
+  <h3>6.7 Stock opname (MI01)</h3>
+  <div class="step"><div class="n">1</div><div>Login <span class="who">gudang</span>, scan kode lot/serial dan isi hasil hitung fisik. Sistem menghitung selisih.</div></div>
+  <div class="step"><div class="n">2</div><div>Login <span class="who">manager</span>, klik <b>Setujui</b>. Stok disesuaikan dan jurnal selisih persediaan terbentuk <span class="tag">INT-06</span>.</div></div>
+</div>
+
+<!-- 7 -->
+<div class="section">
+  <div class="kicker">Bab 7</div>
+  <h2>Modul PP: Production Planning</h2>
+  <h3>7.1 BOM berbasis berat (CS01)</h3>
+  <div class="shot"><img src="shots/pp_bom_1.png"><div class="cap">BOM cincin solitaire: logam 3,20 g + 5 batu (0,20 ct = 0,04 g), susut 3%, sama dengan contoh laporan JAPUNDA bab 6.3.</div></div>
+  <ul>
+    <li>Sistem menghitung berat FG teoritis, kebutuhan logam + susut, dan emas murni ekuivalen.</li>
+    <li><b>Produk baru</b>: buat <b>BOM sampel</b> → terbitkan <b>SPK sampel</b> → setelah sampel jadi, ubah qty sesuai berat aktual → <b>Validasi sampel &amp; tetapkan BOM aktif</b>. BOM lama otomatis "Usang".</li>
+  </ul>
+  <h3>7.2 Work center &amp; routing (CR01)</h3>
+  <p>Enam work center (Lilin, Cor, Rakit, Pasang Batu, Poles, QC) dengan kapasitas menit per hari dan tarif biaya per menit, serta waktu standar tiap operasi per family. Tarif dipakai menghitung biaya konversi SPK.</p>
+  <h3>7.3 Forecast, MPS &amp; MRP (MD61 / MD01)</h3>
+  <div class="shot"><img src="shots/pp_mps.png"><div class="cap">MPS per family. Kebutuhan bersih = forecast − stok FG − SPK stok yang masih berjalan.</div></div>
+  <div class="step"><div class="n">1</div><div>Pilih periode, ubah forecast bila perlu, klik <b>Simpan forecast</b>.</div></div>
+  <div class="step"><div class="n">2</div><div>Klik <b>Jalankan MRP</b>. Sistem membuat SPK untuk pesanan SD <span class="tag">INT-01</span>, SPK stok untuk kebutuhan bersih forecast, dan MR untuk material yang kurang.</div></div>
+</div>
+<div class="section">
+  <h3>7.4 Kapasitas / CRP (CM01)</h3>
+  <p>Beban vs kapasitas tiap work center sampai jatuh tempo SPK terakhir. Hijau = aman, kuning = di atas 80%, merah = melebihi kapasitas. Jika berlebih, PPIC menggeser tanggal SPK; untuk SPK pesanan, perubahan tanggal dikirim ke SD <span class="tag">INT-03</span>.</p>
+  <h3>7.5 SPK / production order (CO01)</h3>
+  <div class="shot"><img src="shots/pp_spk.png"><div class="cap">Daftar SPK dengan tab status beserta jumlahnya.</div></div>
+  <div class="step"><div class="n">1</div><div><b>Planned</b> → tabel kebutuhan material vs stok. Klik <b>Release SPK &amp; issue material</b> (<span class="who">ppic</span>/<span class="who">gudang</span>). Material diambil FIFO dari gudang RM ke WIP <span class="tag">INT-06</span>; operasi dibuat dari routing.</div></div>
+  <div class="step"><div class="n">2</div><div><b>Released / Dikerjakan</b> → konfirmasi operasi berikutnya (<span class="who">produksi</span>). Berat masuk terisi otomatis dari berat keluar sebelumnya; isi berat keluar dan scrap.</div></div>
+  <div class="step"><div class="n">3</div><div><b>Menunggu QC</b> → <b>Lulus</b> atau <b>Rework</b>. Lulus: FG mendapat serial di gudang FG, scrap kembali ke stok, SPK ditutup, harga pokok FG dihitung, jurnal <span class="tag">INT-08</span>.</div></div>
+</div>
+
+<!-- 8 -->
+<div class="section">
+  <div class="kicker">Bab 8</div>
+  <h2>Modul SD: Sales &amp; Distribution</h2>
+  <h3>8.1 Sales order (VA01)</h3>
+  <div class="shot"><img src="shots/sd_so.png"><div class="cap">Daftar SO dengan tab lokasi penjualan dan form SO baru.</div></div>
+  <div class="step"><div class="n">1</div><div><b>Buat SO</b>: pilih pelanggan, lokasi (Toko Pusat / Cabang Surabaya / Event), jenis (ready stock atau pesanan khusus).</div></div>
+  <div class="step"><div class="n">2</div><div><b>Isi barang</b>: scan serial <code>SN-…</code>; harga terhitung otomatis <span class="tag">INT-02</span>. Serial di lokasi lain ditolak dengan saran transfer. Pesanan khusus: pilih produk dan qty, harga dari berat BOM.</div></div>
+  <div class="step"><div class="n">3</div><div><b>Konfirmasi</b>: untuk reseller, piutang + order terbuka + order ini tidak boleh melebihi batas kredit. Baris pesanan dikirim ke PP <span class="tag">INT-01</span>.</div></div>
+  <div class="step"><div class="n">4</div><div><b>Posting pengiriman &amp; goods issue</b>: serial "Terjual", stok berkurang <span class="tag">INT-04</span>, jurnal HPP. Pesanan khusus mengambil FG dari SPK milik SO dan harga dihitung ulang dari berat aktual.</div></div>
+  <div class="step"><div class="n">5</div><div><b>Terbitkan faktur</b>: jurnal piutang dan pendapatan otomatis.</div></div>
+  <div class="step"><div class="n">6</div><div><b>Terima pembayaran</b> dari halaman SO atau menu Piutang. Setelah lunas, status SO "Lunas".</div></div>
+</div>
+<div class="section">
+  <h3>8.2 Retur penjualan</h3>
+  <p>Scan serial yang dikembalikan dan isi alasannya (barang harus sudah difakturkan). Sistem membuat nota kredit <code>CM-</code>, mengembalikan serial ke stok <span class="tag">INT-04</span>, dan membuat jurnal retur. Faktur belum lunas → mengurangi piutang; sudah lunas → pengembalian dana tunai.</p>
+  <h3>8.3 Analisis penjualan (MCTA)</h3>
+  <div class="shot"><img src="shots/sd_laporan.png"><div class="cap">KPI penjualan dan analisis per lokasi, pelanggan, dan produk.</div></div>
+  <h3>8.4 Riwayat serial FG (IQ03)</h3>
+  <p>Masukkan nomor serial untuk melihat identitas barang, asal produksi (SPK, berat logam, susut, lot bahan, PO dan vendor), riwayat penjualan dan faktur, serta seluruh pergerakan stoknya.</p>
+</div>
+
+<!-- 9 -->
+<div class="section">
+  <div class="kicker">Bab 9</div>
+  <h2>Modul FI: Financial Accounting</h2>
+  <h3>9.1 Jurnal yang terbentuk otomatis</h3>
+  <table>
+    <tr><th style="width:30%">Transaksi</th><th style="width:12%">Kode</th><th>Jurnal</th></tr>
+    <tr><td>GR bahan dari vendor</td><td><span class="tag">INT-06</span></td><td>Persediaan bahan (D) / GR-IR clearing (K)</td></tr>
+    <tr><td>Tagihan vendor lolos 3-way match</td><td><span class="tag">INT-07</span></td><td>GR-IR (D) / Hutang usaha (K), selisih kecil ke Selisih harga pembelian</td></tr>
+    <tr><td>Bayar vendor</td><td>–</td><td>Hutang usaha (D) / Bank (K)</td></tr>
+    <tr><td>Release SPK (issue material)</td><td><span class="tag">INT-06</span></td><td>Persediaan WIP (D) / Persediaan bahan (K)</td></tr>
+    <tr><td>SPK ditutup (QC lulus)</td><td><span class="tag">INT-08</span></td><td>WIP (D) / Overhead dibebankan (K); Persediaan FG + bahan untuk scrap (D) / WIP (K)</td></tr>
+    <tr><td>Goods issue penjualan</td><td><span class="tag">SD-FI</span></td><td>HPP (D) / Persediaan FG (K)</td></tr>
+    <tr><td>Faktur penjualan</td><td><span class="tag">SD-FI</span></td><td>Piutang usaha (D) / Pendapatan penjualan (K)</td></tr>
+    <tr><td>Penerimaan pembayaran</td><td>–</td><td>Kas atau Bank (D) / Piutang usaha (K)</td></tr>
+    <tr><td>Retur penjualan</td><td><span class="tag">SD-FI</span></td><td>Retur penjualan (D) / Piutang atau Kas (K); Persediaan FG (D) / HPP (K)</td></tr>
+    <tr><td>Adjustment stock opname</td><td><span class="tag">INT-06</span></td><td>Selisih persediaan (D) / Persediaan (K), atau sebaliknya</td></tr>
+  </table>
+  <p>Jurnal SD membawa kode cabang dari lokasi penjualan (PUSAT, CABANG-SBY, EVENT); jurnal MM dan PP dicatat di PUSAT. Sistem menolak jurnal yang tidak seimbang.</p>
+  <h3>9.2 Piutang / AR (F-28)</h3>
+  <div class="shot"><img src="shots/fi_ar.png"><div class="cap">Umur piutang, faktur terbuka, dan riwayat pembayaran.</div></div>
+  <p>Pilih metode, ubah jumlah bila bayar sebagian, lalu klik <b>Clearing</b>.</p>
+</div>
+<div class="section">
+  <h3>9.3 Hutang &amp; 3-way match (MIRO)</h3>
+  <p>Isi nomor dan nilai tagihan vendor untuk GR yang belum ditagih, lalu klik <b>Cocokkan &amp; posting</b>. Sistem membandingkan <b>harga PO × jumlah GR</b> dengan tagihan. Selisih lebih dari 1% → tagihan <b>ditahan</b>. Jika cocok, hutang tercatat dan bisa dibayar dengan tombol <b>Bayar</b>.</p>
+  <h3>9.4 Jurnal umum (FB50)</h3>
+  <p>Daftar jurnal dengan tab sumber (SD, MM, PP, FI, saldo awal). Form kanan untuk jurnal non-otomatis seperti sewa, gaji, dan listrik.</p>
+  <h3>9.5 Bagan akun &amp; saldo (FS00)</h3>
+  <p>Neraca saldo semua akun. Total debit dan kredit selalu sama.</p>
+  <h3>9.6 Neraca &amp; laba rugi (F.01)</h3>
+  <div class="shot"><img src="shots/fi_laporan.png"><div class="cap">Laporan konsolidasi; tab di kanan atas untuk melihat per cabang.</div></div>
+  <div class="box warn"><b>Catatan per cabang</b>Neraca per cabang bisa tidak seimbang karena ada transaksi antarcabang. Neraca konsolidasi selalu seimbang.</div>
+</div>
+
+<!-- 10 -->
+<div class="section">
+  <div class="kicker">Bab 10</div>
+  <h2>Master data dan log integrasi</h2>
+  <table>
+    <tr><th style="width:26%">Menu</th><th>Fungsi</th></tr>
+    <tr><td>Material (MM01)</td><td>Daftar material dengan tab jenis, dan form material baru dengan kode otomatis. Reorder point bisa diubah langsung di tabel.</td></tr>
+    <tr><td>Harga emas &amp; perak (VK11)</td><td>Harga per gram per kadar dengan riwayat perubahan; SO memakai harga terbaru.</td></tr>
+    <tr><td>Pelanggan (XD01)</td><td>Retail atau reseller. Reseller punya batas kredit dan termin.</td></tr>
+    <tr><td>Vendor (XK01)</td><td>Lead time, harga terakhir per material, PO terlambat, dan hutang.</td></tr>
+    <tr><td>Lokasi</td><td>Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, Event, dan kode cabang jurnalnya.</td></tr>
+  </table>
+  <div class="shot"><img src="shots/integrasi.png"><div class="cap">Log integrasi: kotak per antarmuka (klik untuk filter) dan pesan beserta data JSON-nya.</div></div>
+  <p>REST API JSON yang bisa dibuka langsung di browser:</p>
+  <ul>
+    <li><code>/api/int/stok-fg?lokasi=WH-MKT</code> → INT-02, stok FG per lokasi dan serial</li>
+    <li><code>/api/int/spk-status?so=SO-0001</code> → INT-03, status dan estimasi selesai SPK</li>
+  </ul>
+</div>
+
+<!-- 11 -->
+<div class="section">
+  <div class="kicker">Bab 11</div>
+  <h2>Skenario demo langkah demi langkah</h2>
+  <p class="lead">Naskah ±20 menit untuk presentasi. Jalankan dari data awal yang bersih (lihat bab 13 tentang reset data).</p>
+  <h3>Bagian 1 · Pengadaan</h3>
+  <div class="step"><div class="n">1</div><div><span class="who">sales</span> → MM › Purchase requisition → klik <b>Setujui</b> pada PR-0001 → ditolak (bukti hak akses berjalan).</div></div>
+  <div class="step"><div class="n">2</div><div><span class="who">manager</span> → PR-0001 (ruby 50 pcs) → <b>Setujui</b>. Tunjukkan lonceng antrean yang berkurang.</div></div>
+  <div class="step"><div class="n">3</div><div><span class="who">purchasing</span> → PR-0001 → pilih CV Permata Nusantara → <b>Terbitkan PO</b> (menjadi PO-0002).</div></div>
+  <div class="step"><div class="n">4</div><div><span class="who">gudang</span> → Goods receipt → PO-0001 (emas 24K, terlambat) → berat 100, QC Lulus → <b>Posting GR</b>. Cari lot baru lewat kolom pencarian.</div></div>
+  <div class="step"><div class="n">5</div><div><span class="who">keuangan</span> → Hutang → GR-0001 → nilai 136.500.000 → ditahan (selisih 5%). Ganti 130.000.000 → lolos. Lalu <b>Bayar</b>.</div></div>
+  <h3>Bagian 2 · Penjualan dan pesanan khusus</h3>
+  <div class="step"><div class="n">6</div><div><span class="who">sales</span> → Sales order → Toko Emas Sinar Jaya (reseller), Toko Pusat, Pesanan khusus → <b>Buat</b>.</div></div>
+  <div class="step"><div class="n">7</div><div>Scan <code>SN-000003</code> → ditolak (ada di Cabang Surabaya). Scan <code>SN-000001</code> dan <code>SN-000008</code> → harga otomatis. Tambah pesanan khusus Gelang Rantai 18K × 1.</div></div>
+  <div class="step"><div class="n">8</div><div><b>Konfirmasi</b> → cek kredit lolos, pesanan masuk ke PP <span class="tag">INT-01</span>. Coba <b>Posting pengiriman</b> → ditolak karena gelang belum diproduksi.</div></div>
+  <h3>Bagian 3 · Produksi</h3>
+  <div class="step"><div class="n">9</div><div><span class="who">ppic</span> → Forecast, MPS &amp; MRP → <b>Jalankan MRP</b>. Tunjukkan SPK yang terbentuk dan gauge kapasitas di dashboard.</div></div>
+  <div class="step"><div class="n">10</div><div>Buka SPK gelang → <b>Release SPK &amp; issue material</b>.</div></div>
+  <div class="step"><div class="n">11</div><div><span class="who">produksi</span> → konfirmasi tiap operasi (contoh masuk 9,27 → keluar 9,15, scrap 0,09) sampai poles. QC → <b>Rework</b> sekali, lalu <b>Lulus</b> <span class="tag">INT-08</span>.</div></div>
+  <h3>Bagian 4 · Pengiriman sampai laporan</h3>
+  <div class="step"><div class="n">12</div><div><span class="who">sales</span> → buka SO → status produksi Closed <span class="tag">INT-03</span> → <b>Posting pengiriman</b> → <b>Terbitkan faktur</b>.</div></div>
+  <div class="step"><div class="n">13</div><div><span class="who">keuangan</span> → Piutang → bayar sebagian lewat transfer, lalu lunasi.</div></div>
+  <div class="step"><div class="n">14</div><div><span class="who">sales</span> → Retur → <code>SN-000008</code> "Ukuran tidak sesuai".</div></div>
+  <div class="step"><div class="n">15</div><div>Cari serial gelang baru di kolom pencarian → riwayat serial: SPK, lot emas, berat, susut, SO, faktur.</div></div>
+  <div class="step"><div class="n">16</div><div>Tutup dengan dashboard (pipeline, grafik), Neraca &amp; laba rugi, dan Log integrasi.</div></div>
+</div>
+
+<!-- 12 -->
+<div class="section">
+  <div class="kicker">Bab 12</div>
+  <h2>Keterkaitan dengan isi laporan</h2>
+  <h3>12.1 Functional requirement JAPUNDA (FR-01 – FR-22)</h3>
+  <table>
+    <tr><th style="width:36%">FR</th><th>Ada di menu</th></tr>
+    <tr><td>FR-01 Material request otomatis</td><td>MM › Material request (cek reorder point, MR dari MRP)</td></tr>
+    <tr><td>FR-02 PR dan approval</td><td>MM › Purchase requisition</td></tr>
+    <tr><td>FR-03 Purchase order</td><td>MM › Purchase requisition (Terbitkan PO), MM › Purchase order</td></tr>
+    <tr><td>FR-04 Monitoring PO</td><td>MM › Purchase order, peringatan di dashboard</td></tr>
+    <tr><td>FR-05 Goods receipt + QC incoming</td><td>MM › Goods receipt &amp; QC</td></tr>
+    <tr><td>FR-06 Kirim data ke FI</td><td>Otomatis saat GR (INT-06, INT-07)</td></tr>
+    <tr><td>FR-07 Lot/serial</td><td>Otomatis LT- dan SN-, MM › Stok, pencarian</td></tr>
+    <tr><td>FR-08 Stok berbasis berat &amp; dual UOM</td><td>MM › Stok (gram, pcs, karat)</td></tr>
+    <tr><td>FR-09 Issue dan return per SPK</td><td>PP › SPK (release, scrap kembali)</td></tr>
+    <tr><td>FR-10 FG receipt dan transfer</td><td>PP › SPK (QC lulus), MM › Transfer stok</td></tr>
+    <tr><td>FR-11 Stock opname</td><td>MM › Stock opname</td></tr>
+    <tr><td>FR-12 Demand dan MPS</td><td>PP › Forecast, MPS &amp; MRP</td></tr>
+    <tr><td>FR-13 MRP</td><td>PP › Forecast, MPS &amp; MRP</td></tr>
+    <tr><td>FR-14 Capacity planning</td><td>PP › Kapasitas (CRP), gauge di dashboard</td></tr>
+    <tr><td>FR-15 – FR-18 Release, konfirmasi, QC, penutupan SPK</td><td>PP › SPK detail</td></tr>
+    <tr><td>FR-19 Item baru dan BOM sampel</td><td>Master › Material, PP › BOM</td></tr>
+    <tr><td>FR-20 Validasi dan BOM release</td><td>PP › BOM detail</td></tr>
+    <tr><td>FR-21 Kelola master</td><td>Master Data (upload Excel belum tersedia)</td></tr>
+    <tr><td>FR-22 Dashboard</td><td>Dashboard (KPI, pipeline, grafik, kapasitas, antrean)</td></tr>
+  </table>
+  <h3>12.2 Pain point ChokDee (P1 – P9)</h3>
+  <table>
+    <tr><th style="width:42%">Pain point</th><th>Solusi di web</th></tr>
+    <tr><td>P1 Harga dihitung manual</td><td>Harga otomatis saat scan serial (master harga VK11)</td></tr>
+    <tr><td>P2 Cabang/event tidak bisa input langsung</td><td>Lokasi Cabang Surabaya dan Event di form SO</td></tr>
+    <tr><td>P3 Cek stok lewat telepon</td><td>Daftar serial per lokasi saat scan (INT-02), pencarian dokumen</td></tr>
+    <tr><td>P4 Penjualan tanpa serial</td><td>Setiap baris SO terikat serial SN-</td></tr>
+    <tr><td>P5 Status pesanan ditanya lisan</td><td>Status produksi di halaman SO (INT-03)</td></tr>
+    <tr><td>P6 Surat jalan dan stok manual</td><td>Goods issue mengurangi stok otomatis (INT-04)</td></tr>
+    <tr><td>P7 Faktur dibuat ulang</td><td>Faktur otomatis membentuk jurnal piutang</td></tr>
+    <tr><td>P8 Pembayaran dicocokkan manual</td><td>Clearing dan umur piutang di FI › Piutang</td></tr>
+    <tr><td>P9 Jurnal persediaan/HPP dihitung ulang</td><td>Jurnal otomatis INT-06, INT-07, INT-08</td></tr>
+  </table>
+</div>
+
+<!-- 13 -->
+<div class="section">
+  <div class="kicker">Bab 13</div>
+  <h2>Data awal, batasan, dan hal teknis</h2>
+  <h3>13.1 Data awal (fiktif)</h3>
+  <ul>
+    <li><b>12 material</b>: 3 logam, 4 batu/komponen/scrap, 5 produk jadi.</li>
+    <li><b>Stok</b>: 7 lot bahan dan 14 serial FG di gudang FG, toko pusat, cabang, dan event.</li>
+    <li><b>Riwayat penjualan 4 minggu terakhir</b> beserta pengiriman, faktur, pembayaran, dan jurnalnya, agar dashboard dan laporan berisi. Sebagian piutang reseller sengaja belum lunas.</li>
+    <li><b>Harga</b>: emas 18K Rp1.200.000/g, emas 24K Rp1.550.000/g, perak 925 Rp25.000/g.</li>
+    <li><b>4 vendor, 4 pelanggan</b> (2 reseller dengan batas kredit Rp150 juta dan Rp75 juta).</li>
+    <li><b>Dokumen contoh</b>: PR-0001 menunggu approval dan PO-0001 yang sudah terlambat.</li>
+    <li><b>Saldo awal</b>: kas Rp250 juta, bank Rp1,5 miliar, persediaan, dan modal disetor.</li>
+  </ul>
+  <h3>13.2 Yang belum ada di prototype</h3>
+  <ul>
+    <li>Integrasi timbangan digital: berat diketik manual.</li>
+    <li>Cetak label barcode, surat jalan, faktur, dan PO.</li>
+    <li>Upload master data dari Excel.</li>
+    <li>Forecast statistik dan penjadwalan finite.</li>
+    <li>Refining scrap ke pihak luar, tutup buku periode, dan pengingat tagihan (dunning).</li>
+  </ul>
+  <h3>13.3 Hal teknis</h3>
+  <table>
+    <tr><th style="width:28%">Hal</th><th>Penjelasan</th></tr>
+    <tr><td>Alamat web</td><td>https://erpchookdeexjapunda.vercel.app (juga erpchokdeexjapunda.vercel.app)</td></tr>
+    <tr><td>Kode program</td><td>github.com/mfapryan9/web-erp (public). Collaborator: khafeedz, ahmadhafizaa, rafliirabbanialauddy-cpu</td></tr>
+    <tr><td>Menjalankan di laptop</td><td><code>npm install</code>, isi <code>.env.local</code>, lalu <code>npm run dev</code> dan buka http://localhost:3000</td></tr>
+    <tr><td>Reset data</td><td><code>npm run db:setup</code> menghapus semua data lalu mengisi ulang data awal. Sebagai pengaman, perintah ini meminta host database diketik ulang (<code>-- --konfirmasi=&lt;host&gt;</code>).</td></tr>
+  </table>
+</div>
+
+<!-- 14 -->
+<div class="section">
+  <div class="kicker">Bab 14</div>
+  <h2>Kerja tim: GitHub, database, dan deploy</h2>
+  <p class="lead">Bab ini untuk anggota tim yang ikut mengubah kode. Ringkasan dari <code>CONTRIBUTING.md</code> di repo.</p>
+  <h3>14.1 Alur perubahan kode</h3>
+  <div class="flow"><span class="s">git pull main</span><span class="a">→</span><span class="s">Branch baru</span><span class="a">→</span><span class="s">Commit</span><span class="a">→</span><span class="s">Push branch</span><span class="a">→</span><span class="s">Pull request</span><span class="a">→</span><span class="s">Review 1 teman</span><span class="a">→</span><span class="s">Merge</span><span class="a">→</span><span class="s">Online otomatis</span></div>
+  <ul>
+    <li><b>Branch <code>main</code> dilindungi.</b> Tidak bisa di-push langsung; perubahan masuk lewat pull request yang disetujui minimal 1 anggota lain.</li>
+    <li><b>Nama branch</b>: <code>fitur/…</code> untuk fitur baru, <code>perbaikan/…</code> untuk bug, <code>docs/…</code> untuk dokumen.</li>
+    <li><b>Preview</b>: setiap pull request mendapat alamat preview dari Vercel untuk dicek sebelum merge.</li>
+    <li><b>Pembagian folder</b>: JAPUNDA di <code>app/(erp)/mm</code> dan <code>pp</code>, ChokDee di <code>sd</code> dan <code>fi</code>. File bersama (<code>components/</code>, <code>globals.css</code>, <code>lib/</code>, <code>db/</code>) didiskusikan dulu.</li>
+  </ul>
+  <h3>14.2 Dua database</h3>
+  <table>
+    <tr><th style="width:22%">Database</th><th style="width:30%">Dipakai oleh</th><th>Aturan</th></tr>
+    <tr><td><b>Produksi</b></td><td>Web online (Vercel)</td><td>Untuk demo dan presentasi. Jangan dipakai uji coba; reset hanya bila disepakati.</td></tr>
+    <tr><td><b>Development</b></td><td>Laptop anggota tim (<code>.env.local</code>)</td><td>Bebas uji coba dan reset. Isinya terpisah dari web online.</td></tr>
+  </table>
+  <div class="box warn"><b>Jaga file .env.local</b>File ini berisi alamat dan password database. Jangan di-commit, jangan dibagikan di grup publik. Pemilik repo membagikan versi development lewat chat pribadi.</div>
+  <h3>14.3 Memperbarui panduan ini</h3>
+  <p>Sumber panduan ada di <code>docs/panduan</code> (<code>template.html</code> dan <code>build.mjs</code>). Matriks hak akses di bab 2 dibuat dari daftar di <code>build.mjs</code>, jadi jika hak akses di kode berubah, perbarui daftar itu juga. Jalankan web di laptop, lalu <code>node docs/panduan/build.mjs --shots</code> untuk mengambil screenshot terbaru dan membuat PDF.</p>
+</div>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Membuat ulang skema dan mengisi data awal di Neon.
-// Jalankan: npm run db:setup   (membaca DATABASE_URL dari .env.local)
+// Jalankan: npm run db:setup -- --konfirmasi=<host database>
 // PERINGATAN: seluruh tabel di schema public dihapus terlebih dahulu.
 import { Pool } from "@neondatabase/serverless";
 import { readFileSync } from "node:fs";
@@ -7,6 +7,21 @@ import { scryptSync, randomBytes } from "node:crypto";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL belum di-set");
+
+// Pengaman: host database harus diketik ulang, supaya database produksi tidak terhapus karena salah .env.
+const host = new URL(url).hostname;
+const confirm = process.argv.find((a) => a.startsWith("--konfirmasi="))?.split("=")[1];
+if (confirm !== host) {
+  console.error(`
+db:setup akan MENGHAPUS SEMUA DATA di database:
+  ${host}
+
+Pastikan ini database development Anda, BUKAN database web online.
+Jika yakin, jalankan:
+  npm run db:setup -- --konfirmasi=${host}
+`);
+  process.exit(1);
+}
 
 const pool = new Pool({ connectionString: url });
 const c = await pool.connect();
