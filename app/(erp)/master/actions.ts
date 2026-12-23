@@ -116,3 +116,26 @@ export async function createVendor(_: ActionState, fd: FormData) {
     });
   });
 }
+
+/** Lokasi gudang, toko, cabang, atau event baru (FR-21). */
+export async function createLocation(_: ActionState, fd: FormData) {
+  return act(async () => {
+    await requireRole("GUDANG", "MANAGER");
+    const code = str(fd.get("code"), "Kode lokasi").toUpperCase();
+    if (!/^WH-[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code)) throw new UserError("Kode lokasi harus diawali WH-, contoh WH-MKT-CB2.");
+    const name = str(fd.get("name"), "Nama lokasi");
+    const type = str(fd.get("type"), "Jenis lokasi");
+    if (!["WAREHOUSE", "PRODUCTION", "STORE", "BRANCH", "EVENT"].includes(type)) throw new UserError("Jenis lokasi tidak dikenal.");
+    const parent = String(fd.get("parent") || "") || null;
+    const branch = str(fd.get("branch"), "Kode cabang jurnal").toUpperCase().replace(/\s+/g, "-");
+    const isSales = ["STORE", "BRANCH", "EVENT"].includes(type);
+    return tx(async (t) => {
+      const dup = await t.one("select 1 from location where code=$1", [code]);
+      if (dup) throw new UserError(`Lokasi ${code} sudah ada.`);
+      await t.q("insert into location (code, name, type, parent, branch, is_sales) values ($1,$2,$3,$4,$5,$6)", [
+        code, name, type, parent, branch, isSales,
+      ]);
+      return `Lokasi ${code} dibuat${isSales ? " dan bisa dipilih di sales order" : ""}.`;
+    });
+  });
+}

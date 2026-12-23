@@ -151,8 +151,9 @@ async function runOps(spkPath, pctSusut, prefix) {
     const has = await js("!!__h.findForm('Konfirmasi operasi')");
     if (!has) break;
     const win = Number(await js("__h.findForm('Konfirmasi operasi').querySelector('[name=weight_in]').value"));
+    const stone = Number(await js("__h.findForm('Konfirmasi operasi').querySelector('[name=stone_gr]')?.value || 0"));
     const scrap = Math.round(win * 0.01 * 1000) / 1000;
-    const out = Math.round((win - scrap - (win * pctSusut) / 100) * 1000) / 1000;
+    const out = Math.round((win + stone - scrap - ((win + stone) * pctSusut) / 100) * 1000) / 1000;
     if (prefix && i === 1) await shot(`${prefix}-form`, "Konfirmasi operasi");
     await act(`operasi ${i}`, "Konfirmasi operasi", null, { weight_out: out, scrap_gr: scrap });
   }

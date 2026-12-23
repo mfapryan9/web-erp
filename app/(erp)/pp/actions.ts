@@ -319,7 +319,8 @@ export async function confirmOp(_: ActionState, fd: FormData) {
     const win = num(fd.get("weight_in"), "Berat masuk");
     const wout = num(fd.get("weight_out"), "Berat keluar");
     const scrap = num(fd.get("scrap_gr"), "Scrap", { allowZero: true });
-    if (wout + scrap > win + 1e-9) throw new UserError("Berat keluar + scrap tidak boleh melebihi berat masuk.");
+    const stone = fd.get("stone_gr") ? num(fd.get("stone_gr"), "Berat batu", { allowZero: true }) : 0;
+    if (wout + scrap > win + stone + 1e-9) throw new UserError("Berat keluar + scrap tidak boleh melebihi berat masuk + berat batu yang dipasang.");
     return tx(async (t) => {
       const op = await t.one<{ id: number; spk_id: number; seq: number; op_name: string; status: string; wc_code: string }>(
         "select * from spk_op where id=$1 for update", [opId]);
@@ -333,10 +334,11 @@ export async function confirmOp(_: ActionState, fd: FormData) {
          from spk s join bom b on b.id=s.bom_id where s.id=$1`, [op.spk_id]);
       if (!sp || !["RELEASED", "IN_PROGRESS"].includes(sp.status)) throw new UserError("SPK belum dirilis atau sudah selesai.");
 
-      const susut = Math.round((win - wout - scrap) * 1000) / 1000;
+      // Susut = berat masuk + berat batu yang dipasang − berat keluar − scrap (laporan JAPUNDA 6.3).
+      const susut = Math.round((win + stone - wout - scrap) * 1000) / 1000;
       await t.q(
-        "update spk_op set weight_in=$2, weight_out=$3, scrap_gr=$4, susut_gr=$5, status='DONE', operator=$6, done_at=now() where id=$1",
-        [opId, win, wout, scrap, susut, s.username],
+        "update spk_op set weight_in=$2, weight_out=$3, scrap_gr=$4, susut_gr=$5, stone_gr=$7, status='DONE', operator=$6, done_at=now() where id=$1",
+        [opId, win, wout, scrap, susut, s.username, stone],
       );
       const left = await t.one<{ c: number }>(
         "select count(*)::int c from spk_op where spk_id=$1 and status='PENDING' and wc_code<>'WC-QC'", [op.spk_id]);
@@ -348,7 +350,7 @@ export async function confirmOp(_: ActionState, fd: FormData) {
       }
       // Toleransi susut per operasi = toleransi BOM dibagi jumlah operasi produksi.
       const tol = Number(sp.shrink_pct) / Math.max(1, sp.ops - 1);
-      const pctSusut = win > 0 ? (susut / win) * 100 : 0;
+      const pctSusut = win + stone > 0 ? (susut / (win + stone)) * 100 : 0;
       const warn = pctSusut > tol ? ` PERINGATAN: susut ${pctSusut.toFixed(2)}% melebihi toleransi ${tol.toFixed(2)}% per operasi.` : "";
       return `${op.op_name} dikonfirmasi, susut ${susut} g (${pctSusut.toFixed(2)}%).${warn}`;
     });
@@ -380,7 +382,7 @@ export async function qcSPK(_: ActionState, fd: FormData) {
         return `${sp.no} dikembalikan ke operasi terakhir untuk rework.`;
       }
 
-      const ops = await t.q<{ id: number; wc_code: string; planned_min: number; weight_out: number | null; scrap_gr: number | null; susut_gr: number | null; rate_per_min: number }>(
+      const ops = await t.q<{ id: number; wc_code: string; planned_min: number; weight_out: number | null; stone_gr: number | null; scrap_gr: number | null; susut_gr: number | null; rate_per_min: number }>(
         `select o.*, w.rate_per_min from spk_op o join work_center w on w.code=o.wc_code where o.spk_id=$1 order by o.seq`, [id]);
       const prod = ops.filter((o) => o.wc_code !== "WC-QC");
       const metalOut = Number(prod[prod.length - 1]?.weight_out ?? 0);
@@ -413,7 +415,9 @@ export async function qcSPK(_: ActionState, fd: FormData) {
       const unitCost = Math.round(fgValue / sp.qty);
       const stone = await t.one<{ g: number }>(
         "select coalesce(sum(bi.carat),0)::float8*0.2 g from bom_item bi where bi.bom_id=$1", [sp.bom_id]);
-      const unitWeight = Math.round((metalOut / sp.qty + Number(stone!.g)) * 100) / 100;
+      // Jika berat batu dicatat saat operasi, batu sudah termasuk di berat keluar terakhir.
+      const stoneRecorded = prod.reduce((a, o) => a + Number(o.stone_gr ?? 0), 0);
+      const unitWeight = Math.round((metalOut / sp.qty + (stoneRecorded > 0 ? 0 : Number(stone!.g))) * 100) / 100;
       const serials: string[] = [];
       for (let i = 0; i < sp.qty; i++) {
         const sn = await nextNo(t, "SN");

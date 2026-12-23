@@ -108,3 +108,23 @@ export function str(v: FormDataEntryValue | null, label: string): string {
   if (!s) throw new UserError(`${label} wajib diisi.`);
   return s;
 }
+
+/**
+ * Stok bebas WH-RM per material (satuan dasar): stok tersedia di gudang bahan baku dikurangi kebutuhan
+ * SPK planned yang belum mengambil material. Stok itu sudah dialokasikan ke SPK, jadi tidak boleh
+ * dipakai lagi untuk menutup MR lain.
+ */
+export const FREE_STOCK_SQL = `
+  select m.id material_id,
+    coalesce((select sum(case when m.base_uom='gr' then l.weight_gr else l.qty end) from lot l
+              where l.material_id=m.id and l.status='AVAILABLE' and l.location_code='WH-RM'),0)::float8 stock,
+    coalesce((select sum(bi.qty * s.qty * case when m.base_uom='gr' then 1 + b.shrink_pct/100 else 1 end)
+              from spk s join bom b on b.id=s.bom_id join bom_item bi on bi.bom_id=b.id
+              where s.status='PLANNED' and bi.component_id=m.id),0)::float8 allocated
+  from material m`;
+
+export async function freeStock(t: Tx, materialId: number) {
+  const r = await t.one<{ stock: number; allocated: number }>(`${FREE_STOCK_SQL} where m.id=$1`, [materialId]);
+  const stock = Number(r?.stock ?? 0), allocated = Number(r?.allocated ?? 0);
+  return { stock, allocated, free: Math.max(0, Math.round((stock - allocated) * 1000) / 1000) };
+}

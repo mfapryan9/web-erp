@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { q } from "@/lib/db";
 import { idr } from "@/lib/fmt";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { ActionForm } from "@/components/action-form";
+import { Badge, Card, Field, PageHeader } from "@/components/ui";
+import { createLocation } from "../actions";
 
 export const metadata: Metadata = { title: "Lokasi" };
 
@@ -19,7 +21,8 @@ export default async function LokasiPage() {
   return (
     <>
       <PageHeader module="Master Data · MM / SD" title="Lokasi gudang, toko, cabang & event" desc="Lokasi stok dipakai bersama MM dan SD. Lokasi event dicatat sebagai sub-lokasi stok marketing (WH-MKT). Kode cabang menentukan identitas cabang pada jurnal." />
-      <Card flush>
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
+      <Card title="Daftar lokasi" flush>
         <table className="tbl">
           <thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Induk</th><th>Cabang jurnal</th><th>Penjualan</th><th className="r">Lot aktif</th><th className="r">Nilai stok</th></tr></thead>
           <tbody>
@@ -38,6 +41,33 @@ export default async function LokasiPage() {
           </tbody>
         </table>
       </Card>
+      <Card title="Lokasi baru">
+        <ActionForm action={createLocation} submit="Simpan lokasi">
+          <Field label="Kode" hint="Diawali WH-, contoh WH-MKT-CB2 untuk cabang kedua">
+            <input name="code" className="inp font-mono uppercase" required />
+          </Field>
+          <Field label="Nama"><input name="name" className="inp" placeholder="Cabang Malang" required /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Jenis">
+              <select name="type" className="inp" defaultValue="BRANCH">
+                {Object.entries(TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </Field>
+            <Field label="Induk">
+              <select name="parent" className="inp" defaultValue="WH-MKT">
+                <option value="">–</option>
+                {rows.map((l) => <option key={l.code} value={l.code}>{l.code}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field label="Kode cabang jurnal" hint="Dipakai laporan keuangan per cabang, contoh CABANG-MLG">
+            <input name="branch" className="inp font-mono uppercase" list="branches" required />
+            <datalist id="branches">{[...new Set(rows.map((l) => l.branch))].map((b) => <option key={b} value={b} />)}</datalist>
+          </Field>
+          <p className="text-[12px] text-muted">Lokasi berjenis toko, cabang, atau event otomatis bisa dipilih sebagai lokasi penjualan di sales order.</p>
+        </ActionForm>
+      </Card>
+      </div>
     </>
   );
 }

@@ -15,7 +15,7 @@ export default async function TransferPage() {
       `select tr.*, m.code mcode, m.name mname from transfer_req tr join material m on m.id=tr.material_id
        order by (tr.status='REQUESTED') desc, tr.id desc limit 50`),
     q<{ id: number; code: string; name: string }>("select id, code, name from material where mtype='FG' order by code"),
-    q<{ code: string; name: string }>("select code, name from location where code in ('WH-FG','WH-MKT','WH-MKT-CB1','WH-MKT-EVT') order by code"),
+    q<{ code: string; name: string }>("select code, name from location where code='WH-FG' or is_sales order by code"),
     q<{ material_id: number; location_code: string; c: number }>(
       "select material_id, location_code, count(*)::int c from lot where status='AVAILABLE' group by 1,2"),
   ]);

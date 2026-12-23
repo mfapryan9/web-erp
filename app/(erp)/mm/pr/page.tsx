@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Purchase requisition" };
 
 type PR = {
   id: number; no: string; mr_no: string | null; material_id: number; mcode: string; mname: string; base_uom: string; qty: number;
-  need_date: string | null; status: string; requested_by: string; approved_by: string | null; created_at: string; note: string | null;
+  need_date: string | null; status: string; requested_by: string; approved_by: string | null; approved_at: string | null; created_at: string; note: string | null;
 };
 
 export default async function PRPage() {
@@ -71,7 +71,18 @@ export default async function PRPage() {
                       <td>{date(r.need_date)}</td>
                       <td>
                         <Badge s={r.status} />
-                        {r.approved_by && <div className="mt-0.5 text-[12px] text-muted">oleh {r.approved_by}</div>}
+                        {r.approved_by && (() => {
+                          // Target SMART laporan JAPUNDA: approval PR maksimal 1 hari kerja.
+                          const jam = r.approved_at ? (Date.parse(r.approved_at) - Date.parse(r.created_at)) / 36e5 : null;
+                          return (
+                            <div className="mt-0.5 text-[12px] text-muted">
+                              oleh {r.approved_by}
+                              {jam !== null && jam >= 0 && (
+                                <span className={jam > 24 ? "text-bad" : ""}> · {jam < 1 ? "< 1 jam" : jam < 24 ? `${Math.round(jam)} jam` : `${Math.round(jam / 24)} hari`}</span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="min-w-72">
                         {r.status === "PENDING" && (

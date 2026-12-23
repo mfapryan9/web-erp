@@ -347,6 +347,7 @@ create table spk_op (
   planned_min double precision not null,
   weight_in double precision,
   weight_out double precision,
+  stone_gr double precision,          -- berat batu yang dipasang pada operasi ini
   scrap_gr double precision,
   susut_gr double precision,
   status text not null default 'PENDING',
