@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# panduan: file antara hasil build
+docs/panduan/panduan.build.html

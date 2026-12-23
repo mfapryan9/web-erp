@@ -23,7 +23,7 @@ Next.js 16 (App Router, Server Actions), Tailwind CSS 4, PostgreSQL di Neon, hos
 npm install
 vercel env pull .env.local      # mengambil DATABASE_URL dari Vercel/Neon
 # tambahkan SESSION_SECRET="<teks acak panjang>" ke .env.local
-npm run db:setup                # PERINGATAN: menghapus dan mengisi ulang seluruh data
+npm run db:setup                # PERINGATAN: menghapus seluruh data; ikuti instruksi konfirmasi yang muncul
 npm run dev
 ```
 
@@ -37,3 +37,8 @@ app/api/int/                       REST API integrasi (INT-02, INT-03)
 lib/erp.ts                         penomoran dokumen, posting jurnal, log integrasi
 db/schema.sql, db/seed.sql         skema dan data awal
 ```
+
+## Kerja tim
+
+Baca [CONTRIBUTING.md](CONTRIBUTING.md): branch per orang, pull request ke `main`, dan pemisahan database dev dan online.
+Panduan pengguna (PDF) dibuat dari [docs/panduan](docs/panduan).
