@@ -44,4 +44,4 @@ next-env.d.ts
 .env*
 
 # panduan: file antara hasil build
-docs/panduan/panduan.build.html
+docs/panduan/*.build.html

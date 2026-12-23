@@ -1,0 +1,81 @@
+@page { size: A4; margin: 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: #141414; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 16pt; margin: 0 0 3mm; padding-top: 1mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: .8mm; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  code { background: #eef2ed; padding: 0 1mm; border-radius: 1mm; }
+  .section { break-before: page; }
+  .kicker { font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: #6b706b; font-weight: 600; margin-bottom: 1.5mm; }
+  .lead { color: #454a45; font-size: 10.6pt; margin-bottom: 4mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; font-size: 9.2pt; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: #eef2ed; color: #454a45; font-weight: 600; padding: 1.6mm 2mm; border-bottom: 1px solid #d9dcd6; }
+  td { padding: 1.5mm 2mm; border-bottom: 1px solid #e3e8e2; vertical-align: top; }
+  .shot { margin: 2mm 0 4mm; break-inside: avoid; }
+  .shot img { width: 100%; border: 1px solid #d9dcd6; border-radius: 1.5mm; display: block; }
+  .shot .cap { font-size: 8.5pt; color: #6b706b; margin-top: 1.2mm; }
+  .box { border: 1px solid #d9dcd6; border-left: 3px solid #1f8a5c; background: #f2f5f1; padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; border-radius: 1mm; break-inside: avoid; }
+  .box.warn { border-left-color: #e0a100; background: #fff8e3; }
+  .box > b:first-child { display: block; margin-bottom: .8mm; }
+  .tag { display: inline-block; font-family: Consolas, monospace; font-size: 8.3pt; background: #eef8d6; color: #0d3325; padding: 0 1.2mm; border-radius: .8mm; font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2mm; margin: 2mm 0 4mm; font-size: 8.8pt; }
+  .flow span.s { border: 1px solid #1f8a5c; background: #e6f4ec; color: #0d3325; padding: 1mm 2mm; border-radius: 1mm; font-weight: 600; }
+  .flow span.a { color: #9aa09a; }
+  .step { display: grid; grid-template-columns: 7mm 1fr; gap: 2mm; margin-bottom: 2.4mm; break-inside: avoid; }
+  .step .n { width: 6mm; height: 6mm; border-radius: 50%; background: #0d3325; color: #a6e03a; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .who { font-family: Consolas, monospace; font-size: 8.5pt; background: #e6f0fa; color: #1d6fb8; padding: 0 1.2mm; border-radius: .8mm; }
+  .cover { height: 255mm; display: flex; flex-direction: column; }
+  .cover .top { font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #6b706b; font-weight: 600; }
+  .cover .brand { display: inline-flex; align-items: center; gap: 2.5mm; margin-top: 26mm; font-weight: 600; font-size: 11pt; }
+  .cover .brand span { display: inline-grid; place-items: center; width: 8mm; height: 8mm; border-radius: 1.5mm; background: #a6e03a; color: #0d3325; font-weight: 800; }
+  .cover h1 { font-size: 30pt; margin-top: 6mm; letter-spacing: -.01em; }
+  .cover .sub { font-size: 13pt; color: #454a45; margin-top: 4mm; max-width: 140mm; }
+  .cover .mods { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 2mm; margin-top: 18mm; overflow: hidden; background: #0d3325; color: #fff; }
+  .cover .mods div { padding: 4mm; border-right: 1px solid rgba(255,255,255,.12); }
+  .cover .mods div:last-child { border-right: 0; }
+  .cover .mods b { font-family: Consolas, monospace; font-size: 13pt; display: block; color: #a6e03a; }
+  .cover .mods span { font-size: 8.8pt; color: #c9d4cd; }
+  .cover .meta { margin-top: auto; font-size: 9pt; color: #6b706b; border-top: 1px solid #e3e8e2; padding-top: 4mm; }
+  .toc ol { padding-left: 6mm; }
+  .toc li { margin-bottom: 1.4mm; font-size: 10.5pt; }
+  table.mx { font-size: 8.4pt; }
+  table.mx th { padding: 1.3mm 1.2mm; }
+  table.mx td { padding: 1.05mm 1.2mm; }
+  table.mx .c { text-align: center; width: 7.2%; color: #1f8a5c; font-size: 9.5pt; }
+  table.mx th.c { font-size: 7.6pt; color: #454a45; }
+  table.mx .loc { color: #6b706b; font-size: 7.8pt; }
+  table.mx tr.grp td { background: #0d3325; color: #a6e03a; font-weight: 700; font-size: 8.3pt; }
+  table.mx tr.tot td { font-weight: 700; background: #eef2ed; border-top: 1px solid #d9dcd6; }
+  .actor { border: 1px solid #d9dcd6; border-radius: 1.5mm; margin: 0 0 3.2mm; break-inside: avoid; overflow: hidden; }
+  .actor .ah { display: flex; align-items: baseline; gap: 2.5mm; background: #eef2ed; padding: 1.8mm 3mm; border-bottom: 1px solid #e3e8e2; }
+  .actor .ah .mono { background: #e6f0fa; color: #1d6fb8; padding: 0 1.2mm; border-radius: .8mm; }
+  .actor .ah .cnt { margin-left: auto; font-size: 8.5pt; color: #6b706b; }
+  .actor .ad { margin: 1.8mm 3mm 1mm; color: #454a45; }
+  .actor table.at { margin: 0 0 1mm; font-size: 9pt; }
+  .actor table.at td { border-bottom: 0; padding: 1mm 3mm; }
+  .actor table.at td:first-child { width: 27mm; color: #6b706b; font-weight: 600; }
+
+/* ---------- Dokumen alur penggunaan ---------- */
+table.lt { font-size: 8.9pt; }
+table.lt th { font-size: 8.3pt; }
+table.lt td { padding: 1.6mm 1.8mm; }
+table.lt td.no { width: 8mm; font-weight: 700; color: #0d3325; }
+table.lt td.ak { width: 20mm; }
+table.lt td.mn { width: 31mm; color: #454a45; }
+table.lt td.hs { width: 50mm; color: #1f5f40; }
+.phase { display: flex; align-items: baseline; gap: 3mm; margin: 6mm 0 1.5mm; break-after: avoid; }
+.phase .pn { display: inline-grid; place-items: center; min-width: 9mm; height: 9mm; border-radius: 50%; background: #0d3325; color: #a6e03a; font-weight: 800; font-size: 11pt; }
+.phase h3 { margin: 0; }
+.phase .ps { color: #6b706b; font-size: 9pt; }
+table.lane { font-size: 8.4pt; table-layout: fixed; }
+table.lane th { text-align: center; font-size: 7.8pt; padding: 1.4mm 1mm; }
+table.lane th:first-child, table.lane td:first-child { text-align: left; width: 24mm; }
+table.lane td { text-align: center; padding: 1.4mm 1mm; }
+table.lane .chip { display: inline-block; min-width: 6mm; margin: .4mm; padding: 0 1mm; border-radius: 3mm; background: #e6f4ec; color: #0d3325; font-weight: 700; font-size: 7.8pt; }
+.check li { list-style: none; margin-left: -5mm; }
+.check li::before { content: "☐  "; color: #1f8a5c; font-weight: 700; }

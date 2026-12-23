@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Alur Penggunaan Web ERP PT Megah Abadi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cover">
+  <div class="top">Alur Penggunaan · Prototype ERP</div>
+  <div class="brand"><span>M</span>PT Megah Abadi</div>
+  <h1>Alur Penggunaan Web ERP<br>dari Awal sampai Akhir</h1>
+  <div class="sub">Satu siklus bisnis lengkap langkah demi langkah: siapa yang login, menu apa yang dibuka, apa yang diklik, dan hasil apa yang harus terlihat.</div>
+  <div class="mods">
+    <div><b>1–2</b><span>Persiapan &amp;<br>pengadaan</span></div>
+    <div><b>3–4</b><span>Perencanaan &amp;<br>produksi</span></div>
+    <div><b>5–7</b><span>Penjualan, transfer,<br>retur, opname</span></div>
+    <div><b>8–9</b><span>Keuangan, laporan,<br>pengecekan akhir</span></div>
+  </div>
+  <div class="meta">
+    Alamat web: <b>https://erpchookdeexjapunda.vercel.app</b> · Password semua akun demo: <b>megah123</b><br>
+    Pendamping dokumen "Panduan Web ERP PT Megah Abadi" (penjelasan tiap menu dan hak akses).<br>
+    Versi: {{TANGGAL}}
+  </div>
+</div>
+
+<!-- ===== Cara memakai ===== -->
+<div class="section">
+  <div class="kicker">Sebelum mulai</div>
+  <h2>Cara memakai dokumen ini</h2>
+  <p class="lead">Ikuti langkah 1 sampai 47 secara berurutan. Setiap langkah dikerjakan oleh satu aktor. Ganti akun saat kolom <b>Aktor</b> berubah: klik ikon keluar di bawah sidebar, lalu masuk dengan akun berikutnya.</p>
+  <table>
+    <tr><th style="width:22%">Kolom</th><th>Artinya</th></tr>
+    <tr><td><b>No</b></td><td>Urutan langkah. Nomor yang sama dipakai di peta alur halaman berikutnya.</td></tr>
+    <tr><td><b>Aktor</b></td><td>Akun yang dipakai. Akun <code>admin</code> bisa menggantikan semua aktor jika ingin mencoba sendiri dengan cepat.</td></tr>
+    <tr><td><b>Menu</b></td><td>Letak menu di sidebar kiri, ditulis <i>Grup › Menu</i>.</td></tr>
+    <tr><td><b>Yang dilakukan</b></td><td>Apa yang diklik atau diisi.</td></tr>
+    <tr><td><b>Hasil yang terlihat</b></td><td>Tanda langkah berhasil: pesan hijau, status berubah, dokumen atau jurnal baru, dan kode integrasi yang tercatat.</td></tr>
+  </table>
+  <div class="box">
+    <b>Tips agar lancar</b>
+    <ul style="margin:1mm 0 0">
+      <li>Mulai dari <b>data awal yang bersih</b> (lihat Tahap 9 dan checklist di halaman akhir), supaya nomor dokumen dan stok sesuai dokumen ini.</li>
+      <li>Untuk presentasi, buka dua jendela browser: satu mode biasa, satu mode <i>incognito</i>. Dengan begitu dua akun bisa login bersamaan tanpa bolak-balik keluar.</li>
+      <li>Setiap tombol transaksi memberi pesan <b>hijau</b> (berhasil) atau <b>merah</b> (ditolak beserta alasannya). Baca pesannya sebelum lanjut.</li>
+      <li>Kolom pencarian di atas bisa membuka dokumen apa pun dengan cepat, misalnya ketik <code>PO-0002</code> atau <code>SN-000001</code>.</li>
+    </ul>
+  </div>
+
+  <h3>Ringkasan sembilan tahap</h3>
+  <table>
+    <tr><th style="width:8%">Tahap</th><th style="width:28%">Nama</th><th>Tujuan</th><th style="width:12%">Langkah</th></tr>
+    <tr><td><b>1</b></td><td>Persiapan harian</td><td>Memperbarui harga emas, mengecek stok dan antrean pekerjaan</td><td>1–3</td></tr>
+    <tr><td><b>2</b></td><td>Pengadaan bahan</td><td>Dari PR sampai barang diterima, tagihan vendor dicocokkan, lalu dibayar</td><td>4–10</td></tr>
+    <tr><td><b>3</b></td><td>Perencanaan produksi</td><td>Forecast, MRP, dan cek kapasitas</td><td>11–13</td></tr>
+    <tr><td><b>4</b></td><td>Produksi</td><td>Release SPK, catat berat per operasi, QC, terima barang jadi berserial</td><td>14–18</td></tr>
+    <tr><td><b>5</b></td><td>Penjualan ready stock</td><td>Penjualan tunai di toko pusat dari scan sampai lunas</td><td>19–24</td></tr>
+    <tr><td><b>6</b></td><td>Pesanan khusus reseller</td><td>Order yang harus diproduksi dulu, dengan kredit 30 hari</td><td>25–33</td></tr>
+    <tr><td><b>7</b></td><td>Transfer, retur, opname</td><td>Memindah stok ke cabang, menerima retur, menghitung stok fisik</td><td>34–38</td></tr>
+    <tr><td><b>8</b></td><td>Keuangan &amp; laporan</td><td>Jurnal manual, piutang, neraca, laba rugi, analisis penjualan</td><td>39–45</td></tr>
+    <tr><td><b>9</b></td><td>Pengecekan akhir</td><td>Memastikan semua tercatat dan seimbang</td><td>46–47</td></tr>
+  </table>
+</div>
+
+<!-- ===== Peta alur ===== -->
+<div class="section">
+  <div class="kicker">Gambaran besar</div>
+  <h2>Peta alur: siapa mengerjakan langkah apa</h2>
+  <p class="lead">Baris = aktor, kolom = tahap. Angka = nomor langkah. Baca dari kiri ke kanan untuk melihat bagaimana pekerjaan berpindah antar departemen.</p>
+  <table class="lane">
+    <tr><th>Aktor</th><th>1 Persiapan</th><th>2 Pengadaan</th><th>3 Rencana</th><th>4 Produksi</th><th>5 Jual ready</th><th>6 Pesanan</th><th>7 Transfer &amp; retur</th><th>8 Keuangan</th><th>9 Cek akhir</th></tr>
+    <tr><td><b>Sales</b></td><td><span class="chip">1</span></td><td><span class="chip">4</span></td><td></td><td></td><td><span class="chip">19</span><span class="chip">20</span><span class="chip">21</span><span class="chip">22</span><span class="chip">23</span><span class="chip">24</span></td><td><span class="chip">25</span><span class="chip">26</span><span class="chip">27</span><span class="chip">28</span><span class="chip">32</span></td><td><span class="chip">34</span><span class="chip">36</span></td><td><span class="chip">44</span></td><td></td></tr>
+    <tr><td><b>Manager</b></td><td></td><td><span class="chip">5</span></td><td></td><td></td><td></td><td></td><td><span class="chip">38</span></td><td><span class="chip">43</span></td><td></td></tr>
+    <tr><td><b>Purchasing</b></td><td></td><td><span class="chip">6</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Gudang</b></td><td><span class="chip">2</span><span class="chip">3</span></td><td><span class="chip">7</span><span class="chip">8</span></td><td></td><td><span class="chip">14</span></td><td></td><td></td><td><span class="chip">35</span><span class="chip">37</span></td><td></td><td></td></tr>
+    <tr><td><b>PPIC</b></td><td></td><td></td><td><span class="chip">11</span><span class="chip">12</span><span class="chip">13</span></td><td></td><td></td><td><span class="chip">29</span><span class="chip">30</span></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Produksi</b></td><td></td><td></td><td></td><td><span class="chip">15</span><span class="chip">16</span><span class="chip">17</span></td><td></td><td><span class="chip">31</span></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Keuangan</b></td><td></td><td><span class="chip">9</span><span class="chip">10</span></td><td></td><td></td><td></td><td><span class="chip">33</span></td><td></td><td><span class="chip">39</span><span class="chip">40</span><span class="chip">41</span><span class="chip">42</span><span class="chip">45</span></td><td></td></tr>
+    <tr><td><b>Siapa saja</b></td><td></td><td></td><td></td><td><span class="chip">18</span></td><td></td><td></td><td></td><td></td><td><span class="chip">46</span><span class="chip">47</span></td></tr>
+  </table>
+
+  <h3>Dokumen yang lahir sepanjang alur</h3>
+  <div class="flow"><span class="s">PR</span><span class="a">→</span><span class="s">PO</span><span class="a">→</span><span class="s">GR + lot LT-</span><span class="a">→</span><span class="s">Tagihan vendor VI-</span><span class="a">→</span><span class="s">Bayar PAY-</span></div>
+  <div class="flow"><span class="s">Forecast</span><span class="a">→</span><span class="s">SPK</span><span class="a">→</span><span class="s">Issue material</span><span class="a">→</span><span class="s">Operasi + susut</span><span class="a">→</span><span class="s">QC</span><span class="a">→</span><span class="s">Serial SN-</span></div>
+  <div class="flow"><span class="s">SO</span><span class="a">→</span><span class="s">Delivery DO-</span><span class="a">→</span><span class="s">Faktur INV-</span><span class="a">→</span><span class="s">Pembayaran RCV-</span><span class="a">→</span><span class="s">Retur CM-</span></div>
+  <div class="flow"><span class="s">Setiap transaksi bernilai</span><span class="a">→</span><span class="s">Jurnal JV- otomatis</span><span class="a">→</span><span class="s">Neraca &amp; laba rugi</span></div>
+</div>
+
+<!-- ===== Tahap 1-2 ===== -->
+<div class="section">
+  <div class="kicker">Langkah 1–10</div>
+  <h2>Persiapan dan pengadaan</h2>
+
+  <div class="phase"><span class="pn">1</span><h3>Persiapan harian</h3><span class="ps">Pagi hari, sebelum toko buka</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">1</td><td class="ak"><span class="who">sales</span></td><td class="mn">Master Data › Harga emas &amp; perak</td><td>Pilih <b>Emas 75%</b>, isi harga hari ini, misalnya <code>1225000</code>, klik <b>Simpan harga</b>.</td><td class="hs">Kartu harga emas 75% berubah; riwayat bertambah. Semua SO setelah ini memakai harga baru.</td></tr>
+    <tr><td class="no">2</td><td class="ak"><span class="who">gudang</span></td><td class="mn">Dashboard, lalu MM › Stok &amp; lot/serial</td><td>Klik lonceng di kanan atas untuk melihat antrean. Di halaman stok pilih tab <b>Bahan baku (RM)</b> dan <b>Batu &amp; komponen</b>.</td><td class="hs">Ruby dan emas 24K berlabel merah <i>di bawah ROP</i>.</td></tr>
+    <tr><td class="no">3</td><td class="ak"><span class="who">gudang</span></td><td class="mn">MM › Material request</td><td>Klik <b>Cek reorder point sekarang</b>.</td><td class="hs">Pesan hijau. Untuk data awal: "semua masih di atas ROP", karena kekurangan sudah tertutup PO-0001 dan PR-0001 yang sedang berjalan.</td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">2</span><h3>Pengadaan bahan</h3><span class="ps">Procure-to-Pay · MM → FI</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">4</td><td class="ak"><span class="who">sales</span></td><td class="mn">MM › Purchase requisition</td><td>Klik <b>Setujui</b> pada PR-0001 (uji hak akses).</td><td class="hs">Pesan merah: <i>hanya untuk peran Manager</i>. Status PR tidak berubah.</td></tr>
+    <tr><td class="no">5</td><td class="ak"><span class="who">manager</span></td><td class="mn">MM › Purchase requisition</td><td>PR-0001 (batu ruby 50 pcs) → <b>Setujui</b>.</td><td class="hs">Status <b>Disetujui</b>. Antrean manager di lonceng berkurang.</td></tr>
+    <tr><td class="no">6</td><td class="ak"><span class="who">purchasing</span></td><td class="mn">MM › Purchase requisition</td><td>Pada PR-0001 pilih vendor <b>CV Permata Nusantara</b> (harga terakhir Rp150.000 tampil otomatis), cek tanggal kirim, klik <b>Terbitkan PO</b>.</td><td class="hs"><b>PO-0002</b> terbit; PR berstatus "Sudah PO". Lihat di MM › Purchase order.</td></tr>
+    <tr><td class="no">7</td><td class="ak"><span class="who">gudang</span></td><td class="mn">MM › Goods receipt &amp; QC</td><td>Pada PO-0002 isi 50 pcs, karat 12,5, pilih <b>Gagal, retur ke vendor</b>, catatan "warna tidak seragam" → <b>Posting GR</b>.</td><td class="hs">GR tercatat <b>Gagal</b>; stok ruby tidak bertambah; PO tetap terbuka.</td></tr>
+    <tr><td class="no">8</td><td class="ak"><span class="who">gudang</span></td><td class="mn">MM › Goods receipt &amp; QC</td><td>Ulangi PO-0002 dengan QC <b>Lulus</b>. Lalu PO-0001 (emas 24K, terlambat): berat <code>100</code>, Lulus → <b>Posting GR</b>.</td><td class="hs">Lot <b>LT-</b> baru untuk tiap GR, stok bertambah, jurnal persediaan terbentuk. <span class="tag">INT-06</span> <span class="tag">INT-07</span></td></tr>
+    <tr><td class="no">9</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Hutang &amp; 3-way match</td><td>Pada GR milik PO-0001 isi no. tagihan <code>INV-LMS-881</code>, nilai <code>136500000</code> → <b>Cocokkan &amp; posting</b>. Ulangi dengan nilai <code>130000000</code>.</td><td class="hs">Percobaan pertama <b>ditahan</b> (selisih 5% &gt; toleransi 1%). Percobaan kedua tercatat sebagai hutang.</td></tr>
+    <tr><td class="no">10</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Hutang &amp; 3-way match</td><td>Di tabel "Tagihan vendor" klik <b>Bayar</b>, lalu konfirmasi.</td><td class="hs">Status <b>Lunas</b>; jurnal Hutang (D) / Bank (K).</td></tr>
+  </table>
+</div>
+
+<!-- ===== Tahap 3-4 ===== -->
+<div class="section">
+  <div class="kicker">Langkah 11–18</div>
+  <h2>Perencanaan dan produksi</h2>
+
+  <div class="phase"><span class="pn">3</span><h3>Perencanaan produksi</h3><span class="ps">Plan-to-Produce · PP → MM</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">11</td><td class="ak"><span class="who">ppic</span></td><td class="mn">PP › Forecast, MPS &amp; MRP</td><td>Pilih periode bulan ini. Periksa kolom <b>Kebutuhan bersih</b>; ubah angka forecast bila perlu, klik <b>Simpan forecast</b>.</td><td class="hs">Kebutuhan bersih = forecast − stok FG − SPK stok berjalan.</td></tr>
+    <tr><td class="no">12</td><td class="ak"><span class="who">ppic</span></td><td class="mn">PP › Forecast, MPS &amp; MRP</td><td>Klik <b>Jalankan MRP</b>.</td><td class="hs">Pesan hijau berisi daftar <b>SPK planned</b> yang dibuat, dan MR jika ada material kurang.</td></tr>
+    <tr><td class="no">13</td><td class="ak"><span class="who">ppic</span></td><td class="mn">PP › Kapasitas (CRP)</td><td>Periksa bar utilisasi tiap work center. Jika ada yang merah, geser tanggal SPK di tabel bawah lalu klik <b>Geser</b>.</td><td class="hs">Bar hijau/kuning. Gauge kapasitas di dashboard ikut berubah.</td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">4</span><h3>Produksi</h3><span class="ps">Shop floor · PP → MM → FI</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">14</td><td class="ak"><span class="who">gudang</span></td><td class="mn">PP › SPK, tab <b>Planned</b></td><td>Buka salah satu SPK (misalnya cincin solitaire). Cek tabel kebutuhan material (semua "cukup"), klik <b>Release SPK &amp; issue material</b>.</td><td class="hs">Status <b>Released</b>; material keluar FIFO dari gudang RM ke WIP; daftar operasi muncul. <span class="tag">INT-06</span></td></tr>
+    <tr><td class="no">15</td><td class="ak"><span class="who">produksi</span></td><td class="mn">SPK detail</td><td>Operasi Lilin: berat masuk sudah terisi. Isi berat keluar (misalnya masuk 6,592 → keluar 6,560) dan scrap <code>0,02</code> → <b>Konfirmasi operasi</b>.</td><td class="hs">Susut dihitung otomatis; peringatan muncul jika melebihi toleransi.</td></tr>
+    <tr><td class="no">16</td><td class="ak"><span class="who">produksi</span></td><td class="mn">SPK detail</td><td>Ulangi untuk Cor, Rakit, Pasang batu, Poles. Berat masuk tiap operasi otomatis = berat keluar operasi sebelumnya.</td><td class="hs">Status <b>Menunggu QC</b> setelah operasi terakhir.</td></tr>
+    <tr><td class="no">17</td><td class="ak"><span class="who">produksi</span></td><td class="mn">SPK detail</td><td>QC pilih <b>Rework</b> → simpan; konfirmasi ulang Poles; QC pilih <b>Lulus</b> → simpan.</td><td class="hs">FG mendapat serial <b>SN-</b> baru di Gudang FG; scrap kembali sebagai lot; SPK <b>Closed</b>. <span class="tag">INT-08</span></td></tr>
+    <tr><td class="no">18</td><td class="ak"><span class="who">siapa saja</span></td><td class="mn">Kolom pencarian</td><td>Ketik serial baru tersebut lalu Enter.</td><td class="hs">Riwayat serial: SPK, lot emas yang dipakai, PO dan vendornya, berat, susut.</td></tr>
+  </table>
+</div>
+
+<!-- ===== Tahap 5-6 ===== -->
+<div class="section">
+  <div class="kicker">Langkah 19–33</div>
+  <h2>Penjualan</h2>
+
+  <div class="phase"><span class="pn">5</span><h3>Penjualan ready stock (tunai)</h3><span class="ps">Order-to-Cash · SD → MM → FI</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">19</td><td class="ak"><span class="who">sales</span></td><td class="mn">SD › Sales order</td><td>Form kanan: <b>Pelanggan Umum</b>, lokasi <b>Toko Pusat</b>, jenis <b>Ready stock</b> → <b>Buat &amp; isi barang</b>.</td><td class="hs">Halaman SO baru berstatus <b>Draft</b>.</td></tr>
+    <tr><td class="no">20</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td>Scan / ketik <code>SN-000003</code> → <b>Tambah</b>.</td><td class="hs">Ditolak: serial ada di Cabang Surabaya, disarankan transfer. <span class="tag">INT-02</span></td></tr>
+    <tr><td class="no">21</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td>Scan <code>SN-000001</code> → <b>Tambah</b>.</td><td class="hs">Baris masuk dengan harga otomatis = berat × harga/gram + ongkos + batu.</td></tr>
+    <tr><td class="no">22</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td><b>Konfirmasi sales order</b>.</td><td class="hs">Langkah 2 di bar progres menyala: <b>Dikonfirmasi</b>.</td></tr>
+    <tr><td class="no">23</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td><b>Posting pengiriman &amp; goods issue</b>, lalu <b>Terbitkan faktur</b>.</td><td class="hs">Serial berstatus Terjual; DO- dan INV- terbit; jurnal HPP, piutang, pendapatan. <span class="tag">INT-04</span> <span class="tag">SD-FI</span></td></tr>
+    <tr><td class="no">24</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td>Metode <b>Tunai</b>, jumlah penuh → <b>Terima pembayaran</b>.</td><td class="hs">Status <b>Lunas</b>; seluruh bar progres hijau.</td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">6</span><h3>Pesanan khusus reseller (kredit)</h3><span class="ps">Make-to-order · SD ↔ PP</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">25</td><td class="ak"><span class="who">sales</span></td><td class="mn">SD › Sales order</td><td><b>Toko Emas Sinar Jaya</b> (reseller), <b>Toko Pusat</b>, jenis <b>Pesanan khusus</b>, isi janji selesai → <b>Buat</b>.</td><td class="hs">SO Draft baru.</td></tr>
+    <tr><td class="no">26</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td>Scan <code>SN-000008</code> (anting ruby). Di "Pesanan khusus" pilih <b>Gelang Rantai 18K</b>, qty 1 → <b>Tambah pesanan</b>.</td><td class="hs">Dua baris: satu serial, satu pesanan dengan harga estimasi dari berat BOM.</td></tr>
+    <tr><td class="no">27</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td><b>Konfirmasi sales order</b>.</td><td class="hs">Batas kredit Rp150 juta lolos; pesanan dikirim ke PP. <span class="tag">INT-01</span></td></tr>
+    <tr><td class="no">28</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td>Coba <b>Posting pengiriman</b>.</td><td class="hs">Ditolak: gelang belum selesai diproduksi.</td></tr>
+    <tr><td class="no">29</td><td class="ak"><span class="who">ppic</span></td><td class="mn">PP › Forecast, MPS &amp; MRP</td><td><b>Jalankan MRP</b>.</td><td class="hs">Muncul SPK baru bertanda nomor SO tersebut.</td></tr>
+    <tr><td class="no">30</td><td class="ak"><span class="who">ppic</span></td><td class="mn">PP › SPK detail</td><td>Buka SPK gelang → <b>Release SPK &amp; issue material</b>.</td><td class="hs">Status Released. Di halaman SO, tabel status produksi ikut berubah. <span class="tag">INT-03</span></td></tr>
+    <tr><td class="no">31</td><td class="ak"><span class="who">produksi</span></td><td class="mn">SPK detail</td><td>Konfirmasi Lilin, Cor, Rakit, Poles (contoh: masuk 9,27 → keluar 9,15, scrap 0,09), lalu QC <b>Lulus</b>.</td><td class="hs">Gelang mendapat serial baru; SPK Closed. <span class="tag">INT-08</span> <span class="tag">INT-03</span></td></tr>
+    <tr><td class="no">32</td><td class="ak"><span class="who">sales</span></td><td class="mn">SO detail</td><td><b>Posting pengiriman</b> → <b>Terbitkan faktur</b>.</td><td class="hs">Harga gelang dihitung ulang dari berat aktual; faktur jatuh tempo 30 hari (status Difakturkan).</td></tr>
+    <tr><td class="no">33</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Piutang (AR)</td><td>Pada faktur tersebut pilih <b>Transfer</b>, isi sebagian (misalnya <code>5000000</code>) → <b>Clearing</b>.</td><td class="hs">Sisa tagihan berkurang; faktur tetap terbuka di umur piutang.</td></tr>
+  </table>
+</div>
+
+<!-- ===== Tahap 7-8 ===== -->
+<div class="section">
+  <div class="kicker">Langkah 34–45</div>
+  <h2>Stok antar lokasi, keuangan, dan laporan</h2>
+
+  <div class="phase"><span class="pn">7</span><h3>Transfer, retur, dan stock opname</h3><span class="ps">SD → MM, MM → FI</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">34</td><td class="ak"><span class="who">sales</span></td><td class="mn">MM › Transfer stok</td><td>Form kanan: Cincin Solitaire, 1 pcs, dari <b>Gudang Barang Jadi</b> ke <b>Cabang Surabaya</b> → <b>Kirim permintaan</b>.</td><td class="hs">Permintaan TR- berstatus Diminta. <span class="tag">INT-05</span></td></tr>
+    <tr><td class="no">35</td><td class="ak"><span class="who">gudang</span></td><td class="mn">MM › Transfer stok</td><td><b>Jalankan transfer</b>.</td><td class="hs">Serial yang dipindah tercantum; stok cabang bertambah di halaman stok.</td></tr>
+    <tr><td class="no">36</td><td class="ak"><span class="who">sales</span></td><td class="mn">SD › Retur penjualan</td><td>Serial <code>SN-000008</code>, alasan "Ukuran tidak sesuai" → <b>Proses retur</b>.</td><td class="hs">Nota kredit CM-; serial kembali tersedia di toko pusat; piutang reseller berkurang. <span class="tag">INT-04</span></td></tr>
+    <tr><td class="no">37</td><td class="ak"><span class="who">gudang</span></td><td class="mn">MM › Stock opname</td><td>Lot <code>LT-000003</code>, hasil hitung <code>39,5</code> → <b>Simpan hasil hitung</b>.</td><td class="hs">Selisih −0,5 g, status Menunggu approval.</td></tr>
+    <tr><td class="no">38</td><td class="ak"><span class="who">manager</span></td><td class="mn">MM › Stock opname</td><td><b>Setujui</b>.</td><td class="hs">Stok lot disesuaikan; jurnal selisih persediaan. <span class="tag">INT-06</span></td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">8</span><h3>Keuangan dan laporan</h3><span class="ps">Record-to-Report · FI</span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">39</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Jurnal umum</td><td>Form kanan: keterangan "Sewa toko", baris 1 akun <b>6102 Beban Sewa</b> debit <code>5000000</code>, baris 2 akun <b>1102 Bank</b> kredit <code>5000000</code> → <b>Posting jurnal</b>.</td><td class="hs">Jurnal JV- baru di tab FI. Jurnal tidak seimbang akan ditolak.</td></tr>
+    <tr><td class="no">40</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Piutang (AR)</td><td>Periksa kotak <b>umur piutang</b>; lunasi sisa tagihan reseller dengan <b>Clearing</b>.</td><td class="hs">Faktur hilang dari daftar terbuka; SO berstatus Lunas.</td></tr>
+    <tr><td class="no">41</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Jurnal umum</td><td>Klik tab SD, MM, PP bergantian.</td><td class="hs">Semua jurnal otomatis dari langkah sebelumnya, masing-masing dengan kode INT dan dokumen sumber.</td></tr>
+    <tr><td class="no">42</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">FI › Bagan akun &amp; saldo</td><td>Lihat baris total.</td><td class="hs">Label <b>Seimbang</b>: total debit = total kredit.</td></tr>
+    <tr><td class="no">43</td><td class="ak"><span class="who">manager</span></td><td class="mn">FI › Neraca &amp; laba rugi</td><td>Lihat tab Konsolidasi, lalu Pusat, Cabang Surabaya, Event.</td><td class="hs">Laba rugi terisi pendapatan, HPP, beban. Neraca konsolidasi seimbang.</td></tr>
+    <tr><td class="no">44</td><td class="ak"><span class="who">sales</span></td><td class="mn">SD › Analisis penjualan</td><td>Baca KPI dan tabel per lokasi, pelanggan, produk.</td><td class="hs">Penjualan dan margin per kanal tanpa rekap manual.</td></tr>
+    <tr><td class="no">45</td><td class="ak"><span class="who">keuangan</span></td><td class="mn">Ringkasan › Log integrasi</td><td>Klik kotak INT-01 sampai INT-08 satu per satu.</td><td class="hs">Setiap antarmuka punya pesan dari langkah-langkah di atas, lengkap dengan data JSON.</td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">9</span><h3>Pengecekan akhir</h3></div>
+  <table class="lt">
+    <tr><th>No</th><th>Aktor</th><th>Menu</th><th>Yang dilakukan</th><th>Hasil yang terlihat</th></tr>
+    <tr><td class="no">46</td><td class="ak"><span class="who">admin</span></td><td class="mn">Dashboard</td><td>Periksa pipeline SO, grafik penjualan, donut stok, produk terlaris, dan timeline aktivitas.</td><td class="hs">Transaksi hari ini muncul di grafik dan pipeline.</td></tr>
+    <tr><td class="no">47</td><td class="ak"><span class="who">admin</span></td><td class="mn">Kolom pencarian</td><td>Cari serial gelang dari langkah 31.</td><td class="hs">Satu halaman menunjukkan jejak lengkap: PO → lot emas → SPK → serial → SO → faktur → pembayaran.</td></tr>
+  </table>
+</div>
+
+<!-- ===== Checklist & masalah ===== -->
+<div class="section">
+  <div class="kicker">Pegangan</div>
+  <h2>Checklist dan jika ada masalah</h2>
+
+  <h3>Checklist sebelum demo</h3>
+  <ul class="check">
+    <li>Web bisa dibuka dan login <code>admin</code> berhasil.</li>
+    <li>Data dalam keadaan awal: PR-0001 menunggu approval, PO-0001 terlambat, serial SN-000001 tersedia di Toko Pusat. Jika tidak, minta pemilik repo menjalankan reset data (<code>npm run db:setup</code> dengan konfirmasi host) ke database web online.</li>
+    <li>Anggota tim <b>tidak</b> sedang menguji coba di database yang sama (gunakan database development untuk latihan).</li>
+    <li>Dua jendela browser siap (biasa + incognito) untuk berganti akun cepat.</li>
+    <li>Dokumen ini dan panduan menu terbuka sebagai contekan.</li>
+  </ul>
+
+  <h3>Checklist setelah menjalankan alur</h3>
+  <ul class="check">
+    <li>Bagan akun berlabel <b>Seimbang</b>.</li>
+    <li>Log integrasi memuat INT-01 sampai INT-08 dan SD-FI.</li>
+    <li>Riwayat serial gelang menampilkan SPK, lot emas, dan faktur.</li>
+    <li>Lonceng antrean untuk akun yang dipakai sudah kosong atau sesuai sisa pekerjaan.</li>
+  </ul>
+
+  <h3>Pesan merah yang sering muncul</h3>
+  <table>
+    <tr><th style="width:38%">Pesan</th><th style="width:30%">Penyebab</th><th>Yang dilakukan</th></tr>
+    <tr><td>"Transaksi ini hanya untuk peran: …"</td><td>Akun yang login tidak berwenang</td><td>Keluar, masuk dengan akun yang disebut di pesan (lihat kolom Aktor).</td></tr>
+    <tr><td>"Stok … kurang: butuh …, tersedia …"</td><td>Material untuk SPK belum cukup</td><td>Jalankan MRP / proses MR → PR → PO → GR (Tahap 2), lalu release ulang.</td></tr>
+    <tr><td>"Serial … ada di …, bukan di …"</td><td>Barang berada di lokasi lain</td><td>Ajukan transfer stok (langkah 34–35) atau buat SO di lokasi barang.</td></tr>
+    <tr><td>"Batas kredit … terlampaui"</td><td>Piutang + order reseller melebihi limit</td><td>Lunasi piutang dulu, atau minta keuangan/manager menaikkan limit di Master › Pelanggan.</td></tr>
+    <tr><td>"… baru 0 dari 1 pcs selesai produksi"</td><td>Pesanan khusus belum selesai</td><td>Jalankan MRP, release, konfirmasi operasi, dan QC (langkah 29–31).</td></tr>
+    <tr><td>"… belum memiliki BOM aktif"</td><td>Produk baru belum punya BOM</td><td>PP › BOM: buat BOM sampel, terbitkan SPK sampel, lalu validasi menjadi BOM aktif.</td></tr>
+    <tr><td>"3-way match gagal …"</td><td>Nilai tagihan beda &gt; 1% dari PO × GR</td><td>Periksa tagihan vendor; masukkan nilai yang sesuai.</td></tr>
+    <tr><td>"Retur hanya untuk barang yang sudah difakturkan"</td><td>SO belum ditagihkan</td><td>Terbitkan faktur dulu di halaman SO.</td></tr>
+    <tr><td>"Berat keluar + scrap tidak boleh melebihi berat masuk"</td><td>Salah ketik berat</td><td>Periksa angka timbangan; gunakan koma atau titik untuk desimal.</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

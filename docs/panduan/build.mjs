@@ -13,7 +13,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const SHOTS = join(DIR, "shots");
-const OUT = join(DIR, "Panduan-Web-ERP.pdf");
 const BASE = process.env.PANDUAN_URL ?? "http://localhost:3000";
 
 const browser = [
@@ -176,14 +175,21 @@ if (process.argv.includes("--shots")) {
 }
 
 const tanggal = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(new Date());
-const html = readFileSync(join(DIR, "template.html"), "utf8")
-  .replace("{{MATRIKS}}", matrix)
-  .replace("{{PROFIL}}", profiles)
-  .replace("{{JUMLAH_TRANSAKSI}}", String(tx.length))
-  .replace("{{TANGGAL}}", tanggal);
-const built = join(DIR, "panduan.build.html");
-writeFileSync(built, html);
 
-const r = spawnSync(browser, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--user-data-dir=${mkdtempSync(join(tmpdir(), "panduan-pdf-"))}`, `--print-to-pdf=${OUT}`, pathToFileURL(built).href], { stdio: "ignore" });
-if (r.status !== 0 || !existsSync(OUT)) throw new Error("Gagal mencetak PDF");
-console.log(`PDF dibuat: ${OUT}`);
+/** Mengisi placeholder template lalu mencetaknya ke PDF lewat Edge/Chrome headless. */
+function buildPdf(template, pdfName) {
+  const html = readFileSync(join(DIR, template), "utf8")
+    .replace("{{MATRIKS}}", matrix)
+    .replace("{{PROFIL}}", profiles)
+    .replace("{{JUMLAH_TRANSAKSI}}", String(tx.length))
+    .replace("{{TANGGAL}}", tanggal);
+  const built = join(DIR, template.replace(".html", ".build.html"));
+  writeFileSync(built, html);
+  const out = join(DIR, pdfName);
+  const r = spawnSync(browser, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--user-data-dir=${mkdtempSync(join(tmpdir(), "panduan-pdf-"))}`, `--print-to-pdf=${out}`, pathToFileURL(built).href], { stdio: "ignore" });
+  if (r.status !== 0 || !existsSync(out)) throw new Error(`Gagal mencetak ${pdfName}`);
+  console.log(`PDF dibuat: ${out}`);
+}
+
+buildPdf("template.html", "Panduan-Web-ERP.pdf");
+buildPdf("alur.html", "Alur-Penggunaan-Web-ERP.pdf");
