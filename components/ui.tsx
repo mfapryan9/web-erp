@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
 
 export function PageHeader({
   title,
@@ -93,27 +94,47 @@ export function Badge({ s, tone, children }: { s?: string; tone?: keyof typeof T
   );
 }
 
+const ICON_TONE = {
+  forest: "bg-forest text-lime",
+  green: "bg-ok-soft text-ok",
+  lime: "bg-lime-soft text-forest",
+  orange: "bg-orange/20 text-[#a5591a]",
+  red: "bg-bad-soft text-bad",
+  blue: "bg-[#e8f0fb] text-[#2563b8]",
+} as const;
+
 export function Stat({
   label,
   value,
   sub,
   href,
   tone,
+  icon: Icon,
+  iconTone = "forest",
 }: {
   label: string;
   value: React.ReactNode;
   sub?: React.ReactNode;
   href?: string;
   tone?: "bad" | "warn";
+  icon?: LucideIcon;
+  iconTone?: keyof typeof ICON_TONE;
 }) {
   const body = (
-    <div className={`card h-full p-5 ${href ? "hover:border-line-strong hover:shadow-[var(--shadow-card-hover)]" : ""}`}>
-      <div className="flex items-center gap-2 text-[14px] font-medium">
-        {tone && <span className={`size-2 rounded-full ${tone === "bad" ? "bg-bad" : "bg-warn"}`} aria-hidden />}
-        {label}
+    <div className={`card flex h-full items-start gap-3.5 p-5 ${href ? "hover:border-line-strong hover:shadow-[var(--shadow-card-hover)]" : ""}`}>
+      {Icon && (
+        <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_TONE[iconTone]}`} aria-hidden>
+          <Icon className="size-5" strokeWidth={1.75} />
+        </span>
+      )}
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 text-[13px] font-medium text-muted">
+          {tone && <span className={`size-2 rounded-full ${tone === "bad" ? "bg-bad" : "bg-warn"}`} aria-hidden />}
+          {label}
+        </div>
+        <div className={`mt-1 text-[24px] leading-8 font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums xl:text-[21px] 2xl:text-[24px] ${tone === "bad" ? "text-bad" : ""}`}>{value}</div>
+        {sub && <div className="mt-0.5 text-[12px] text-muted">{sub}</div>}
       </div>
-      <div className="mt-3 text-[24px] leading-8 font-medium tracking-[-0.02em] tabular-nums wrap-anywhere">{value}</div>
-      {sub && <div className="mt-1 text-[13px] text-muted">{sub}</div>}
     </div>
   );
   return href ? <Link href={href} className="block rounded-[20px]">{body}</Link> : body;

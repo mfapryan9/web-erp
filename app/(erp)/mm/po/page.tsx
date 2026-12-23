@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { CalendarClock, CircleAlert, Coins, ShoppingCart } from "lucide-react";
 import { q } from "@/lib/db";
 import { date, idr, n, today } from "@/lib/fmt";
 import { Badge, Card, Empty, PageHeader, Stat } from "@/components/ui";
@@ -37,10 +38,10 @@ export default async function POPage() {
       </PageHeader>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="PO terbuka" value={open.length} />
-        <Stat label="Terlambat dari vendor" value={late.length} tone={late.length ? "bad" : undefined} />
-        <Stat label="Jatuh tempo ≤ 3 hari" value={soon.length} tone={soon.length ? "warn" : undefined} />
-        <Stat label="Nilai belum diterima" value={idr(openValue)} />
+        <Stat icon={ShoppingCart} label="PO terbuka" value={open.length} />
+        <Stat icon={CircleAlert} iconTone="red" label="Terlambat dari vendor" value={late.length} tone={late.length ? "bad" : undefined} />
+        <Stat icon={CalendarClock} iconTone="orange" label="Jatuh tempo ≤ 3 hari" value={soon.length} tone={soon.length ? "warn" : undefined} />
+        <Stat icon={Coins} iconTone="lime" label="Nilai belum diterima" value={idr(openValue)} />
       </div>
 
       <Card title="Daftar PO" flush>
