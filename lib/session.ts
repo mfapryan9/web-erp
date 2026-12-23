@@ -2,7 +2,8 @@
 
 export const SESSION_COOKIE = "erp_session";
 
-export type Session = { uid: number; username: string; name: string; role: string; exp: number };
+/** loc: lokasi penjualan yang terikat ke akun (FR-31), null untuk akun pusat. */
+export type Session = { uid: number; username: string; name: string; role: string; loc?: string | null; exp: number };
 
 const enc = new TextEncoder();
 

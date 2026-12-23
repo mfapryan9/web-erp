@@ -13,8 +13,8 @@ export async function login(_: State, fd: FormData): Promise<State> {
   const password = String(fd.get("password") ?? "");
   const next = String(fd.get("next") ?? "/");
 
-  const u = await one<{ id: number; username: string; name: string; role: string; pass_hash: string }>(
-    "select id, username, name, role, pass_hash from app_user where username = $1",
+  const u = await one<{ id: number; username: string; name: string; role: string; pass_hash: string; location_code: string | null }>(
+    "select id, username, name, role, pass_hash, location_code from app_user where username = $1",
     [username],
   );
   if (!u) return { error: "Username atau password salah." };
@@ -23,7 +23,7 @@ export async function login(_: State, fd: FormData): Promise<State> {
     return { error: "Username atau password salah." };
   }
 
-  const token = await signSession({ uid: u.id, username: u.username, name: u.name, role: u.role });
+  const token = await signSession({ uid: u.id, username: u.username, name: u.name, role: u.role, loc: u.location_code });
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",

@@ -9,10 +9,16 @@ import { addDays, today } from "@/lib/fmt";
 
 type SO = { id: number; no: string; status: string; customer_id: number; location_code: string; so_type: string; due_date: string | null };
 
-async function lockSO(t: Tx, id: number, status?: string[]) {
+/** Akun yang terikat lokasi (FR-31) hanya boleh menangani SO di lokasinya. */
+function assertLoc(s: { loc?: string | null }, loc: string) {
+  if (s.loc && s.loc !== loc) throw new UserError(`Akun Anda terikat ke lokasi ${s.loc}; dokumen ini milik ${loc}.`);
+}
+
+async function lockSO(t: Tx, id: number, status?: string[], s?: { loc?: string | null }) {
   const so = await t.one<SO>("select *, to_char(due_date,'YYYY-MM-DD') due_date from sales_order where id=$1 for update", [id]);
   if (!so) throw new UserError("Sales order tidak ditemukan.");
   if (status && !status.includes(so.status)) throw new UserError(`Sales order berstatus ${so.status}.`);
+  if (s) assertLoc(s, so.location_code);
   return so;
 }
 
@@ -27,6 +33,7 @@ export async function createSO(_: ActionState, fd: FormData) {
     const s = await requireRole("SALES");
     const customer = num(fd.get("customer_id"), "Pelanggan");
     const loc = str(fd.get("location_code"), "Lokasi penjualan");
+    assertLoc(s, loc);
     const type = fd.get("so_type") === "PESANAN" ? "PESANAN" : "READY";
     const due = String(fd.get("due_date") || "") || null;
     if (type === "PESANAN" && !due) throw new UserError("Pesanan khusus wajib memiliki tanggal janji selesai.");
@@ -49,9 +56,9 @@ export async function addSerial(_: ActionState, fd: FormData) {
     const soId = num(fd.get("so_id"), "SO");
     const sn = str(fd.get("serial"), "Serial").toUpperCase();
     return tx(async (t) => {
-      const so = await lockSO(t, soId, ["DRAFT"]);
-      const lot = await t.one<{ id: number; code: string; status: string; location_code: string; weight_gr: number; unit_cost: number; material_id: number; mtype: string; metal: string | null; kadar: number | null; ongkos: number; stone_price: number; mcode: string }>(
-        `select l.*, m.mtype, m.metal, m.kadar, m.ongkos, m.stone_price, m.code mcode from lot l join material m on m.id=l.material_id where l.code=$1 for update of l`,
+      const so = await lockSO(t, soId, ["DRAFT"], s);
+      const lot = await t.one<{ id: number; code: string; status: string; location_code: string; weight_gr: number; unit_cost: number; material_id: number; mtype: string; metal: string | null; kadar: number | null; ongkos: number; stone_price: number; discount: number; mcode: string }>(
+        `select l.*, m.mtype, m.metal, m.kadar, m.ongkos, m.stone_price, m.discount, m.code mcode from lot l join material m on m.id=l.material_id where l.code=$1 for update of l`,
         [sn],
       );
       await logInt(t, "INT-02", so.no, { serial: sn, lokasi_diminta: so.location_code, ditemukan: lot ? { lokasi: lot.location_code, status: lot.status } : null }, s.username);
@@ -62,11 +69,12 @@ export async function addSerial(_: ActionState, fd: FormData) {
       }
       const ppg = await pricePerGram(t, lot.metal, lot.kadar);
       const w = Number(lot.weight_gr);
-      const amount = Math.round(w * ppg + Number(lot.ongkos) + Number(lot.stone_price));
+      // FR-03: harga jual = berat × harga/gram + ongkos + batu − diskon (kondisi harga per kode desain).
+      const amount = Math.round(w * ppg + Number(lot.ongkos) + Number(lot.stone_price) - Number(lot.discount));
       await t.q(
-        `insert into so_line (so_id, material_id, lot_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, amount, cost)
-         values ($1,$2,$3,1,$4,$5,$6,$7,$8,$9)`,
-        [soId, lot.material_id, lot.id, w, ppg, lot.ongkos, lot.stone_price, amount, lot.unit_cost],
+        `insert into so_line (so_id, material_id, lot_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, discount, amount, cost)
+         values ($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10)`,
+        [soId, lot.material_id, lot.id, w, ppg, lot.ongkos, lot.stone_price, lot.discount, amount, lot.unit_cost],
       );
       await t.q("update lot set status='RESERVED' where id=$1", [lot.id]);
       await recalc(t, soId);
@@ -78,24 +86,24 @@ export async function addSerial(_: ActionState, fd: FormData) {
 /** Pesanan khusus: harga estimasi dari berat BOM; harga final mengikuti berat aktual saat pengiriman. */
 export async function addCustomLine(_: ActionState, fd: FormData) {
   return act(async () => {
-    await requireRole("SALES");
+    const s = await requireRole("SALES");
     const soId = num(fd.get("so_id"), "SO");
     const materialId = num(fd.get("material_id"), "Produk");
     const qty = Math.round(num(fd.get("qty"), "Jumlah"));
     return tx(async (t) => {
-      await lockSO(t, soId, ["DRAFT"]);
-      const m = await t.one<{ metal: string | null; kadar: number | null; ongkos: number; stone_price: number; w: number | null }>(
-        `select m.metal, m.kadar, m.ongkos, m.stone_price,
+      await lockSO(t, soId, ["DRAFT"], s);
+      const m = await t.one<{ metal: string | null; kadar: number | null; ongkos: number; stone_price: number; discount: number; w: number | null }>(
+        `select m.metal, m.kadar, m.ongkos, m.stone_price, m.discount,
            (select sum(case when c.base_uom='gr' then bi.qty else 0 end) + sum(bi.carat)*0.2 from bom b join bom_item bi on bi.bom_id=b.id
             join material c on c.id=bi.component_id where b.material_id=m.id and b.status='ACTIVE')::float8 w
          from material m where m.id=$1 and m.mtype='FG'`, [materialId]);
       if (!m) throw new UserError("Produk tidak ditemukan.");
       if (!m.w) throw new UserError("Produk belum memiliki BOM aktif sehingga berat dan harga belum bisa diestimasi.");
       const ppg = await pricePerGram(t, m.metal, m.kadar);
-      const unit = Math.round(Number(m.w) * ppg + Number(m.ongkos) + Number(m.stone_price));
+      const unit = Math.round(Number(m.w) * ppg + Number(m.ongkos) + Number(m.stone_price) - Number(m.discount));
       await t.q(
-        `insert into so_line (so_id, material_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, amount) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [soId, materialId, qty, Math.round(Number(m.w) * qty * 1000) / 1000, ppg, Number(m.ongkos) * qty, Number(m.stone_price) * qty, unit * qty],
+        `insert into so_line (so_id, material_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, discount, amount) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [soId, materialId, qty, Math.round(Number(m.w) * qty * 1000) / 1000, ppg, Number(m.ongkos) * qty, Number(m.stone_price) * qty, Number(m.discount) * qty, unit * qty],
       );
       await recalc(t, soId);
       return `Baris pesanan ditambahkan (estimasi ${qty} × ${Math.round(Number(m.w) * 100) / 100} g).`;
@@ -105,12 +113,12 @@ export async function addCustomLine(_: ActionState, fd: FormData) {
 
 export async function removeLine(_: ActionState, fd: FormData) {
   return act(async () => {
-    await requireRole("SALES");
+    const s = await requireRole("SALES");
     const lineId = num(fd.get("line_id"), "Baris");
     return tx(async (t) => {
       const l = await t.one<{ so_id: number; lot_id: number | null }>("select so_id, lot_id from so_line where id=$1", [lineId]);
       if (!l) throw new UserError("Baris tidak ditemukan.");
-      await lockSO(t, l.so_id, ["DRAFT"]);
+      await lockSO(t, l.so_id, ["DRAFT"], s);
       if (l.lot_id) await t.q("update lot set status='AVAILABLE' where id=$1 and status='RESERVED'", [l.lot_id]);
       await t.q("delete from so_line where id=$1", [lineId]);
       await recalc(t, l.so_id);
@@ -125,7 +133,7 @@ export async function confirmSO(_: ActionState, fd: FormData) {
     const s = await requireRole("SALES");
     const soId = num(fd.get("so_id"), "SO");
     return tx(async (t) => {
-      const so = await lockSO(t, soId, ["DRAFT"]);
+      const so = await lockSO(t, soId, ["DRAFT"], s);
       const lines = await t.q<{ id: number; material_id: number; qty: number; lot_id: number | null; amount: number; mcode: string }>(
         "select l.*, m.code mcode from so_line l join material m on m.id=l.material_id where l.so_id=$1", [soId]);
       if (!lines.length) throw new UserError("Sales order belum memiliki barang.");
@@ -160,10 +168,10 @@ export async function confirmSO(_: ActionState, fd: FormData) {
 
 export async function cancelSO(_: ActionState, fd: FormData) {
   return act(async () => {
-    await requireRole("SALES");
+    const s = await requireRole("SALES");
     const soId = num(fd.get("so_id"), "SO");
     return tx(async (t) => {
-      const so = await lockSO(t, soId, ["DRAFT", "CONFIRMED"]);
+      const so = await lockSO(t, soId, ["DRAFT", "CONFIRMED"], s);
       const spk = await t.one<{ c: number }>("select count(*)::int c from spk where so_id=$1 and status<>'PLANNED'", [soId]);
       if (spk!.c > 0) throw new UserError("SPK untuk pesanan ini sudah berjalan, tidak bisa dibatalkan dari SD.");
       await t.q("update lot set status='AVAILABLE' where id in (select lot_id from so_line where so_id=$1) and status='RESERVED'", [soId]);
@@ -182,10 +190,21 @@ export async function deliverSO(_: ActionState, fd: FormData) {
     const s = await requireRole("SALES", "GUDANG");
     const soId = num(fd.get("so_id"), "SO");
     return tx(async (t) => {
-      const so = await lockSO(t, soId, ["CONFIRMED"]);
+      const so = await lockSO(t, soId, ["CONFIRMED"], s);
       const branch = await branchOf(t, so.location_code);
-      const lines = await t.q<{ id: number; material_id: number; lot_id: number | null; qty: number; price_per_gram: number; ongkos: number; stone_amt: number; mcode: string }>(
-        "select l.*, m.code mcode from so_line l join material m on m.id=l.material_id where l.so_id=$1 order by l.id", [soId]);
+      const lines = await t.q<{ id: number; material_id: number; lot_id: number | null; qty: number; price_per_gram: number; ongkos: number; stone_amt: number; discount: number; mcode: string; code: string | null }>(
+        "select l.*, m.code mcode, lt.code from so_line l join material m on m.id=l.material_id left join lot lt on lt.id=l.lot_id where l.so_id=$1 order by l.id", [soId]);
+
+      // FR-10: picking dengan scan serial tervalidasi. Setiap serial barang ready harus dipindai.
+      const picked = new Set(String(fd.get("picked") ?? "").toUpperCase().split(/[\s,;]+/).filter(Boolean));
+      const expected = lines.filter((x) => x.code).map((x) => x.code as string);
+      const missing = expected.filter((c) => !picked.has(c));
+      const extra = [...picked].filter((c) => !expected.includes(c));
+      if (missing.length || extra.length) {
+        throw new UserError(
+          `Picking belum sesuai SO.${missing.length ? ` Belum dipindai: ${missing.join(", ")}.` : ""}${extra.length ? ` Bukan milik SO ini: ${extra.join(", ")}.` : ""}`,
+        );
+      }
 
       // Pesanan khusus: ambil FG dari SPK milik SO ini, satu baris SO per serial dengan harga final dari berat aktual.
       for (const l of lines.filter((x) => !x.lot_id)) {
@@ -199,14 +218,14 @@ export async function deliverSO(_: ActionState, fd: FormData) {
             `${l.mcode}: baru ${fg.length} dari ${l.qty} pcs selesai produksi${st ? ` (${st.no} berstatus ${st.status})` : " (SPK belum dibuat, jalankan MRP)"}.`,
           );
         }
-        const per = { ongkos: Number(l.ongkos) / l.qty, stone: Number(l.stone_amt) / l.qty };
+        const per = { ongkos: Number(l.ongkos) / l.qty, stone: Number(l.stone_amt) / l.qty, discount: Number(l.discount) / l.qty };
         await t.q("delete from so_line where id=$1", [l.id]);
         for (const f of fg) {
-          const amount = Math.round(Number(f.weight_gr) * Number(l.price_per_gram) + per.ongkos + per.stone);
+          const amount = Math.round(Number(f.weight_gr) * Number(l.price_per_gram) + per.ongkos + per.stone - per.discount);
           await t.q(
-            `insert into so_line (so_id, material_id, lot_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, amount, cost)
-             values ($1,$2,$3,1,$4,$5,$6,$7,$8,$9)`,
-            [soId, l.material_id, f.id, f.weight_gr, l.price_per_gram, per.ongkos, per.stone, amount, f.unit_cost]);
+            `insert into so_line (so_id, material_id, lot_id, qty, weight_gr, price_per_gram, ongkos, stone_amt, discount, amount, cost)
+             values ($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10)`,
+            [soId, l.material_id, f.id, f.weight_gr, l.price_per_gram, per.ongkos, per.stone, per.discount, amount, f.unit_cost]);
         }
         // FG pesanan berada di gudang FG; dipindahkan ke lokasi penjualan sebelum diserahkan.
         for (const f of fg) {
@@ -231,7 +250,7 @@ export async function deliverSO(_: ActionState, fd: FormData) {
         cost += Number(l.cost);
       }
       await t.q("update so_line set delivered=true where so_id=$1", [soId]);
-      await t.q("insert into delivery (no, so_id, user_name) values ($1,$2,$3)", [doNo, soId, s.username]);
+      await t.q("insert into delivery (no, so_id, user_name, picked_serials) values ($1,$2,$3,$4)", [doNo, soId, s.username, final.map((f) => f.code).join(", ")]);
       await recalc(t, soId);
       await t.q("update sales_order set status='DELIVERED' where id=$1", [soId]);
 
@@ -252,7 +271,7 @@ export async function invoiceSO(_: ActionState, fd: FormData) {
     const s = await requireRole("SALES", "KEUANGAN");
     const soId = num(fd.get("so_id"), "SO");
     return tx(async (t) => {
-      const so = await lockSO(t, soId, ["DELIVERED"]);
+      const so = await lockSO(t, soId, ["DELIVERED"], s);
       const c = await t.one<{ term_days: number }>("select term_days from customer where id=$1", [so.customer_id]);
       const tot = await t.one<{ v: number }>("select coalesce(sum(amount),0)::float8 v from so_line where so_id=$1", [soId]);
       const amount = Math.round(Number(tot!.v));
@@ -286,6 +305,7 @@ export async function returnSerial(_: ActionState, fd: FormData) {
          where l.code=$1 and sl.delivered order by sl.id desc limit 1`, [sn]);
       if (!l) throw new UserError(`Serial ${sn} tidak ditemukan pada penjualan yang sudah dikirim.`);
       if (l.returned) throw new UserError(`Serial ${sn} sudah pernah diretur.`);
+      assertLoc(s, l.location_code);
       const inv = await t.one<{ id: number; no: string; amount: number; paid: number; status: string }>(
         "select * from invoice where so_id=$1 and kind='INV' for update", [l.so_id]);
       if (!inv) throw new UserError("Retur hanya untuk barang yang sudah difakturkan. Terbitkan faktur terlebih dahulu.");

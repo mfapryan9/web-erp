@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Pelanggan" };
 
 export default async function CustomerPage() {
   await connection();
-  const rows = await q<{ id: number; code: string; name: string; type: string; credit_limit: number; term_days: number; phone: string | null; open_ar: number; sales: number }>(
+  const rows = await q<{ id: number; code: string; name: string; type: string; credit_limit: number; term_days: number; phone: string | null; address: string | null; open_ar: number; sales: number }>(
     `select c.*, coalesce((select sum(amount-paid) from invoice i where i.customer_id=c.id and i.status='OPEN'),0)::float8 open_ar,
        coalesce((select sum(amount) from invoice i where i.customer_id=c.id and kind='INV'),0)::float8 sales
      from customer c order by c.code`);
@@ -28,7 +28,7 @@ export default async function CustomerPage() {
                 return (
                   <tr key={c.id}>
                     <td className="code">{c.code}</td>
-                    <td>{c.name}{c.phone && <div className="text-[12px] text-muted">{c.phone}</div>}</td>
+                    <td>{c.name}{(c.phone || c.address) && <div className="text-[12px] text-muted">{[c.address, c.phone].filter(Boolean).join(" · ")}</div>}</td>
                     <td><Badge tone={c.type === "RESELLER" ? "info" : "neutral"}>{c.type === "RESELLER" ? "Reseller" : "Retail"}</Badge></td>
                     <td className="r">{c.term_days ? `${c.term_days} hari` : "tunai"}</td>
                     <td className="r">{idr(c.sales)}</td>
@@ -58,6 +58,7 @@ export default async function CustomerPage() {
               <Field label="Termin (hari)"><input name="term_days" className="inp" defaultValue="30" inputMode="numeric" /></Field>
             </div>
             <Field label="Telepon"><input name="phone" className="inp" /></Field>
+            <Field label="Alamat"><input name="address" className="inp" /></Field>
           </ActionForm>
         </Card>
       </div>

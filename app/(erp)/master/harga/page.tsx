@@ -4,17 +4,19 @@ import { q } from "@/lib/db";
 import { date, idr, n, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
 import { Card, Field, PageHeader } from "@/components/ui";
-import { setPrice } from "../actions";
+import { setDesignCondition, setPrice } from "../actions";
 
 export const metadata: Metadata = { title: "Harga emas & perak" };
 
 export default async function HargaPage() {
   await connection();
-  const [cur, hist] = await Promise.all([
+  const [cur, hist, designs] = await Promise.all([
     q<{ metal: string; kadar: number; price_per_gram: number; valid_from: string }>(
       "select distinct on (metal, kadar) metal, kadar, price_per_gram, valid_from from price_condition order by metal, kadar, valid_from desc, id desc"),
     q<{ id: number; metal: string; kadar: number; price_per_gram: number; valid_from: string; created_by: string | null }>(
       "select * from price_condition order by id desc limit 40"),
+    q<{ id: number; code: string; name: string; metal: string; kadar: number; ongkos: number; stone_price: number; discount: number }>(
+      "select id, code, name, metal, kadar, ongkos, stone_price, discount from material where mtype='FG' and active order by code"),
   ]);
   const label = (m: string, k: number) => `${m === "AU" ? "Emas" : "Perak"} ${n(k)}%`;
 
@@ -24,7 +26,7 @@ export default async function HargaPage() {
         module="Master Data · SD"
         tcode="VK11 / VK12"
         title="Harga emas & perak per gram"
-        desc="Admin memperbarui harga harian. Harga jual FG dihitung otomatis: berat × harga per gram sesuai kadar + ongkos pembuatan + harga batu. Riwayat harga disimpan untuk audit."
+        desc="Admin memperbarui harga harian. Harga jual FG dihitung otomatis: berat × harga per gram sesuai kadar + ongkos pembuatan + harga batu − diskon (kondisi harga per kode desain di bawah). Riwayat harga disimpan untuk audit."
       />
       <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         {cur.map((p) => (
@@ -58,6 +60,27 @@ export default async function HargaPage() {
           </ActionForm>
         </Card>
       </div>
+      <Card className="mt-4" title="Kondisi harga per kode desain" aside="ongkos pembuatan, harga batu, dan diskon per pcs" flush>
+        <table className="tbl">
+          <thead><tr><th>Desain</th><th>Logam</th><th>Ongkos · harga batu · diskon (Rp)</th></tr></thead>
+          <tbody>
+            {designs.map((d) => (
+              <tr key={d.id}>
+                <td><div className="code">{d.code}</div><div className="text-[12px] text-muted">{d.name}</div></td>
+                <td className="text-[12.5px]">{label(d.metal, d.kadar)}</td>
+                <td>
+                  <ActionForm action={setDesignCondition} submit="Simpan" variant="inline" tone="default">
+                    <input type="hidden" name="id" value={d.id} />
+                    <input name="ongkos" defaultValue={d.ongkos} aria-label="Ongkos" className="inp inp-sm w-28 text-right" inputMode="numeric" />
+                    <input name="stone_price" defaultValue={d.stone_price} aria-label="Harga batu" className="inp inp-sm w-28 text-right" inputMode="numeric" />
+                    <input name="discount" defaultValue={d.discount} aria-label="Diskon" className="inp inp-sm w-28 text-right" inputMode="numeric" />
+                  </ActionForm>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
     </>
   );
 }

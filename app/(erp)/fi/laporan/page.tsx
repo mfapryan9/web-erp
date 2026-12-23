@@ -34,7 +34,7 @@ export default async function LaporanFIPage({ searchParams }: PageProps<"/fi/lap
   const rows = await q<{ code: string; name: string; type: string; normal: string; d: number; k: number }>(
     `select a.code, a.name, a.type, a.normal, coalesce(sum(jl.debit),0)::float8 d, coalesce(sum(jl.credit),0)::float8 k
      from account a left join journal_line jl on jl.account_code=a.code
-       and jl.journal_id in (select id from journal where $1='' or branch=$1)
+       and jl.journal_id in (select id from journal where ($1='' or branch=$1) and source<>'CLOSING')
      group by a.code order by a.code`, [br]);
   const acc: Acc[] = rows.map((r) => ({ ...r, bal: r.normal === "D" ? Number(r.d) - Number(r.k) : Number(r.k) - Number(r.d) }));
   const by = (t: string) => acc.filter((a) => a.type === t && Math.abs(a.bal) > 0.5);

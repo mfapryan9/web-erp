@@ -15,6 +15,10 @@ export async function act(fn: () => Promise<string | void>): Promise<ActionState
     unstable_rethrow(e);
     if (e instanceof UserError) return { error: e.message, at: Date.now() };
     console.error(e);
-    return { error: `Gagal diproses: ${(e as Error).message}`, at: Date.now() };
+    const msg = e instanceof Error ? e.message : "";
+    if (!msg || /fetch failed|connect|ECONNRESET|timeout|websocket/i.test(msg)) {
+      return { error: "Koneksi ke database terputus. Data belum tersimpan; silakan coba lagi.", at: Date.now() };
+    }
+    return { error: `Gagal diproses: ${msg}`, at: Date.now() };
   }
 }

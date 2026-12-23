@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { q } from "@/lib/db";
+import { getSession } from "@/lib/auth";
 import { addDays, date, idr, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, Empty, Field, PageHeader, Tabs } from "@/components/ui";
@@ -9,8 +11,12 @@ import { createSO } from "../actions";
 export const metadata: Metadata = { title: "Sales order" };
 
 export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) {
+  await connection(); // tanggal hari ini dibaca per request
   const sp = await searchParams;
-  const loc = typeof sp.loc === "string" ? sp.loc : "";
+  // FR-31: akun cabang/event hanya melihat dan membuat SO di lokasinya sendiri.
+  const session = await getSession();
+  const fixedLoc = session?.loc ?? null;
+  const loc = fixedLoc ?? (typeof sp.loc === "string" ? sp.loc : "");
   const [rows, customers, locs, locCount] = await Promise.all([
     q<{ id: number; no: string; cname: string; ctype: string; location_code: string; lname: string; so_type: string; status: string; order_date: string; due_date: string | null; total: number; items: number; spk: string | null }>(
       `select so.*, c.name cname, c.type ctype, l.name lname, (select count(*) from so_line x where x.so_id=so.id)::int items,
@@ -30,13 +36,19 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
         title="Sales order"
         desc="Penjualan di toko pusat, cabang, dan event lewat web yang sama. Barang ready dijual dengan scan serial FG; pesanan khusus diteruskan ke PP dan statusnya dipantau di sini."
       />
-      <Tabs
-        className="mb-4"
-        items={[
-          { href: "/sd/so", label: "Semua lokasi", on: !loc, count: locCount.reduce((a, x) => a + x.c, 0) },
-          ...locs.map((l) => ({ href: `/sd/so?loc=${l.code}`, label: l.name, on: loc === l.code, count: locCount.find((x) => x.code === l.code)?.c ?? 0 })),
-        ]}
-      />
+      {fixedLoc ? (
+        <p className="mb-4 text-[13px] text-muted">
+          Akun Anda terikat ke <b className="text-ink">{locs.find((l) => l.code === fixedLoc)?.name ?? fixedLoc}</b>; hanya sales order lokasi ini yang ditampilkan.
+        </p>
+      ) : (
+        <Tabs
+          className="mb-4"
+          items={[
+            { href: "/sd/so", label: "Semua lokasi", on: !loc, count: locCount.reduce((a, x) => a + x.c, 0) },
+            ...locs.map((l) => ({ href: `/sd/so?loc=${l.code}`, label: l.name, on: loc === l.code, count: locCount.find((x) => x.code === l.code)?.c ?? 0 })),
+          ]}
+        />
+      )}
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar sales order" flush>
           {rows.length === 0 ? (
@@ -78,7 +90,7 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
             </Field>
             <Field label="Lokasi penjualan">
               <select name="location_code" className="inp" defaultValue={loc || "WH-MKT"}>
-                {locs.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                {locs.filter((l) => !fixedLoc || l.code === fixedLoc).map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
               </select>
             </Field>
             <Field label="Jenis order">

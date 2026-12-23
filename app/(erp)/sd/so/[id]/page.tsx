@@ -20,7 +20,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
   if (!so) notFound();
 
   const [lines, spks, avail, fgs, inv, dlv, prices] = await Promise.all([
-    q<{ id: number; mcode: string; mname: string; lot_code: string | null; qty: number; weight_gr: number; price_per_gram: number; ongkos: number; stone_amt: number; amount: number; returned: boolean }>(
+    q<{ id: number; mcode: string; mname: string; lot_code: string | null; qty: number; weight_gr: number; price_per_gram: number; ongkos: number; stone_amt: number; discount: number; amount: number; returned: boolean }>(
       `select sl.*, m.code mcode, m.name mname, l.code lot_code from so_line sl join material m on m.id=sl.material_id left join lot l on l.id=sl.lot_id
        where sl.so_id=$1 order by sl.id`, [so.id]),
     q<{ id: number; no: string; status: string; due_date: string; qty: number; mcode: string; done: number; total: number }>(
@@ -51,6 +51,8 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
         desc={<>{so.lname} · {so.so_type === "PESANAN" ? "Pesanan khusus" : "Ready stock"} · dibuat {so.created_by}, {date(so.order_date)}{so.due_date && <> · janji selesai {date(so.due_date)}</>}</>}
       >
         <Badge s={so.status} />
+        {dlv && <Link href={`/sd/so/${so.id}/cetak?doc=sj`} className="btn">Cetak surat jalan</Link>}
+        {inv && <Link href={`/sd/so/${so.id}/cetak?doc=faktur`} className="btn">Cetak faktur</Link>}
         <Link href="/sd/so" className="btn">Daftar SO</Link>
       </PageHeader>
 
@@ -91,11 +93,11 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
           <Card title="Barang" aside={<span className="text-ink">Total <b>{idr(so.total)}</b></span>} flush>
             <table className="tbl">
               <thead>
-                <tr><th>Serial / produk</th><th className="r">Berat</th><th className="r">Harga/g</th><th className="r">Ongkos</th><th className="r">Batu</th><th className="r">Jumlah</th>{draft && <th />}</tr>
+                <tr><th>Serial / produk</th><th className="r">Berat</th><th className="r">Harga/g</th><th className="r">Ongkos</th><th className="r">Batu</th><th className="r">Diskon</th><th className="r">Jumlah</th>{draft && <th />}</tr>
               </thead>
               <tbody>
                 {lines.length === 0 && (
-                  <tr><td colSpan={7} className="py-6 text-center text-muted">Belum ada barang. Scan serial atau tambah baris pesanan.</td></tr>
+                  <tr><td colSpan={8} className="py-6 text-center text-muted">Belum ada barang. Scan serial atau tambah baris pesanan.</td></tr>
                 )}
                 {lines.map((l) => (
                   <tr key={l.id}>
@@ -108,6 +110,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                     <td className="r">{idr(l.price_per_gram)}</td>
                     <td className="r">{idr(l.ongkos)}</td>
                     <td className="r">{Number(l.stone_amt) ? idr(l.stone_amt) : "–"}</td>
+                    <td className="r">{Number(l.discount) ? <span className="text-bad">−{idr(l.discount)}</span> : "–"}</td>
                     <td className="r font-medium">{idr(l.amount)}</td>
                     {draft && (
                       <td className="text-right">
@@ -188,6 +191,13 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                 </p>
                 <ActionForm action={deliverSO} submit="Posting pengiriman & goods issue">
                   <input type="hidden" name="so_id" value={so.id} />
+                  {lines.some((l) => l.lot_code) && (
+                    <label className="block">
+                      <span className="lbl">Scan serial saat picking</span>
+                      <textarea name="picked" rows={2} className="inp font-mono uppercase" placeholder="Scan satu per satu, pisahkan dengan Enter" />
+                      <span className="mt-1 block text-[12px] text-muted">Harus sama dengan serial di SO: {lines.filter((l) => l.lot_code).map((l) => l.lot_code).join(", ")}</span>
+                    </label>
+                  )}
                 </ActionForm>
               </div>
             )}
@@ -252,7 +262,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[12px] text-muted">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu.</p>
+            <p className="mt-2 text-[12px] text-muted">Harga jual = berat × harga per gram + ongkos pembuatan + harga batu − diskon.</p>
           </Card>
         </div>
       </div>

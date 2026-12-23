@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { q } from "@/lib/db";
 import { date, idr, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Jurnal umum" };
 const SOURCES = [["", "Semua"], ["SD", "SD"], ["MM", "MM"], ["PP", "PP"], ["FI", "FI"], ["OPENING", "Saldo awal"]];
 
 export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal">) {
+  await connection(); // tanggal hari ini dibaca per request
   const sp = await searchParams;
   const src = typeof sp.src === "string" ? sp.src : "";
   const [heads, lines, accounts, branches] = await Promise.all([

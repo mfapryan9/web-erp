@@ -86,10 +86,11 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
               <Field label="Kadar %"><input name="kadar" className="inp" defaultValue="75" inputMode="decimal" /></Field>
               <Field label="Jenis batu"><input name="stone" className="inp" placeholder="ZRC" /></Field>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <Field label="Harga std"><input name="std_cost" className="inp" inputMode="numeric" /></Field>
               <Field label="Ongkos FG"><input name="ongkos" className="inp" inputMode="numeric" /></Field>
               <Field label="Harga batu FG"><input name="stone_price" className="inp" inputMode="numeric" /></Field>
+              <Field label="Diskon FG"><input name="discount" className="inp" inputMode="numeric" /></Field>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <Field label="Lead time"><input name="lead_time_days" className="inp" defaultValue="7" inputMode="numeric" /></Field>

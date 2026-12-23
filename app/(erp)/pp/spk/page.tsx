@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { addDays, date, n, today } from "@/lib/fmt";
@@ -18,6 +19,7 @@ const TABS = [
 ];
 
 export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
+  await connection(); // tanggal hari ini dibaca per request
   const sp = await searchParams;
   const tab = typeof sp.s === "string" ? sp.s : "aktif";
   const t = today();
