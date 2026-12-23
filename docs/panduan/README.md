@@ -9,6 +9,7 @@
 | `alur.html` | Teks dokumen alur penggunaan 47 langkah. |
 | `Alur-Penggunaan-Web-ERP.pdf` | Hasil akhir: alur penggunaan dari awal sampai akhir. |
 | `style.css` | Gaya tampilan bersama kedua dokumen. |
+| `alur-shots.mjs` | Menjalankan 47 langkah alur di browser dan memotret tiap langkah ke `shots/alur`. |
 
 ## Membuat ulang PDF
 
@@ -20,3 +21,14 @@ node docs/panduan/build.mjs                # hanya buat PDF dari screenshot yang
 
 Screenshot diambil dari `http://localhost:3000` dengan login `admin`. Alamat lain bisa diatur lewat `PANDUAN_URL`.
 Skrip butuh Microsoft Edge atau Google Chrome (atur `BROWSER_PATH` jika lokasinya tidak standar).
+
+## Memperbarui screenshot alur penggunaan
+
+Skrip ini **membuat transaksi sungguhan**, jadi hanya mau berjalan terhadap `localhost` dan harus memakai database development yang baru di-reset:
+
+```bash
+npm run db:setup -- --konfirmasi=<host database development>
+npm run build && npm start
+node docs/panduan/alur-shots.mjs          # ±10 menit
+node docs/panduan/build.mjs
+```

@@ -46,7 +46,10 @@ Mengubah file "bersama" berdampak ke semua halaman. Beri tahu tim di grup sebelu
 ## Database
 
 - File `.env.local` berisi alamat database. Jangan pernah di-commit (sudah diabaikan Git) dan jangan dibagikan di grup publik.
-- Untuk laptop, pakai `.env.local` versi **development** yang diberikan pemilik repo.
+- Ada dua database Neon:
+  - **produksi** (`DATABASE_URL` di Vercel), dipakai web online untuk demo;
+  - **development** (`DEV_DATABASE_URL`, hanya di environment *Development* Vercel), dipakai di laptop.
+- Di laptop, `DATABASE_URL` di `.env.local` harus berisi alamat database **development**. Pemilik repo membagikan `.env.local` yang sudah benar lewat chat pribadi. Jika Anda punya akses Vercel, jalankan `vercel env pull .env.local`, lalu salin nilai `DEV_DATABASE_URL` ke `DATABASE_URL`.
 - `npm run db:setup` menghapus semua data lalu mengisi ulang data awal. Perintah ini meminta Anda mengetik ulang host database (`--konfirmasi=...`) sebagai pengaman. Jangan jalankan untuk database web online kecuali sudah disepakati, misalnya sebelum demo.
 
 ## Panduan pengguna (PDF)
