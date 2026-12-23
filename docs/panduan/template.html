@@ -190,8 +190,8 @@
   <h3>4.4 Harga jual otomatis</h3>
   <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu</b>Contoh: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram diperbarui di menu Harga emas &amp; perak (VK11).</div>
   <h3>4.5 Susut dan scrap</h3>
-  <p>Di setiap operasi SPK, operator mengisi <b>berat masuk</b>, <b>berat keluar</b>, dan <b>scrap</b> (serbuk/potongan emas yang masih bisa dikumpulkan).</p>
-  <div class="box"><b>Susut = berat masuk − berat keluar − scrap</b>Jika persentase susut melewati toleransi BOM, muncul peringatan. Scrap dikembalikan ke gudang sebagai stok <code>SC-SCR-AU750</code>.</div>
+  <p>Di setiap operasi SPK, operator mengisi <b>berat masuk</b>, <b>berat batu yang dipasang</b> (hanya pada operasi pasang batu), <b>berat keluar</b>, dan <b>scrap</b> (serbuk/potongan emas yang masih bisa dikumpulkan).</p>
+  <div class="box"><b>Susut = berat masuk + berat batu dipasang − berat keluar − scrap</b>Berat batu diisi pada operasi pasang batu (terisi otomatis dari BOM: karat × 0,2 g). Jika persentase susut melewati toleransi per operasi (toleransi BOM dibagi jumlah operasi produksi), muncul peringatan. Scrap dikembalikan ke gudang sebagai stok <code>SC-SCR-AU750</code>.</div>
   <h3>4.6 Jurnal otomatis</h3>
   <p>Setiap transaksi bernilai uang langsung membentuk jurnal di FI. Daftar lengkapnya ada di bab 9.</p>
   <h3>4.7 Antarmuka integrasi INT-01 sampai INT-08</h3>
@@ -243,14 +243,14 @@
   <ul>
     <li><b>Cek reorder point sekarang</b>: material yang stok + PO terbuka + MR terbuka-nya di bawah ROP dibuatkan MR otomatis bersumber <b>ROP</b>.</li>
     <li>MR dari MRP bersumber <b>MRP</b> dan mencantumkan nomor SPK.</li>
-    <li><b>Proses</b>: jika stok cukup, MR "Tertutup stok"; jika kurang, sistem membuat PR untuk kekurangannya.</li>
+    <li><b>Proses</b>: sistem membandingkan MR dengan <b>stok bebas WH-RM</b>, yaitu stok gudang dikurangi kebutuhan SPK planned yang sudah dialokasikan. Jika cukup, MR "Tertutup stok"; jika kurang, sistem membuat PR untuk kekurangannya. MR dari reorder point langsung menjadi PR. Kolom "Stok bebas WH-RM" menampilkan perhitungannya.</li>
   </ul>
   <h3>6.3 Purchase requisition (ME51N)</h3>
-  <div class="step"><div class="n">1</div><div>PR <b>Menunggu approval</b>. Login <span class="who">manager</span>, klik <b>Setujui</b> atau <b>Tolak</b>.</div></div>
+  <div class="step"><div class="n">1</div><div>PR <b>Menunggu approval</b>. Login <span class="who">manager</span>, klik <b>Setujui</b> atau <b>Tolak</b>. Lama approval ditampilkan di bawah nama penyetuju (merah bila lebih dari 1 hari, sesuai target SMART).</div></div>
   <div class="step"><div class="n">2</div><div>PR <b>Disetujui</b>. Login <span class="who">purchasing</span>, pilih vendor (harga terakhir dan lead time tampil), periksa harga dan tanggal kirim, klik <b>Terbitkan PO</b>.</div></div>
   <h3>6.4 Purchase order (ME21N)</h3>
   <div class="shot"><img src="shots/mm_po.png"><div class="cap">Pemantauan PO. PO-0001 sengaja dibuat terlambat di data awal agar peringatannya terlihat.</div></div>
-  <p>Menampilkan PO terbuka, terlambat (merah), jatuh tempo ≤ 3 hari, dan nilai barang yang belum diterima. Bar kecil di kolom "Diterima" menunjukkan progres penerimaan.</p>
+  <p>Menampilkan PO terbuka, terlambat (merah), jatuh tempo ≤ 3 hari, dan nilai barang yang belum diterima. Bar kecil di kolom "Diterima" menunjukkan progres penerimaan. PO terlambat dan jatuh tempo dekat juga muncul di lonceng notifikasi purchasing, gudang, dan manager.</p>
 </div>
 <div class="section">
   <h3>6.5 Goods receipt &amp; QC (MIGO)</h3>
@@ -260,7 +260,7 @@
   <p>Sales mengajukan permintaan (produk, jumlah, dari, ke) <span class="tag">INT-05</span>; gudang klik <b>Jalankan transfer</b> dan sistem memilih serial paling lama (FIFO). Diperlukan karena serial hanya bisa dijual di lokasi tempat barang berada.</p>
   <h3>6.7 Stock opname (MI01)</h3>
   <div class="step"><div class="n">1</div><div>Login <span class="who">gudang</span>, scan kode lot/serial dan isi hasil hitung fisik. Sistem menghitung selisih.</div></div>
-  <div class="step"><div class="n">2</div><div>Login <span class="who">manager</span>, klik <b>Setujui</b>. Stok disesuaikan dan jurnal selisih persediaan terbentuk <span class="tag">INT-06</span>.</div></div>
+  <div class="step"><div class="n">2</div><div>Login <span class="who">manager</span>, klik <b>Setujui</b>. Stok disesuaikan dan jurnal selisih persediaan terbentuk <span class="tag">INT-06</span>. Persentase selisih ditampilkan terhadap target maksimal 0,1% (Tabel I.2 laporan JAPUNDA).</div></div>
 </div>
 
 <!-- 7 -->
@@ -286,7 +286,7 @@
   <h3>7.5 SPK / production order (CO01)</h3>
   <div class="shot"><img src="shots/pp_spk.png"><div class="cap">Daftar SPK dengan tab status beserta jumlahnya.</div></div>
   <div class="step"><div class="n">1</div><div><b>Planned</b> → tabel kebutuhan material vs stok. Klik <b>Release SPK &amp; issue material</b> (<span class="who">ppic</span>/<span class="who">gudang</span>). Material diambil FIFO dari gudang RM ke WIP <span class="tag">INT-06</span>; operasi dibuat dari routing.</div></div>
-  <div class="step"><div class="n">2</div><div><b>Released / Dikerjakan</b> → konfirmasi operasi berikutnya (<span class="who">produksi</span>). Berat masuk terisi otomatis dari berat keluar sebelumnya; isi berat keluar dan scrap.</div></div>
+  <div class="step"><div class="n">2</div><div><b>Released / Dikerjakan</b> → konfirmasi operasi berikutnya (<span class="who">produksi</span>). Berat masuk terisi otomatis dari berat keluar sebelumnya; pada operasi pasang batu, berat batu terisi dari BOM. Isi berat keluar dan scrap.</div></div>
   <div class="step"><div class="n">3</div><div><b>Menunggu QC</b> → <b>Lulus</b> atau <b>Rework</b>. Lulus: FG mendapat serial di gudang FG, scrap kembali ke stok, SPK ditutup, harga pokok FG dihitung, jurnal <span class="tag">INT-08</span>.</div></div>
 </div>
 
@@ -357,7 +357,7 @@
     <tr><td>Harga emas &amp; perak (VK11)</td><td>Harga per gram per kadar dengan riwayat perubahan; SO memakai harga terbaru.</td></tr>
     <tr><td>Pelanggan (XD01)</td><td>Retail atau reseller. Reseller punya batas kredit dan termin.</td></tr>
     <tr><td>Vendor (XK01)</td><td>Lead time, harga terakhir per material, PO terlambat, dan hutang.</td></tr>
-    <tr><td>Lokasi</td><td>Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, Event, dan kode cabang jurnalnya.</td></tr>
+    <tr><td>Lokasi</td><td>Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, Event, dan kode cabang jurnalnya. Form "Lokasi baru" (gudang/manager) untuk menambah cabang atau event; lokasi penjualan baru otomatis muncul di sales order, transfer, dashboard, dan laporan per cabang.</td></tr>
   </table>
   <div class="shot"><img src="shots/integrasi.png"><div class="cap">Log integrasi: kotak per antarmuka (klik untuk filter) dan pesan beserta data JSON-nya.</div></div>
   <p>REST API JSON yang bisa dibuka langsung di browser:</p>

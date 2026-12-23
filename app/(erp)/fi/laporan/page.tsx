@@ -5,7 +5,6 @@ import { Card, PageHeader, Tabs } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Neraca & laba rugi" };
 
-const BRANCHES = [["", "Konsolidasi"], ["PUSAT", "Pusat"], ["CABANG-SBY", "Cabang Surabaya"], ["EVENT", "Event"]];
 
 type Acc = { code: string; name: string; type: string; normal: string; bal: number };
 
@@ -28,6 +27,10 @@ function Section({ title, rows, total }: { title: string; rows: Acc[]; total?: s
 export default async function LaporanFIPage({ searchParams }: PageProps<"/fi/laporan">) {
   const sp = await searchParams;
   const br = typeof sp.b === "string" ? sp.b : "";
+  // Tab cabang dibaca dari master lokasi, jadi cabang baru otomatis muncul.
+  const branchRows = await q<{ branch: string; name: string }>(
+    `select branch, string_agg(name, ' / ' order by code) name from location where is_sales or branch='PUSAT' group by branch order by (branch='PUSAT') desc, branch`);
+  const BRANCHES = [["", "Konsolidasi"], ...branchRows.map((b) => [b.branch, b.branch === "PUSAT" ? "Pusat" : b.name])];
   const rows = await q<{ code: string; name: string; type: string; normal: string; d: number; k: number }>(
     `select a.code, a.name, a.type, a.normal, coalesce(sum(jl.debit),0)::float8 d, coalesce(sum(jl.credit),0)::float8 k
      from account a left join journal_line jl on jl.account_code=a.code

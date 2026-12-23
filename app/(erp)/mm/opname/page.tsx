@@ -45,6 +45,10 @@ export default async function OpnamePage() {
                     <td className="r">{n(r.counted_qty, r.base_uom)}</td>
                     <td className={`r font-medium ${Number(r.diff) < 0 ? "text-bad" : Number(r.diff) > 0 ? "text-ok" : ""}`}>
                       {Number(r.diff) > 0 ? "+" : ""}{n(r.diff)}
+                      {Number(r.system_qty) > 0 && Number(r.diff) !== 0 && (() => {
+                        const p = (Math.abs(Number(r.diff)) / Number(r.system_qty)) * 100;
+                        return <div className={`text-[11.5px] font-normal ${p > 0.1 ? "text-bad" : "text-muted"}`}>{p.toFixed(2).replace(".", ",")}% {p > 0.1 ? "> target 0,1%" : "≤ target 0,1%"}</div>;
+                      })()}
                     </td>
                     <td className="r">{idr(r.value)}</td>
                     <td><Badge s={r.status} />{r.approved_by && <div className="text-[12px] text-muted">{r.approved_by}</div>}</td>

@@ -3,23 +3,12 @@
 import { tx } from "@/lib/db";
 import { act, type ActionState } from "@/lib/action";
 import { requireRole, UserError } from "@/lib/auth";
-import { logInt, nextNo, num, postJournal, str } from "@/lib/erp";
+import { freeStock, logInt, nextNo, num, postJournal, str } from "@/lib/erp";
 import { addDays, today } from "@/lib/fmt";
 
 type Mat = { id: number; code: string; name: string; mtype: string; base_uom: string; reorder_point: number; reorder_qty: number; std_cost: number; lead_time_days: number };
 
 const invAcc = (mtype: string) => (mtype === "FG" ? "1303" : "1301");
-
-/** Stok tersedia (satuan dasar) untuk material di gudang bahan baku. */
-async function available(t: Parameters<Parameters<typeof tx>[0]>[0], materialId: number) {
-  const r = await t.one<{ v: number }>(
-    `select coalesce(sum(case when m.base_uom='gr' then l.weight_gr else l.qty end),0)::float8 v
-     from lot l join material m on m.id = l.material_id
-     where l.material_id = $1 and l.status = 'AVAILABLE' and l.location_code = 'WH-RM'`,
-    [materialId],
-  );
-  return Number(r?.v ?? 0);
-}
 
 // ---------- Material Request (FR-01) ----------
 
@@ -81,13 +70,14 @@ export async function processMR(_: ActionState, fd: FormData) {
       const mr = await t.one<{ id: number; no: string; material_id: number; qty: number; need_date: string | null; status: string; source: string }>(
         "select * from material_request where id=$1 for update", [id]);
       if (!mr || mr.status !== "OPEN") throw new UserError("MR tidak berstatus open.");
-      // ROP berarti stok memang kurang: langsung PR. MRP/manual: cek stok dulu.
-      const stock = mr.source === "ROP" ? 0 : await available(t, mr.material_id);
-      if (stock >= Number(mr.qty)) {
+      // ROP berarti stok memang kurang: langsung PR. MRP/manual: cek stok bebas WH-RM
+      // (stok gudang dikurangi yang sudah dialokasikan ke SPK planned).
+      const fs = mr.source === "ROP" ? { stock: 0, allocated: 0, free: 0 } : await freeStock(t, mr.material_id);
+      if (fs.free >= Number(mr.qty)) {
         await t.q("update material_request set status='COVERED' where id=$1", [id]);
-        return `${mr.no} tertutup stok gudang (${stock} tersedia).`;
+        return `${mr.no} tertutup stok bebas WH-RM (stok ${fs.stock}, dialokasikan ke SPK planned ${fs.allocated}, bebas ${fs.free}).`;
       }
-      const shortage = Number(mr.qty) - stock;
+      const shortage = Math.round((Number(mr.qty) - fs.free) * 1000) / 1000;
       const no = await nextNo(t, "PR");
       await t.q(
         `insert into purchase_req (no, mr_id, material_id, qty, need_date, requested_by) values ($1,$2,$3,$4,$5,$6)`,

@@ -51,7 +51,7 @@ export default async function Dashboard() {
     q<{ name: string; code: string; pcs: number; value: number }>(
       `select lc.name, lc.code, count(l.id)::int pcs, coalesce(sum(l.unit_cost),0)::float8 value from location lc
        left join lot l on l.location_code=lc.code and l.status='AVAILABLE' and l.code like 'SN-%'
-       where lc.code in ('WH-FG','WH-MKT','WH-MKT-CB1','WH-MKT-EVT') group by lc.code, lc.name order by lc.code`),
+       where lc.code='WH-FG' or lc.is_sales group by lc.code, lc.name order by lc.code`),
     q<{ status: string; c: number; total: number }>(
       `select status, count(*)::int c, coalesce(sum(total),0)::float8 total from sales_order
        where status in ('DRAFT','CONFIRMED','DELIVERED','INVOICED') or (status='PAID' and order_date >= $1::date - 29)
@@ -168,7 +168,14 @@ export default async function Dashboard() {
             centerValue={String(fgPcs)}
             centerLabel="pcs siap jual"
             format={(v) => `${v} pcs`}
-            data={fgLoc.map((l, i) => ({ label: l.name, value: l.pcs, color: SERIES[i % SERIES.length] }))}
+            data={
+              fgLoc.length <= SERIES.length
+                ? fgLoc.map((l, i) => ({ label: l.name, value: l.pcs, color: SERIES[i] }))
+                : [
+                    ...fgLoc.slice(0, SERIES.length - 1).map((l, i) => ({ label: l.name, value: l.pcs, color: SERIES[i] })),
+                    { label: "Lokasi lainnya", value: fgLoc.slice(SERIES.length - 1).reduce((a, l) => a + l.pcs, 0), color: "#9aa09a" },
+                  ]
+            }
           />
         </Card>
       </div>

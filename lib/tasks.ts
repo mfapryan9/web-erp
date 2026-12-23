@@ -12,6 +12,10 @@ export async function tasksFor(role: string | undefined): Promise<Task[]> {
         (select count(*) from purchase_req where status='APPROVED')::int pr_approved,
         (select count(*) from material_request where status='OPEN')::int mr_open,
         (select count(*) from purchase_order where status in ('OPEN','PARTIAL'))::int po_open,
+        (select count(*) from purchase_order where status in ('OPEN','PARTIAL')
+           and due_date < (now() at time zone 'Asia/Jakarta')::date)::int po_late,
+        (select count(*) from purchase_order where status in ('OPEN','PARTIAL')
+           and due_date between (now() at time zone 'Asia/Jakarta')::date and (now() at time zone 'Asia/Jakarta')::date + 3)::int po_soon,
         (select count(*) from transfer_req where status='REQUESTED')::int tr_open,
         (select count(*) from stock_count where status='PENDING')::int pi_pending,
         (select count(*) from spk where status='PLANNED')::int spk_planned,
@@ -30,6 +34,8 @@ export async function tasksFor(role: string | undefined): Promise<Task[]> {
     { label: "Selisih opname menunggu approval", count: T.pi_pending, href: "/mm/opname", roles: ["MANAGER"] },
     { label: "PR disetujui, PO belum terbit", count: T.pr_approved, href: "/mm/pr", roles: ["PURCHASING"] },
     { label: "Material request belum diproses", count: T.mr_open, href: "/mm/mr", roles: ["PURCHASING", "GUDANG", "PPIC"] },
+    { label: "PO terlambat dari vendor", count: T.po_late, href: "/mm/po", roles: ["PURCHASING", "MANAGER", "GUDANG"] },
+    { label: "PO jatuh tempo ≤ 3 hari", count: T.po_soon, href: "/mm/po", roles: ["PURCHASING", "GUDANG"] },
     { label: "PO menunggu goods receipt", count: T.po_open, href: "/mm/gr", roles: ["GUDANG"] },
     { label: "Permintaan transfer dari SD", count: T.tr_open, href: "/mm/transfer", roles: ["GUDANG"] },
     { label: "Demand SO belum diproses MRP", count: T.demand_open, href: "/pp/mps", roles: ["PPIC"] },

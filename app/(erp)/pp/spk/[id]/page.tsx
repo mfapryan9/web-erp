@@ -24,7 +24,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
       `select m.code, m.name, m.base_uom, bi.qty, bi.carat,
          coalesce((select sum(case when m.base_uom='gr' then l.weight_gr else l.qty end) from lot l where l.material_id=m.id and l.status='AVAILABLE' and l.location_code='WH-RM'),0)::float8 stock
        from bom_item bi join material m on m.id=bi.component_id where bi.bom_id=$1 order by m.mtype, m.code`, [s.bom_id]),
-    q<{ id: number; seq: number; op_name: string; wc_code: string; planned_min: number; weight_in: number | null; weight_out: number | null; scrap_gr: number | null; susut_gr: number | null; status: string; operator: string | null; done_at: string | null }>(
+    q<{ id: number; seq: number; op_name: string; wc_code: string; planned_min: number; weight_in: number | null; weight_out: number | null; stone_gr: number | null; scrap_gr: number | null; susut_gr: number | null; status: string; operator: string | null; done_at: string | null }>(
       "select * from spk_op where spk_id=$1 order by seq", [s.id]),
     q<{ id: number; mtype: string; lot_code: string; mcode: string; qty: number; weight_gr: number; value: number; created_at: string }>(
       `select sm.*, l.code lot_code, m.code mcode from stock_move sm join lot l on l.id=sm.lot_id join material m on m.id=sm.material_id
@@ -34,6 +34,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
   ]);
 
   const shrink = Number(s.shrink_pct);
+  const stoneCarat = req.reduce((a, r) => a + Number(r.carat), 0) * s.qty;
   const need = (r: { base_uom: string; qty: number }) => Number(r.qty) * s.qty * (r.base_uom === "gr" ? 1 + shrink / 100 : 1);
   const prodOps = ops.filter((o) => o.wc_code !== "WC-QC");
   const nextOp = prodOps.find((o) => o.status === "PENDING");
@@ -104,11 +105,12 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
             <Card title="Operasi & pencatatan berat" flush>
               <table className="tbl">
                 <thead>
-                  <tr><th>Operasi</th><th className="r">Masuk</th><th className="r">Keluar</th><th className="r">Scrap</th><th className="r">Susut</th><th>Status</th></tr>
+                  <tr><th>Operasi</th><th className="r">Masuk</th><th className="r">+ Batu</th><th className="r">Keluar</th><th className="r">Scrap</th><th className="r">Susut</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                   {ops.map((o) => {
-                    const p = o.weight_in ? (Number(o.susut_gr) / Number(o.weight_in)) * 100 : 0;
+                    const base = Number(o.weight_in ?? 0) + Number(o.stone_gr ?? 0);
+                    const p = base ? (Number(o.susut_gr) / base) * 100 : 0;
                     return (
                       <tr key={o.id}>
                         <td>
@@ -116,6 +118,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                           <div className="text-[12px] text-muted">{n(o.planned_min)} mnt{o.operator && ` · ${o.operator} · ${datetime(o.done_at)}`}</div>
                         </td>
                         <td className="r">{o.weight_in != null ? n(o.weight_in) : "–"}</td>
+                        <td className="r">{Number(o.stone_gr) ? n(o.stone_gr) : "–"}</td>
                         <td className="r">{o.weight_out != null ? n(o.weight_out) : "–"}</td>
                         <td className="r">{o.scrap_gr != null ? n(o.scrap_gr) : "–"}</td>
                         <td className={`r ${p > tolPerOp ? "font-semibold text-bad" : ""}`}>
@@ -133,9 +136,12 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                   <div className="mb-3 text-[13px] font-semibold">Konfirmasi operasi {nextOp.seq} · {nextOp.op_name}</div>
                   <ActionForm action={confirmOp} submit="Konfirmasi operasi">
                     <input type="hidden" name="op_id" value={nextOp.id} />
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                       <Field label="Berat masuk (g)">
                         <input name="weight_in" className="inp" defaultValue={lastOut ?? issued} inputMode="decimal" required />
+                      </Field>
+                      <Field label="Berat batu dipasang (g)" hint={nextOp.wc_code === "WC-BTU" ? `BOM: ${n(stoneCarat)} ct × 0,2` : undefined}>
+                        <input name="stone_gr" className="inp" defaultValue={nextOp.wc_code === "WC-BTU" ? Math.round(stoneCarat * 0.2 * 1000) / 1000 : 0} inputMode="decimal" />
                       </Field>
                       <Field label="Berat keluar (g)">
                         <input name="weight_out" className="inp" inputMode="decimal" required />
@@ -144,7 +150,7 @@ export default async function SpkDetail({ params }: PageProps<"/pp/spk/[id]">) {
                         <input name="scrap_gr" className="inp" defaultValue="0" inputMode="decimal" />
                       </Field>
                     </div>
-                    <p className="text-[12px] text-muted">Susut = berat masuk − berat keluar − scrap. Peringatan muncul bila melebihi {tolPerOp.toFixed(2)}% per operasi.</p>
+                    <p className="text-[12px] text-muted">Susut = berat masuk + berat batu dipasang − berat keluar − scrap. Peringatan muncul bila melebihi {tolPerOp.toFixed(2)}% per operasi.</p>
                   </ActionForm>
                 </div>
               )}

@@ -12,13 +12,14 @@ const SOURCES = [["", "Semua"], ["SD", "SD"], ["MM", "MM"], ["PP", "PP"], ["FI",
 export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal">) {
   const sp = await searchParams;
   const src = typeof sp.src === "string" ? sp.src : "";
-  const [heads, lines, accounts] = await Promise.all([
+  const [heads, lines, accounts, branches] = await Promise.all([
     q<{ id: number; no: string; jdate: string; source: string; ref_doc: string | null; int_code: string | null; branch: string; memo: string | null; user_name: string | null }>(
       "select * from journal where ($1='' or source=$1) order by id desc limit 60", [src]),
     q<{ journal_id: number; account_code: string; name: string; debit: number; credit: number }>(
       `select jl.journal_id, jl.account_code, a.name, jl.debit, jl.credit from journal_line jl join account a on a.code=jl.account_code
        where jl.journal_id in (select id from journal where ($1='' or source=$1) order by id desc limit 60) order by jl.id`, [src]),
     q<{ code: string; name: string }>("select code, name from account order by code"),
+    q<{ branch: string }>("select distinct branch from location order by branch"),
   ]);
 
   return (
@@ -75,7 +76,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
               <Field label="Tanggal"><input type="date" name="date" className="inp" defaultValue={today()} /></Field>
               <Field label="Cabang">
                 <select name="branch" className="inp">
-                  <option>PUSAT</option><option>CABANG-SBY</option><option>EVENT</option>
+                  {branches.map((b) => <option key={b.branch}>{b.branch}</option>)}
                 </select>
               </Field>
             </div>
