@@ -30,7 +30,7 @@ export default async function HargaPage() {
         {cur.map((p) => (
           <div key={`${p.metal}${p.kadar}`} className="card px-4 py-3">
             <div className="text-[12px] text-muted">{label(p.metal, p.kadar)}</div>
-            <div className="mt-1 text-[24px] font-medium tabular-nums">{idr(p.price_per_gram)}<span className="text-[13px] font-normal text-muted">/g</span></div>
+            <div className="mt-1 text-[22px] font-semibold tabular-nums">{idr(p.price_per_gram)}<span className="text-[13px] font-normal text-muted">/g</span></div>
             <div className="text-[12px] text-muted">berlaku {date(p.valid_from)}</div>
           </div>
         ))}

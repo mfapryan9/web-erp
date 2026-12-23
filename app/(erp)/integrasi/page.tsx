@@ -26,7 +26,7 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
         <a href="/api/int/spk-status" className="btn" target="_blank">GET /api/int/spk-status</a>
       </PageHeader>
 
-      <div className="mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-line bg-line md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-3">
         {Object.keys(INT_DIR).map((k) => {
           const c = counts.find((x) => x.code === k);
           return (

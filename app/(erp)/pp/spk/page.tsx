@@ -3,7 +3,7 @@ import Link from "next/link";
 import { q } from "@/lib/db";
 import { addDays, date, n, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, Empty, Field, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, Field, PageHeader, Tabs } from "@/components/ui";
 import { createSPK } from "../actions";
 
 export const metadata: Metadata = { title: "SPK" };
@@ -21,7 +21,7 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
   const sp = await searchParams;
   const tab = typeof sp.s === "string" ? sp.s : "aktif";
   const t = today();
-  const [rows, fgs] = await Promise.all([
+  const [rows, fgs, counts] = await Promise.all([
     q<{ id: number; no: string; mcode: string; mname: string; qty: number; status: string; due_date: string; due: string; so_no: string | null; cname: string | null; is_sample: boolean; done_ops: number; total_ops: number; susut: number; issued_weight: number }>(
       `select s.*, to_char(s.due_date,'YYYY-MM-DD') due, m.code mcode, m.name mname, so.no so_no, c.name cname,
          (select count(*) from spk_op o where o.spk_id=s.id and o.status='DONE')::int done_ops,
@@ -33,6 +33,7 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
       [tab]),
     q<{ id: number; code: string; name: string }>(
       "select m.id, m.code, m.name from material m where m.mtype='FG' and exists (select 1 from bom b where b.material_id=m.id and b.status='ACTIVE') order by code"),
+    q<{ status: string; c: number }>("select status, count(*)::int c from spk group by status"),
   ]);
 
   return (
@@ -43,11 +44,13 @@ export default async function SpkPage({ searchParams }: PageProps<"/pp/spk">) {
         title="SPK (production order)"
         desc="SPK digital berbarcode. Saat dirilis, material dikeluarkan dari gudang per SPK. Operator mengonfirmasi berat di setiap operasi, QC menentukan lulus atau rework, dan FG yang lulus mendapat nomor serial."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {TABS.map(([k, l]) => (
-          <Link key={k} href={`/pp/spk?s=${k}`} className={`btn btn-sm ${tab === k ? "btn-primary" : ""}`}>{l}</Link>
-        ))}
-      </div>
+      <Tabs
+        className="mb-4"
+        items={TABS.map(([k, l]) => ({
+          href: `/pp/spk?s=${k}`, label: l, on: tab === k,
+          count: k === "aktif" ? counts.filter((c) => c.status !== "CLOSED").reduce((a, c) => a + c.c, 0) : counts.find((c) => c.status === k)?.c ?? 0,
+        }))}
+      />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar SPK" flush>
           {rows.length === 0 ? (

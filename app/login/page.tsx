@@ -30,7 +30,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             Pertukaran data antarmodul mengikuti antarmuka INT-01 sampai INT-08.
           </p>
         </div>
-        <dl className="grid max-w-xl grid-cols-4 gap-px overflow-hidden rounded-[20px] bg-white/12 text-[13px]">
+        <dl className="grid max-w-xl grid-cols-4 gap-px overflow-hidden rounded-[14px] bg-white/12 text-[13px]">
           {[["MM", "Material Management"], ["PP", "Production Planning"], ["SD", "Sales & Distribution"], ["FI", "Financial Accounting"]].map(([k, v]) => (
             <div key={k} className="bg-forest-2 px-4 py-4">
               <dt className="font-mono text-[14px] font-semibold text-lime">{k}</dt>
@@ -51,7 +51,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             ))}
           </Suspense>
 
-          <div className="mt-8 overflow-hidden rounded-[20px] border border-line bg-panel">
+          <div className="mt-8 overflow-hidden rounded-[14px] border border-line bg-panel">
             <div className="border-b border-divider bg-paper px-4 py-3 text-[13px] font-medium">
               Akun demo <span className="text-muted">· password semua akun: </span>
               <span className="font-mono">megah123</span>

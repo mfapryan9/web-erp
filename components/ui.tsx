@@ -15,13 +15,13 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
           {module && <span className="font-medium tracking-[0.08em] uppercase">{module}</span>}
           {tcode && <span className="rounded-full border border-line px-2 font-mono text-[11px] leading-[18px]">{tcode}</span>}
         </div>
-        <h1 className="text-[24px] leading-8 font-medium tracking-[-0.01em]">{title}</h1>
+        <h1 className="text-[22px] leading-8 font-semibold tracking-[-0.01em]">{title}</h1>
         {desc && <p className="mt-1 max-w-3xl text-[13px] leading-[18px] text-muted">{desc}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -88,7 +88,7 @@ const STATUS_LABEL: Record<string, string> = {
 export function Badge({ s, tone, children }: { s?: string; tone?: keyof typeof TONE; children?: React.ReactNode }) {
   const t = tone ?? (s ? STATUS_TONE[s] : undefined) ?? "neutral";
   return (
-    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap ${TONE[t]}`}>
+    <span className={`inline-flex h-[22px] items-center rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap ${TONE[t]}`}>
       {children ?? (s ? STATUS_LABEL[s] ?? s : "")}
     </span>
   );
@@ -121,7 +121,7 @@ export function Stat({
   iconTone?: keyof typeof ICON_TONE;
 }) {
   const body = (
-    <div className={`card flex h-full items-start gap-3.5 p-5 ${href ? "hover:border-line-strong hover:shadow-[var(--shadow-card-hover)]" : ""}`}>
+    <div className={`card flex h-full items-start gap-3.5 p-4 ${href ? "hover:border-line-strong hover:shadow-[var(--shadow-card-hover)]" : ""}`}>
       {Icon && (
         <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_TONE[iconTone]}`} aria-hidden>
           <Icon className="size-5" strokeWidth={1.75} />
@@ -132,12 +132,26 @@ export function Stat({
           {tone && <span className={`size-2 rounded-full ${tone === "bad" ? "bg-bad" : "bg-warn"}`} aria-hidden />}
           {label}
         </div>
-        <div className={`mt-1 text-[24px] leading-8 font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums xl:text-[21px] 2xl:text-[24px] ${tone === "bad" ? "text-bad" : ""}`}>{value}</div>
+        <div className={`mt-0.5 text-[22px] leading-8 font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums xl:text-[20px] 2xl:text-[22px] ${tone === "bad" ? "text-bad" : ""}`}>{value}</div>
         {sub && <div className="mt-0.5 text-[12px] text-muted">{sub}</div>}
       </div>
     </div>
   );
-  return href ? <Link href={href} className="block rounded-[20px]">{body}</Link> : body;
+  return href ? <Link href={href} className="block rounded-[14px]">{body}</Link> : body;
+}
+
+/** Tab filter bersegmen dengan jumlah opsional. */
+export function Tabs({ items, className = "" }: { items: { href: string; label: string; on: boolean; count?: number }[]; className?: string }) {
+  return (
+    <nav className={`tabs ${className}`} aria-label="Filter">
+      {items.map((it) => (
+        <Link key={it.href} href={it.href} className={`tab ${it.on ? "tab-on" : ""}`} aria-current={it.on ? "page" : undefined}>
+          {it.label}
+          {it.count !== undefined && <span className="n">{it.count}</span>}
+        </Link>
+      ))}
+    </nav>
+  );
 }
 
 export function Field({ label, children, hint, className = "" }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
@@ -151,7 +165,7 @@ export function Field({ label, children, hint, className = "" }: { label: string
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="px-6 py-8 text-center text-[14px] text-muted">{children}</div>;
+  return <div className="px-5 py-8 text-center text-[13.5px] text-muted">{children}</div>;
 }
 
 export function IntTag({ code }: { code: string }) {
@@ -168,9 +182,9 @@ export function Skeleton() {
       <div className="h-8 w-56 rounded bg-paper" />
       <div className="h-4 w-96 max-w-full rounded bg-paper" />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-[20px] bg-paper" />)}
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 rounded-[14px] bg-white" />)}
       </div>
-      <div className="h-64 rounded-[20px] bg-paper" />
+      <div className="h-64 rounded-[14px] bg-white" />
     </div>
   );
 }

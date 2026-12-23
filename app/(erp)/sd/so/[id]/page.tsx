@@ -55,7 +55,7 @@ export default async function SODetail({ params }: PageProps<"/sd/so/[id]">) {
       </PageHeader>
 
       {so.status !== "CANCELLED" && (
-        <ol className="mb-6 grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-panel px-6 py-4 text-[13px] md:grid-cols-5 md:gap-2" aria-label="Progres sales order">
+        <ol className="mb-6 grid grid-cols-1 gap-3 rounded-[14px] border border-line bg-panel px-6 py-4 text-[13px] md:grid-cols-5 md:gap-2" aria-label="Progres sales order">
           {["Draft", "Dikonfirmasi", "Dikirim (GI)", "Difakturkan", "Lunas"].map((label, i, all) => {
             // Lunas adalah langkah terakhir: saat tercapai, semua langkah dianggap selesai.
             const done = i < step || step === all.length - 1;

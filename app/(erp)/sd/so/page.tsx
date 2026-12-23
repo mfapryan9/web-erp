@@ -3,7 +3,7 @@ import Link from "next/link";
 import { q } from "@/lib/db";
 import { addDays, date, idr, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, Empty, Field, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, Field, PageHeader, Tabs } from "@/components/ui";
 import { createSO } from "../actions";
 
 export const metadata: Metadata = { title: "Sales order" };
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sales order" };
 export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) {
   const sp = await searchParams;
   const loc = typeof sp.loc === "string" ? sp.loc : "";
-  const [rows, customers, locs] = await Promise.all([
+  const [rows, customers, locs, locCount] = await Promise.all([
     q<{ id: number; no: string; cname: string; ctype: string; location_code: string; lname: string; so_type: string; status: string; order_date: string; due_date: string | null; total: number; items: number; spk: string | null }>(
       `select so.*, c.name cname, c.type ctype, l.name lname, (select count(*) from so_line x where x.so_id=so.id)::int items,
          (select string_agg(s.no||':'||s.status, ', ') from spk s where s.so_id=so.id) spk
@@ -19,6 +19,7 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
        where ($1='' or so.location_code=$1) order by so.id desc limit 200`, [loc]),
     q<{ id: number; code: string; name: string; type: string }>("select id, code, name, type from customer order by code"),
     q<{ code: string; name: string }>("select code, name from location where is_sales order by code"),
+    q<{ code: string; c: number }>("select location_code code, count(*)::int c from sales_order group by 1"),
   ]);
 
   return (
@@ -29,12 +30,13 @@ export default async function SOListPage({ searchParams }: PageProps<"/sd/so">) 
         title="Sales order"
         desc="Penjualan di toko pusat, cabang, dan event lewat web yang sama. Barang ready dijual dengan scan serial FG; pesanan khusus diteruskan ke PP dan statusnya dipantau di sini."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/sd/so" className={`btn btn-sm ${!loc ? "btn-primary" : ""}`}>Semua lokasi</Link>
-        {locs.map((l) => (
-          <Link key={l.code} href={`/sd/so?loc=${l.code}`} className={`btn btn-sm ${loc === l.code ? "btn-primary" : ""}`}>{l.name}</Link>
-        ))}
-      </div>
+      <Tabs
+        className="mb-4"
+        items={[
+          { href: "/sd/so", label: "Semua lokasi", on: !loc, count: locCount.reduce((a, x) => a + x.c, 0) },
+          ...locs.map((l) => ({ href: `/sd/so?loc=${l.code}`, label: l.name, on: loc === l.code, count: locCount.find((x) => x.code === l.code)?.c ?? 0 })),
+        ]}
+      />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Daftar sales order" flush>
           {rows.length === 0 ? (

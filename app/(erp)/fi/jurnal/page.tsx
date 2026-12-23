@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { q } from "@/lib/db";
 import { date, idr, today } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, Empty, Field, IntTag, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, Field, IntTag, PageHeader, Tabs } from "@/components/ui";
 import { manualJournal } from "../actions";
 
 export const metadata: Metadata = { title: "Jurnal umum" };
@@ -30,11 +29,7 @@ export default async function JurnalPage({ searchParams }: PageProps<"/fi/jurnal
         title="Jurnal umum"
         desc="Jurnal otomatis dari SD, MM, dan PP tercatat bersama kode antarmukanya, sehingga setiap baris dapat ditelusuri ke dokumen sumber. Jurnal non-otomatis diinput lewat form di kanan."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {SOURCES.map(([k, l]) => (
-          <Link key={k} href={k ? `/fi/jurnal?src=${k}` : "/fi/jurnal"} className={`btn btn-sm ${src === k ? "btn-primary" : ""}`}>{l}</Link>
-        ))}
-      </div>
+      <Tabs className="mb-4" items={SOURCES.map(([k, l]) => ({ href: k ? `/fi/jurnal?src=${k}` : "/fi/jurnal", label: l, on: src === k }))} />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title="Jurnal terakhir" flush>
           {heads.length === 0 ? (

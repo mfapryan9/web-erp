@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { q } from "@/lib/db";
 import { idr, n } from "@/lib/fmt";
 import { ActionForm } from "@/components/action-form";
-import { Card, Field, PageHeader } from "@/components/ui";
+import { Card, Field, PageHeader, Tabs } from "@/components/ui";
 import { createMaterial, updateROP } from "../actions";
 
 export const metadata: Metadata = { title: "Master material" };
@@ -22,11 +21,12 @@ export default async function MaterialPage({ searchParams }: PageProps<"/master/
         title="Master material"
         desc="Material RM, SC, dan FG dengan kode otomatis berdasarkan tipe, logam, dan kadar. Batu memakai dua satuan (butir dan karat); barang jadi dilacak per nomor serial."
       />
-      <div className="mb-4 flex gap-2">
-        {[["", "Semua"], ["RM", "RM"], ["SC", "SC"], ["FG", "FG"]].map(([k, l]) => (
-          <Link key={k} href={k ? `/master/material?t=${k}` : "/master/material"} className={`btn btn-sm ${t === k ? "btn-primary" : ""}`}>{l}</Link>
-        ))}
-      </div>
+      <Tabs
+        className="mb-4"
+        items={[["", "Semua"], ["RM", "Bahan baku (RM)"], ["SC", "Batu & komponen (SC)"], ["FG", "Barang jadi (FG)"]].map(([k, l]) => ({
+          href: k ? `/master/material?t=${k}` : "/master/material", label: l, on: t === k,
+        }))}
+      />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <Card title={`${rows.length} material`} flush>
           <table className="tbl">

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { q } from "@/lib/db";
 import { idr } from "@/lib/fmt";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, Tabs } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Neraca & laba rugi" };
 
@@ -53,9 +52,7 @@ export default async function LaporanFIPage({ searchParams }: PageProps<"/fi/lap
         title="Neraca & laba rugi"
         desc="Disusun langsung dari jurnal. Setiap jurnal SD membawa kode cabang dari lokasi penjualan, sedangkan jurnal MM dan PP dicatat di pusat, sehingga laporan per cabang tersedia tanpa rekap."
       >
-        {BRANCHES.map(([k, l]) => (
-          <Link key={k} href={k ? `/fi/laporan?b=${k}` : "/fi/laporan"} className={`btn btn-sm ${br === k ? "btn-primary" : ""}`}>{l}</Link>
-        ))}
+        <Tabs items={BRANCHES.map(([k, l]) => ({ href: k ? `/fi/laporan?b=${k}` : "/fi/laporan", label: l, on: br === k }))} />
       </PageHeader>
 
       <div className="grid gap-4 xl:grid-cols-2">

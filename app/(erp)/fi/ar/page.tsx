@@ -44,7 +44,7 @@ export default async function ARPage() {
       />
 
       <Card title="Umur piutang" aside={`Total terbuka ${idr(total)}`} className="mb-4">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-5">
           {buckets.map((b, i) => (
             <div key={b.label} className="bg-panel px-3 py-2.5">
               <div className="text-[12px] text-muted">{b.label}</div>

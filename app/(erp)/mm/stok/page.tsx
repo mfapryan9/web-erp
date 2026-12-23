@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { idr, n, date } from "@/lib/fmt";
-import { Badge, Card, Empty, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, PageHeader, Tabs } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Stok & lot/serial" };
 
@@ -58,12 +58,8 @@ export default async function StokPage({ searchParams }: PageProps<"/mm/stok">) 
         <Link href="/mm/opname" className="btn">Stock opname</Link>
       </PageHeader>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {TYPES.map(([k, label]) => (
-          <Link key={k} href={k ? `/mm/stok?t=${k}` : "/mm/stok"} className={`btn btn-sm ${t === k ? "btn-primary" : ""}`}>
-            {label}
-          </Link>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Tabs items={TYPES.map(([k, label]) => ({ href: k ? `/mm/stok?t=${k}` : "/mm/stok", label, on: t === k }))} />
         <span className="ml-auto text-[13px] text-muted">Nilai persediaan: <b className="text-ink">{idr(totalValue)}</b></span>
       </div>
 

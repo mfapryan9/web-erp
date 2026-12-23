@@ -6,26 +6,26 @@
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
   /* Brand */
-  --color-forest: #0b2a1c;
-  --color-forest-2: #123a28;
+  --color-forest: #0d3325;
+  --color-forest-2: #154632;
   --color-lime: #a6e03a;
   --color-lime-soft: #eef8d6;
-  --color-action: #3e7c66;
-  --color-action-hover: #356d59;
+  --color-action: #1f8a5c;
+  --color-action-hover: #18744c;
   --color-on-dark-muted: #a7b5ad;
   --color-orange: #f2a65a;
 
   /* Netral */
-  --color-paper: #f6f7f5;
+  --color-paper: #f2f5f1;
   --color-panel: #ffffff;
-  --color-line: #e5e7e3;
+  --color-line: #e3e8e2;
   --color-line-strong: #d9dcd6;
-  --color-divider: #eceeea;
+  --color-divider: #edf1ec;
   --color-ink: #141414;
   --color-muted: #6b706b;
   --color-faint: #9aa09a;
-  --color-accent: #2f6b55;
-  --color-accent-hover: #356d59;
+  --color-accent: #1f8a5c;
+  --color-accent-hover: #18744c;
   --color-accent-soft: #eef8d6;
   --color-gold: #123a28;
   --color-gold-soft: #eef8d6;
@@ -37,19 +37,19 @@
   --color-warn-soft: #fff6db;
   --color-bad: #d64545;
   --color-bad-soft: #fdecec;
-  --color-info: #2f6b55;
-  --color-info-soft: #e7f0ec;
+  --color-info: #1d6fb8;
+  --color-info-soft: #e6f0fa;
 
-  --shadow-card: 0 1px 2px rgba(16, 24, 20, 0.04);
+  --shadow-card: 0 1px 2px rgba(16, 24, 20, 0.05), 0 2px 10px rgba(16, 24, 20, 0.035);
   --shadow-card-hover: 0 4px 16px rgba(16, 24, 20, 0.06);
   --shadow-popover: 0 8px 24px rgba(16, 24, 20, 0.1);
 }
 
 body {
-  background: var(--color-panel);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 20px;
   font-feature-settings: "tnum" 1;
 }
@@ -88,34 +88,34 @@ a, button, input, select, textarea, summary, label {
 
 @layer components {
   .card {
-    @apply min-w-0 rounded-[20px] border border-line bg-panel;
+    @apply min-w-0 rounded-[14px] border border-line/80 bg-panel shadow-[var(--shadow-card)];
   }
   .card-h {
-    @apply flex items-center justify-between gap-3 border-b border-divider px-6 py-4;
+    @apply flex min-h-[52px] items-center justify-between gap-3 border-b border-divider px-5 py-3;
   }
   .card-t {
-    @apply text-[18px] leading-[26px] font-medium;
+    @apply text-[15px] leading-[22px] font-semibold;
   }
   .card-b {
-    @apply p-6;
+    @apply p-5;
   }
 
   .lbl {
-    @apply mb-1.5 block text-[13px] leading-[18px] font-medium text-ink;
+    @apply mb-1 block text-[12.5px] leading-[18px] font-medium text-ink;
   }
   .inp {
-    @apply h-11 w-full rounded-[10px] border border-line bg-white px-3 text-[14px] outline-none placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-paper disabled:text-faint;
+    @apply h-10 w-full rounded-[9px] border border-line bg-white px-3 text-[13.5px] outline-none placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-paper disabled:text-faint;
   }
   textarea.inp {
     @apply h-auto py-2.5;
   }
   /* Ukuran compact (36px) untuk input di dalam tabel, sejajar dengan .btn-sm. */
   .inp-sm {
-    @apply h-9 px-2.5 text-[13px];
+    @apply h-8 px-2.5 text-[13px];
   }
 
   .btn {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-white px-5 text-[14px] font-medium whitespace-nowrap text-ink hover:bg-paper active:translate-y-px active:bg-divider disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[9px] border border-line-strong bg-white px-4 text-[13.5px] font-medium whitespace-nowrap text-ink hover:bg-paper active:translate-y-px active:bg-divider disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
     @apply border-action bg-action text-white hover:bg-action-hover active:bg-accent;
@@ -124,23 +124,23 @@ a, button, input, select, textarea, summary, label {
     @apply border-bad/40 text-bad hover:bg-bad-soft;
   }
   .btn-sm {
-    @apply h-9 px-4 text-[13px];
+    @apply h-8 px-3 text-[12.5px];
   }
 
   .tbl {
-    @apply w-full border-collapse text-[14px];
+    @apply w-full border-collapse text-[13.5px];
   }
   .tbl th {
-    @apply h-11 border-b border-divider bg-paper px-4 text-left text-[13px] font-medium whitespace-nowrap text-muted;
+    @apply h-10 border-b border-divider bg-[#f7f9f6] px-4 text-left text-[11.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-muted uppercase;
   }
   .tbl td {
-    @apply h-[52px] border-b border-divider px-4 py-2 align-middle;
+    @apply h-11 border-b border-divider px-4 py-2 align-middle;
   }
   .tbl tbody tr:last-child td {
     @apply border-b-0;
   }
   .tbl tbody tr:hover td {
-    @apply bg-paper;
+    @apply bg-[#f7faf6];
   }
   .tbl .r {
     @apply text-right tabular-nums;
@@ -165,5 +165,22 @@ a, button, input, select, textarea, summary, label {
 
   .link {
     @apply font-medium text-accent underline-offset-2 hover:underline;
+  }
+
+  /* Tab filter bersegmen, pengganti deretan tombol. */
+  .tabs {
+    @apply inline-flex max-w-full flex-wrap gap-1 rounded-[11px] border border-line/80 bg-panel p-1 shadow-[var(--shadow-card)];
+  }
+  .tab {
+    @apply inline-flex h-8 items-center gap-2 rounded-[8px] px-3 text-[13px] font-medium whitespace-nowrap text-muted hover:bg-paper hover:text-ink;
+  }
+  .tab-on {
+    @apply bg-forest text-white hover:bg-forest hover:text-white;
+  }
+  .tab .n {
+    @apply rounded-full bg-paper px-1.5 text-[11.5px] font-semibold text-muted tabular-nums;
+  }
+  .tab-on .n {
+    @apply bg-lime text-forest;
   }
 }

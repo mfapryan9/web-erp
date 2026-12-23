@@ -58,7 +58,7 @@ export function ActionForm({
         <dialog
           ref={dialog}
           aria-labelledby={titleId}
-          className="m-auto w-[420px] max-w-[calc(100vw-32px)] rounded-[20px] border border-line bg-panel p-6 text-ink shadow-[var(--shadow-popover)] backdrop:bg-forest/45"
+          className="m-auto w-[420px] max-w-[calc(100vw-32px)] rounded-[14px] border border-line bg-panel p-6 text-ink shadow-[var(--shadow-popover)] backdrop:bg-forest/45"
         >
           <h2 id={titleId} className="text-[18px] leading-[26px] font-medium">Konfirmasi tindakan</h2>
           <p className="mt-2 text-[14px] text-muted">{confirm}</p>
