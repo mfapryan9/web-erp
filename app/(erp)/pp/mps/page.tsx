@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { addDays, date, today } from "@/lib/fmt";
@@ -9,6 +10,7 @@ import { runMRP, saveForecast } from "../actions";
 export const metadata: Metadata = { title: "Forecast, MPS & MRP" };
 
 export default async function MpsPage({ searchParams }: PageProps<"/pp/mps">) {
+  await connection(); // tanggal hari ini dibaca per request
   const sp = await searchParams;
   const cur = today().slice(0, 7);
   const next = addDays(`${cur}-01`, 40).slice(0, 7);

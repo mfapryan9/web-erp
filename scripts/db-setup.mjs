@@ -35,6 +35,7 @@ try {
   await c.query("drop schema if exists public cascade; create schema public;");
   await c.query(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
   await c.query(readFileSync(new URL("../db/seed.sql", import.meta.url), "utf8"));
+  await c.query(readFileSync(new URL("../db/migrations.sql", import.meta.url), "utf8"));
 
   const users = [
     ["admin", "Administrator Sistem", "ADMIN"],
@@ -45,9 +46,10 @@ try {
     ["produksi", "Bambang Prasetyo", "PRODUKSI"],
     ["sales", "Maya Anggraini", "SALES"],
     ["keuangan", "Teguh Santoso", "KEUANGAN"],
+    ["sales_sby", "Dian Puspita", "SALES", "WH-MKT-CB1"],
   ];
-  for (const [u, n, r] of users) {
-    await c.query("insert into app_user (username, name, role, pass_hash) values ($1,$2,$3,$4)", [u, n, r, hash("megah123")]);
+  for (const [u, n, r, loc] of users) {
+    await c.query("insert into app_user (username, name, role, pass_hash, location_code) values ($1,$2,$3,$4,$5)", [u, n, r, hash("megah123"), loc ?? null]);
   }
 
   // ---------- Riwayat penjualan 4 minggu terakhir (agar dashboard & laporan berisi) ----------
@@ -164,8 +166,9 @@ try {
       const method = s.reseller ? "TRANSFER" : pick(["TUNAI", "TUNAI", "KARTU", "TRANSFER"]);
       const rcv = no("RCV");
       const { rows: invRow } = await c.query("select id from invoice where no=$1", [invNo]);
-      await c.query("insert into payment (no, invoice_id, amount, method, branch, user_name, created_at) values ($1,$2,$3,$4,$5,'keuangan',$6)",
-        [rcv, invRow[0].id, total, method, s.branch, tPay]);
+      const { rows: pay } = await c.query("insert into payment (no, invoice_id, customer_id, amount, method, branch, user_name, created_at) values ($1,$2,$3,$4,$5,$6,'keuangan',$7) returning id",
+        [rcv, invRow[0].id, s.cust, total, method, s.branch, tPay]);
+      await c.query("insert into payment_alloc (payment_id, invoice_id, amount) values ($1,$2,$3)", [pay[0].id, invRow[0].id, total]);
       await jv(tPay, rcv, s.branch, `Pembayaran ${invNo} (${method.toLowerCase()})`, "keuangan", null,
         [[method === "TUNAI" ? "1101" : "1102", total, 0], ["1201", 0, total]]);
     }

@@ -1,14 +1,54 @@
 "use server";
 
-import { tx } from "@/lib/db";
+import { tx, type Tx } from "@/lib/db";
 import { act, type ActionState } from "@/lib/action";
 import { requireRole, UserError } from "@/lib/auth";
-import { logInt, nextNo, num, postJournal, str } from "@/lib/erp";
+import { logInt, nextNo, num, postJournal, str, type JLine } from "@/lib/erp";
 import { addDays, today } from "@/lib/fmt";
 
 const CASH_ACC: Record<string, string> = { TUNAI: "1101", TRANSFER: "1102", KARTU: "1102" };
 
-/** Penerimaan pembayaran pelanggan dan clearing ke faktur (F-28 / F-32). */
+type OpenInv = { id: number; no: string; amount: number; paid: number; so_id: number; branch: string; customer_id: number };
+
+/**
+ * Mencatat satu penerimaan pembayaran dan mengalokasikannya ke faktur berurutan (FR-19, FR-20, ERD ALOKASI_BAYAR).
+ * Jurnal Kas/Bank (D) / Piutang (K) dibuat per cabang faktur agar laporan per cabang tetap benar.
+ */
+async function receive(t: Tx, user: string, method: string, amount: number, invoices: OpenInv[]) {
+  let left = amount;
+  const alloc: { inv: OpenInv; amt: number }[] = [];
+  for (const inv of invoices) {
+    if (left <= 0) break;
+    const amt = Math.min(left, Math.round(Number(inv.amount) - Number(inv.paid)));
+    if (amt > 0) { alloc.push({ inv, amt }); left -= amt; }
+  }
+  if (!alloc.length) throw new UserError("Tidak ada faktur terbuka untuk dialokasikan.");
+  if (left > 1) throw new UserError(`Pembayaran melebihi sisa tagihan sebesar Rp${Math.round(left).toLocaleString("id-ID")}.`);
+  const no = await nextNo(t, "RCV");
+  const p = await t.one<{ id: number }>(
+    "insert into payment (no, invoice_id, customer_id, amount, method, branch, user_name) values ($1,$2,$3,$4,$5,$6,$7) returning id",
+    [no, alloc.length === 1 ? alloc[0].inv.id : null, alloc[0].inv.customer_id, amount, method, alloc[0].inv.branch, user],
+  );
+  const jvs: string[] = [];
+  for (const { inv, amt } of alloc) {
+    await t.q("insert into payment_alloc (payment_id, invoice_id, amount) values ($1,$2,$3)", [p!.id, inv.id, amt]);
+    const paid = Number(inv.paid) + amt;
+    const lunas = paid >= Number(inv.amount) - 1;
+    await t.q("update invoice set paid=$2, status=$3 where id=$1", [inv.id, paid, lunas ? "PAID" : "OPEN"]);
+    if (lunas) await t.q("update sales_order set status='PAID' where id=$1 and status='INVOICED'", [inv.so_id]);
+  }
+  const byBranch = new Map<string, number>();
+  for (const { inv, amt } of alloc) byBranch.set(inv.branch, (byBranch.get(inv.branch) ?? 0) + amt);
+  for (const [branch, amt] of byBranch) {
+    jvs.push(await postJournal(t, { source: "FI", ref: no, branch, memo: `Pembayaran ${alloc.map((a) => a.inv.no).join(", ")} (${method.toLowerCase()})`, user }, [
+      { acc: CASH_ACC[method], d: amt }, { acc: "1201", k: amt },
+    ]));
+  }
+  const detail = alloc.map(({ inv, amt }) => `${inv.no} Rp${amt.toLocaleString("id-ID")}${Number(inv.paid) + amt >= Number(inv.amount) - 1 ? " (lunas)" : " (parsial)"}`).join("; ");
+  return `${no}: Rp${amount.toLocaleString("id-ID")} diterima → ${detail}. Jurnal ${jvs.join(", ")}.`;
+}
+
+/** Penerimaan pembayaran untuk satu faktur (F-28), termasuk parsial. */
 export async function postPayment(_: ActionState, fd: FormData) {
   return act(async () => {
     const s = await requireRole("KEUANGAN", "SALES");
@@ -16,24 +56,33 @@ export async function postPayment(_: ActionState, fd: FormData) {
     const method = String(fd.get("method") || "TUNAI");
     if (!CASH_ACC[method]) throw new UserError("Metode pembayaran tidak dikenal.");
     return tx(async (t) => {
-      const inv = await t.one<{ id: number; no: string; amount: number; paid: number; status: string; so_id: number; branch: string }>(
-        "select * from invoice where id=$1 for update", [invId]);
+      const inv = await t.one<OpenInv & { status: string }>("select * from invoice where id=$1 for update", [invId]);
       if (!inv || inv.status !== "OPEN") throw new UserError("Faktur sudah lunas.");
       const open = Number(inv.amount) - Number(inv.paid);
       const amount = Math.round(fd.get("amount") ? num(fd.get("amount"), "Jumlah bayar") : open);
       if (amount > open + 1) throw new UserError(`Jumlah melebihi sisa tagihan Rp${Math.round(open).toLocaleString("id-ID")}.`);
-      const no = await nextNo(t, "RCV");
-      await t.q("insert into payment (no, invoice_id, amount, method, branch, user_name) values ($1,$2,$3,$4,$5,$6)", [
-        no, invId, amount, method, inv.branch, s.username,
-      ]);
-      const paid = Number(inv.paid) + amount;
-      const lunas = paid >= Number(inv.amount) - 1;
-      await t.q("update invoice set paid=$2, status=$3 where id=$1", [invId, paid, lunas ? "PAID" : "OPEN"]);
-      if (lunas) await t.q("update sales_order set status='PAID' where id=$1 and status='INVOICED'", [inv.so_id]);
-      const jv = await postJournal(t, { source: "FI", ref: no, branch: inv.branch, memo: `Pembayaran ${inv.no} (${method.toLowerCase()})`, user: s.username }, [
-        { acc: CASH_ACC[method], d: amount }, { acc: "1201", k: amount },
-      ]);
-      return `${no}: Rp${amount.toLocaleString("id-ID")} diterima, ${lunas ? "faktur lunas" : "sisa tagihan masih terbuka"}. Jurnal ${jv}.`;
+      return receive(t, s.username, method, amount, [inv]);
+    });
+  });
+}
+
+/** Satu pembayaran pelanggan di-clearing ke beberapa faktur sekaligus (F-32, FR-20). Tanpa pilihan: faktur tertua dulu. */
+export async function receiveCustomerPayment(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN", "SALES");
+    const customer = num(fd.get("customer_id"), "Pelanggan");
+    const method = String(fd.get("method") || "TRANSFER");
+    if (!CASH_ACC[method]) throw new UserError("Metode pembayaran tidak dikenal.");
+    const amount = Math.round(num(fd.get("amount"), "Jumlah bayar"));
+    const chosen = fd.getAll("invoice_ids").map(Number).filter(Boolean);
+    return tx(async (t) => {
+      const open = await t.q<OpenInv>(
+        `select * from invoice where customer_id=$1 and status='OPEN' and kind='INV' ${chosen.length ? "and id = any($2::int[])" : ""}
+         order by due_date, id for update`,
+        chosen.length ? [customer, chosen] : [customer],
+      );
+      if (!open.length) throw new UserError("Pelanggan ini tidak punya faktur terbuka" + (chosen.length ? " pada pilihan tersebut." : "."));
+      return receive(t, s.username, method, amount, open);
     });
   });
 }
@@ -113,6 +162,83 @@ export async function manualJournal(_: ActionState, fd: FormData) {
     return tx(async (t) => {
       const jv = await postJournal(t, { source: "FI", ref: "MANUAL", branch, memo, user: s.username, date: String(fd.get("date") || "") || undefined }, lines);
       return `Jurnal ${jv} diposting.`;
+    });
+  });
+}
+
+// ---------- Periode & tutup buku (OB52, FAGLGVTR) ----------
+
+/** Buka atau tutup periode akuntansi YYYY-MM (FR-27). */
+export async function setPeriod(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN", "MANAGER");
+    const period = str(fd.get("period"), "Periode");
+    if (!/^\d{4}-\d{2}$/.test(period)) throw new UserError("Format periode harus YYYY-MM.");
+    const close = fd.get("action") === "close";
+    return tx(async (t) => {
+      await t.q(
+        `insert into period (period, status, closed_by, closed_at) values ($1,$2,$3, case when $2='CLOSED' then now() end)
+         on conflict (period) do update set status=excluded.status, closed_by=excluded.closed_by, closed_at=excluded.closed_at`,
+        [period, close ? "CLOSED" : "OPEN", close ? s.username : null],
+      );
+      return close ? `Periode ${period} ditutup. Jurnal baru ke periode ini akan ditolak.` : `Periode ${period} dibuka kembali.`;
+    });
+  });
+}
+
+/**
+ * Pindah saldo tahunan (FR-28, FAGLGVTR): saldo akun pendapatan dan beban tahun YYYY dipindah ke Laba Ditahan
+ * lewat jurnal penutup bertanggal 31 Desember.
+ */
+export async function closeYear(_: ActionState, fd: FormData) {
+  return act(async () => {
+    const s = await requireRole("KEUANGAN");
+    const year = str(fd.get("year"), "Tahun");
+    if (!/^\d{4}$/.test(year)) throw new UserError("Tahun tidak valid.");
+    return tx(async (t) => {
+      const done = await t.one("select 1 from journal where source='CLOSING' and ref_doc=$1", [`TUTUP-${year}`]);
+      if (done) throw new UserError(`Saldo tahun ${year} sudah dipindahkan.`);
+      const rows = await t.q<{ code: string; type: string; d: number; k: number }>(
+        `select a.code, a.type, coalesce(sum(jl.debit),0)::float8 d, coalesce(sum(jl.credit),0)::float8 k
+         from account a join journal_line jl on jl.account_code=a.code join journal j on j.id=jl.journal_id
+         where a.type in ('REVENUE','EXPENSE') and to_char(j.jdate,'YYYY')=$1 and j.source<>'CLOSING'
+         group by a.code, a.type`, [year]);
+      const lines: JLine[] = [];
+      let profit = 0;
+      for (const r of rows) {
+        const bal = Math.round(Number(r.d) - Number(r.k)); // saldo debit
+        if (!bal) continue;
+        lines.push(bal > 0 ? { acc: r.code, k: bal } : { acc: r.code, d: -bal });
+        profit -= bal;
+      }
+      if (!lines.length) throw new UserError(`Tidak ada saldo pendapatan/beban di tahun ${year}.`);
+      lines.push(profit >= 0 ? { acc: "3201", k: profit } : { acc: "3201", d: -profit });
+      const jv = await postJournal(
+        t,
+        { source: "CLOSING", ref: `TUTUP-${year}`, memo: `Jurnal penutup ${year}: laba rugi ke Laba Ditahan`, user: s.username, date: `${year}-12-31`, allowClosed: true },
+        lines,
+      );
+      return `Saldo laba rugi ${year} (Rp${Math.round(profit).toLocaleString("id-ID")}) dipindahkan ke Laba Ditahan. Jurnal ${jv}.`;
+    });
+  });
+}
+
+// ---------- Bagan akun (FS00) ----------
+
+/** Akun baru di bagan akun (FR-24). Saldo normal mengikuti kelompok akun. */
+export async function createAccount(_: ActionState, fd: FormData) {
+  return act(async () => {
+    await requireRole("KEUANGAN");
+    const code = str(fd.get("code"), "Nomor akun");
+    if (!/^\d{4}$/.test(code)) throw new UserError("Nomor akun 4 digit, contoh 6105.");
+    const name = str(fd.get("name"), "Nama akun");
+    const type = str(fd.get("type"), "Kelompok");
+    const normal = ({ ASSET: "D", EXPENSE: "D", LIABILITY: "K", EQUITY: "K", REVENUE: "K" } as Record<string, string>)[type];
+    if (!normal) throw new UserError("Kelompok akun tidak dikenal.");
+    return tx(async (t) => {
+      if (await t.one("select 1 from account where code=$1", [code])) throw new UserError(`Akun ${code} sudah ada.`);
+      await t.q("insert into account (code, name, type, normal) values ($1,$2,$3,$4)", [code, name, type, normal]);
+      return `Akun ${code} ${name} dibuat.`;
     });
   });
 }

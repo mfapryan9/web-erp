@@ -23,7 +23,20 @@ export type Tx = {
 /** Transaksi database: semua langkah berhasil, atau semuanya dibatalkan. */
 export async function tx<T>(fn: (t: Tx) => Promise<T>): Promise<T> {
   const pool = new Pool({ connectionString: url });
-  const client = await pool.connect();
+  // Koneksi WebSocket bisa gagal di jaringan yang tidak stabil; coba ulang sebelum transaksi dimulai (belum ada data tertulis).
+  let client;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      client = await pool.connect();
+      break;
+    } catch (e) {
+      if (attempt >= 3) {
+        await pool.end().catch(() => {});
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 400 * attempt));
+    }
+  }
   const t: Tx = {
     q: async (text, params = []) => (await client.query(text, params)).rows,
     one: async (text, params = []) => (await client.query(text, params)).rows[0],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowLeftRight, Boxes, CalendarRange, CircleAlert, Coins, Hammer, PackageCheck, Plus, Receipt, ShoppingCart, Truck, Wallet,
@@ -21,6 +22,7 @@ const INT_ICON: Record<string, typeof Truck> = {
 };
 
 export default async function Dashboard() {
+  await connection(); // tanggal hari ini dibaca per request
   const s = await getSession();
   const t = today();
   const month = t.slice(0, 7);

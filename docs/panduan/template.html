@@ -106,6 +106,7 @@
     <tr><td class="mono">produksi</td><td>Produksi</td><td>Operator lilin, cor, rakit, pasang batu, poles, dan QC</td></tr>
     <tr><td class="mono">sales</td><td>Sales / Marketing</td><td>Penjualan di toko pusat, cabang Surabaya, dan event/pameran</td></tr>
     <tr><td class="mono">keuangan</td><td>Keuangan</td><td>Piutang, hutang, kas dan bank, jurnal, laporan keuangan</td></tr>
+    <tr><td class="mono">sales_sby</td><td>Sales cabang</td><td>Sales/kasir Cabang Surabaya. Hak sama dengan sales, tetapi hanya bisa membuat dan memproses SO, retur, dan dokumen lokasi WH-MKT-CB1 (FR-31 laporan ChokDee)</td></tr>
   </table>
 </div>
 <div class="section">
@@ -188,7 +189,7 @@
   </ul>
   <p>Karena setiap SPK mencatat lot bahan yang dipakai, sebuah serial bisa ditelusuri sampai ke SPK, lot emas, PO, dan vendornya (menu <b>Riwayat serial FG</b>).</p>
   <h3>4.4 Harga jual otomatis</h3>
-  <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu</b>Contoh: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram diperbarui di menu Harga emas &amp; perak (VK11).</div>
+  <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu − diskon</b>Ongkos, harga batu, dan diskon adalah kondisi harga per kode desain (Master › Harga). Contoh tanpa diskon: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram diperbarui di menu Harga emas &amp; perak (VK11).</div>
   <h3>4.5 Susut dan scrap</h3>
   <p>Di setiap operasi SPK, operator mengisi <b>berat masuk</b>, <b>berat batu yang dipasang</b> (hanya pada operasi pasang batu), <b>berat keluar</b>, dan <b>scrap</b> (serbuk/potongan emas yang masih bisa dikumpulkan).</p>
   <div class="box"><b>Susut = berat masuk + berat batu dipasang − berat keluar − scrap</b>Berat batu diisi pada operasi pasang batu (terisi otomatis dari BOM: karat × 0,2 g). Jika persentase susut melewati toleransi per operasi (toleransi BOM dibagi jumlah operasi produksi), muncul peringatan. Scrap dikembalikan ke gudang sebagai stok <code>SC-SCR-AU750</code>.</div>
@@ -299,8 +300,8 @@
   <div class="step"><div class="n">1</div><div><b>Buat SO</b>: pilih pelanggan, lokasi (Toko Pusat / Cabang Surabaya / Event), jenis (ready stock atau pesanan khusus).</div></div>
   <div class="step"><div class="n">2</div><div><b>Isi barang</b>: scan serial <code>SN-…</code>; harga terhitung otomatis <span class="tag">INT-02</span>. Serial di lokasi lain ditolak dengan saran transfer. Pesanan khusus: pilih produk dan qty, harga dari berat BOM.</div></div>
   <div class="step"><div class="n">3</div><div><b>Konfirmasi</b>: untuk reseller, piutang + order terbuka + order ini tidak boleh melebihi batas kredit. Baris pesanan dikirim ke PP <span class="tag">INT-01</span>.</div></div>
-  <div class="step"><div class="n">4</div><div><b>Posting pengiriman &amp; goods issue</b>: serial "Terjual", stok berkurang <span class="tag">INT-04</span>, jurnal HPP. Pesanan khusus mengambil FG dari SPK milik SO dan harga dihitung ulang dari berat aktual.</div></div>
-  <div class="step"><div class="n">5</div><div><b>Terbitkan faktur</b>: jurnal piutang dan pendapatan otomatis.</div></div>
+  <div class="step"><div class="n">4</div><div><b>Picking</b>: pindai setiap serial di kolom <i>Scan serial saat picking</i>; jika tidak sama dengan isi SO, pengiriman ditolak. Lalu <b>Posting pengiriman &amp; goods issue</b>: serial "Terjual", stok berkurang <span class="tag">INT-04</span>, jurnal HPP. Pesanan khusus mengambil FG dari SPK milik SO dan harga dihitung ulang dari berat aktual.</div></div>
+  <div class="step"><div class="n">5</div><div><b>Terbitkan faktur</b>: jurnal piutang dan pendapatan otomatis. Tombol <b>Cetak surat jalan</b> dan <b>Cetak faktur</b> menampilkan dokumen siap cetak (A4 atau printer thermal).</div></div>
   <div class="step"><div class="n">6</div><div><b>Terima pembayaran</b> dari halaman SO atau menu Piutang. Setelah lunas, status SO "Lunas".</div></div>
 </div>
 <div class="section">
@@ -333,7 +334,7 @@
   <p>Jurnal SD membawa kode cabang dari lokasi penjualan (PUSAT, CABANG-SBY, EVENT); jurnal MM dan PP dicatat di PUSAT. Sistem menolak jurnal yang tidak seimbang.</p>
   <h3>9.2 Piutang / AR (F-28)</h3>
   <div class="shot"><img src="shots/fi_ar.png"><div class="cap">Umur piutang, faktur terbuka, dan riwayat pembayaran.</div></div>
-  <p>Pilih metode, ubah jumlah bila bayar sebagian, lalu klik <b>Clearing</b>.</p>
+  <p>Pilih metode, ubah jumlah bila bayar sebagian, lalu klik <b>Clearing</b>. Untuk satu pembayaran yang menutup beberapa faktur, isi kartu <b>Terima pembayaran untuk beberapa faktur</b>: pilih pelanggan, jumlah, dan centang fakturnya (tanpa centang = faktur tertua dulu); faktur terakhir boleh terbayar sebagian. Kartu <b>DO belum ditagihkan</b> menampilkan pengiriman yang belum difakturkan.</p>
 </div>
 <div class="section">
   <h3>9.3 Hutang &amp; 3-way match (MIRO)</h3>
@@ -341,7 +342,9 @@
   <h3>9.4 Jurnal umum (FB50)</h3>
   <p>Daftar jurnal dengan tab sumber (SD, MM, PP, FI, saldo awal). Form kanan untuk jurnal non-otomatis seperti sewa, gaji, dan listrik.</p>
   <h3>9.5 Bagan akun &amp; saldo (FS00)</h3>
-  <p>Neraca saldo semua akun. Total debit dan kredit selalu sama.</p>
+  <p>Neraca saldo semua akun. Total debit dan kredit selalu sama. Keuangan bisa menambah akun baru (saldo normal mengikuti kelompok akun), dan tabel <b>Penentuan akun otomatis</b> menunjukkan akun yang dijurnal sistem untuk setiap transaksi.</p>
+  <h3>9.5a Periode &amp; tutup buku (OB52)</h3>
+  <p>Keuangan atau manager menutup periode bulanan; setelah ditutup, jurnal baru ke bulan itu dari modul mana pun ditolak. Periode bisa dibuka kembali. Di akhir tahun, <b>Posting jurnal penutup</b> memindahkan saldo pendapatan dan beban ke 3201 Laba Ditahan (pindah saldo tahunan); laporan laba rugi tidak menghitung jurnal penutup ini.</p>
   <h3>9.6 Neraca &amp; laba rugi (F.01)</h3>
   <div class="shot"><img src="shots/fi_laporan.png"><div class="cap">Laporan konsolidasi; tab di kanan atas untuk melihat per cabang.</div></div>
   <div class="box warn"><b>Catatan per cabang</b>Neraca per cabang bisa tidak seimbang karena ada transaksi antarcabang. Neraca konsolidasi selalu seimbang.</div>
@@ -354,8 +357,8 @@
   <table>
     <tr><th style="width:26%">Menu</th><th>Fungsi</th></tr>
     <tr><td>Material (MM01)</td><td>Daftar material dengan tab jenis, dan form material baru dengan kode otomatis. Reorder point bisa diubah langsung di tabel.</td></tr>
-    <tr><td>Harga emas &amp; perak (VK11)</td><td>Harga per gram per kadar dengan riwayat perubahan; SO memakai harga terbaru.</td></tr>
-    <tr><td>Pelanggan (XD01)</td><td>Retail atau reseller. Reseller punya batas kredit dan termin.</td></tr>
+    <tr><td>Harga emas &amp; perak (VK11)</td><td>Harga per gram per kadar dengan riwayat perubahan; SO memakai harga terbaru. Tabel <b>Kondisi harga per kode desain</b> berisi ongkos, harga batu, dan diskon tiap produk.</td></tr>
+    <tr><td>Pelanggan (XD01)</td><td>Retail atau reseller, dengan alamat dan telepon. Reseller punya batas kredit dan termin.</td></tr>
     <tr><td>Vendor (XK01)</td><td>Lead time, harga terakhir per material, PO terlambat, dan hutang.</td></tr>
     <tr><td>Lokasi</td><td>Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, Event, dan kode cabang jurnalnya. Form "Lokasi baru" (gudang/manager) untuk menambah cabang atau event; lokasi penjualan baru otomatis muncul di sales order, transfer, dashboard, dan laporan per cabang.</td></tr>
   </table>
@@ -453,10 +456,11 @@
   <h3>13.2 Yang belum ada di prototype</h3>
   <ul>
     <li>Integrasi timbangan digital: berat diketik manual.</li>
-    <li>Cetak label barcode, surat jalan, faktur, dan PO.</li>
+    <li>Cetak label barcode lot/serial dan PO (surat jalan dan faktur sudah bisa dicetak).</li>
+    <li>Quotation, pengingat tagihan (dunning), cash journal per lokasi, dan unggah mutasi bank untuk rekonsiliasi (prioritas Sedang di laporan ChokDee).</li>
     <li>Upload master data dari Excel.</li>
     <li>Forecast statistik dan penjadwalan finite.</li>
-    <li>Refining scrap ke pihak luar, tutup buku periode, dan pengingat tagihan (dunning).</li>
+    <li>Refining scrap ke pihak luar.</li>
   </ul>
   <h3>13.3 Hal teknis</h3>
   <table>

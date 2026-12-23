@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeftRight, BookOpen, Boxes, Building2, CalendarRange, ChartColumn, ChartPie, ClipboardList, CreditCard, Factory,
+  ArrowLeftRight, BookOpen, CalendarCheck, Boxes, Building2, CalendarRange, ChartColumn, ChartPie, ClipboardList, CreditCard, Factory,
   FileCheck2, Gauge, Hammer, LayoutDashboard, Layers, ListTree, MapPin, Package, PackageCheck, Receipt, ScanBarcode,
   ScanSearch, ShoppingCart, Tag, Undo2, Users, Wallet, Workflow,
 } from "lucide-react";
@@ -65,6 +65,7 @@ export const NAV: NavGroup[] = [
       { href: "/fi/jurnal", icon: BookOpen, label: "Jurnal umum", tcode: "FB50" },
       { href: "/fi/coa", icon: ListTree, label: "Bagan akun & saldo", tcode: "FS00" },
       { href: "/fi/laporan", icon: ChartPie, label: "Neraca & laba rugi", tcode: "F.01" },
+      { href: "/fi/periode", icon: CalendarCheck, label: "Periode & tutup buku", tcode: "OB52" },
     ],
   },
   {

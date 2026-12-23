@@ -33,12 +33,12 @@ export async function createMaterial(_: ActionState, fd: FormData) {
       const c = await t.one<{ c: number }>("select count(*)::int c from material where code like $1", [`${prefix}-%`]);
       const code = `${prefix}-${String(c!.c + 1).padStart(4, "0")}`;
       await t.q(
-        `insert into material (code, name, mtype, category, family, metal, kadar, base_uom, uom2, tracking, lead_time_days, reorder_point, reorder_qty, std_cost, ongkos, stone_price)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+        `insert into material (code, name, mtype, category, family, metal, kadar, base_uom, uom2, tracking, lead_time_days, reorder_point, reorder_qty, std_cost, ongkos, stone_price, discount)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
         [
           code, name, mtype, category, mtype === "FG" ? category : null, metal, kadar, base_uom, category === "BATU" ? "ct" : null,
           mtype === "FG" ? "SERIAL" : "LOT", Number(fd.get("lead_time_days") || 7), Number(fd.get("reorder_point") || 0),
-          Number(fd.get("reorder_qty") || 0), Number(fd.get("std_cost") || 0), Number(fd.get("ongkos") || 0), Number(fd.get("stone_price") || 0),
+          Number(fd.get("reorder_qty") || 0), Number(fd.get("std_cost") || 0), Number(fd.get("ongkos") || 0), Number(fd.get("stone_price") || 0), Number(fd.get("discount") || 0),
         ],
       );
       return `Material ${code} dibuat.`;
@@ -82,9 +82,9 @@ export async function createCustomer(_: ActionState, fd: FormData) {
     return tx(async (t) => {
       const c = await t.one<{ c: number }>("select count(*)::int c from customer");
       const code = `C-${String(c!.c + 1).padStart(4, "0")}`;
-      await t.q("insert into customer (code, name, type, credit_limit, term_days, phone) values ($1,$2,$3,$4,$5,$6)", [
+      await t.q("insert into customer (code, name, type, credit_limit, term_days, phone, address) values ($1,$2,$3,$4,$5,$6,$7)", [
         code, name, type, type === "RESELLER" ? Number(fd.get("credit_limit") || 0) : 0, type === "RESELLER" ? Number(fd.get("term_days") || 30) : 0,
-        String(fd.get("phone") || "") || null,
+        String(fd.get("phone") || "") || null, String(fd.get("address") || "") || null,
       ]);
       return `Pelanggan ${code} dibuat.`;
     });
@@ -136,6 +136,22 @@ export async function createLocation(_: ActionState, fd: FormData) {
         code, name, type, parent, branch, isSales,
       ]);
       return `Lokasi ${code} dibuat${isSales ? " dan bisa dipilih di sales order" : ""}.`;
+    });
+  });
+}
+
+/** Kondisi harga per kode desain FG: ongkos, harga batu, diskon (VK11, CR-01, FR-03). */
+export async function setDesignCondition(_: ActionState, fd: FormData) {
+  return act(async () => {
+    await requireRole("SALES", "KEUANGAN", "MANAGER");
+    const id = num(fd.get("id"), "Desain");
+    const ongkos = num(fd.get("ongkos"), "Ongkos", { allowZero: true });
+    const stone = num(fd.get("stone_price"), "Harga batu", { allowZero: true });
+    const discount = num(fd.get("discount"), "Diskon", { allowZero: true });
+    return tx(async (t) => {
+      const m = await t.one<{ code: string }>("update material set ongkos=$2, stone_price=$3, discount=$4 where id=$1 and mtype='FG' returning code", [id, ongkos, stone, discount]);
+      if (!m) throw new UserError("Desain tidak ditemukan.");
+      return `Kondisi harga ${m.code} disimpan.`;
     });
   });
 }

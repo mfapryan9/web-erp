@@ -101,8 +101,14 @@ const HELPER = `window.__h = {
 };`;
 
 async function go(path) {
-  await send("Page.navigate", { url: BASE + path });
-  await wait(2800);
+  // Muat ulang bila halaman gagal (mis. koneksi database terputus sesaat).
+  for (let i = 0; i < 4; i++) {
+    await send("Page.navigate", { url: BASE + path });
+    await wait(2800 + i * 1500);
+    const ok = await js("!!document.querySelector('main h1, main h2, form') && !document.body.innerText.includes('Application error')");
+    if (ok || path.startsWith("/login")) break;
+    console.log(`  (memuat ulang ${path})`);
+  }
   await js(HELPER);
 }
 async function login(user) {
@@ -117,8 +123,28 @@ async function login(user) {
   console.log(`— login ${user}`);
 }
 /** Klik tombol `button` pada form setelah teks `anchor`; isi `values`; konfirmasi dialog jika muncul. */
-async function act(label, button, anchor, values, { dialogShot } = {}) {
-  const r = await js(`__h.submit(${JSON.stringify(button)}, ${JSON.stringify(anchor ?? null)}, ${JSON.stringify(values ?? {})})`);
+async function act(label, button, anchor, values, opts = {}) {
+  for (let i = 0; i < 4; i++) {
+    const m = await actOnce(label, button, anchor, values, opts);
+    if (!m.includes("Koneksi ke database terputus")) return m;
+    console.log(`  (${label}: koneksi terputus, coba lagi)`);
+    await wait(2000);
+    await js("location.reload()");
+    await wait(3500);
+    await js(HELPER);
+  }
+  throw new Error(`${label}: koneksi database terus gagal`);
+}
+async function actOnce(label, button, anchor, values, { dialogShot } = {}) {
+  let r = "";
+  for (let i = 0; i < 4; i++) {
+    r = await js(`__h.submit(${JSON.stringify(button)}, ${JSON.stringify(anchor ?? null)}, ${JSON.stringify(values ?? {})})`);
+    if (r === "ok") break;
+    // Halaman belum termuat sempurna: muat ulang lalu cari form lagi.
+    await js("location.reload()");
+    await wait(3500 + i * 1500);
+    await js(HELPER);
+  }
   if (r !== "ok") throw new Error(`${label}: form "${button}" tidak ditemukan`);
   await wait(600);
   if (await js("!!document.querySelector('dialog[open]')")) {
@@ -146,7 +172,7 @@ async function shot(name, scroll) {
 const link = (re) => js(`(() => { const a=[...document.querySelectorAll('main a')].find(a => ${re}.test(a.closest('tr')?.textContent ?? a.textContent)); return a ? a.getAttribute('href') : null; })()`);
 const mrpLabel = () => js("[...document.querySelectorAll('main button[type=submit]')].map(b => b.textContent.trim()).find(t => t.startsWith('Jalankan MRP'))");
 async function runOps(spkPath, pctSusut, prefix) {
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 10; i++) {
     await go(spkPath);
     const has = await js("!!__h.findForm('Konfirmasi operasi')");
     if (!has) break;
@@ -259,7 +285,7 @@ await shot("20-serial-ditolak", "Serial SN-000003");
 await act("21 scan SN-000001", "Tambah", null, { serial: "SN-000001" });
 await shot("21-serial-masuk", "top");
 await act("22 konfirmasi", "Konfirmasi sales order");
-await act("23a kirim", "Posting pengiriman & goods issue");
+await act("23a kirim", "Posting pengiriman & goods issue", null, { picked: await js("[...document.querySelectorAll('main a')].map(a => a.textContent.trim()).filter(t => /^SN-\\d+$/.test(t)).join('\\n')") });
 await go(so1);
 await act("23b faktur", "Terbitkan faktur");
 await go(so1);
@@ -278,7 +304,7 @@ await go(so2);
 await shot("26-so-pesanan", "top");
 await act("27 konfirmasi", "Konfirmasi sales order");
 await go(so2);
-await act("28 kirim (ditolak)", "Posting pengiriman & goods issue");
+await act("28 kirim (ditolak)", "Posting pengiriman & goods issue", null, { picked: "SN-000008" });
 await shot("28-kirim-ditolak", "baru 0 dari");
 
 await login("ppic");
@@ -299,7 +325,7 @@ await act("31 QC lulus", "Simpan hasil QC", null, { result: "PASS", note: "Sesua
 await login("sales");
 await go(so2);
 await shot("32-produksi-selesai", "Status produksi pesanan");
-await act("32a kirim", "Posting pengiriman & goods issue");
+await act("32a kirim", "Posting pengiriman & goods issue", null, { picked: await js("[...document.querySelectorAll('main a')].map(a => a.textContent.trim()).filter(t => /^SN-\\d+$/.test(t)).join('\\n')") });
 await go(so2);
 await act("32b faktur", "Terbitkan faktur");
 await go(so2);

@@ -18,9 +18,20 @@ export type JLine = { acc: string; d?: number; k?: number };
 /** Posting jurnal berpasangan. Menolak jurnal yang tidak seimbang. */
 export async function postJournal(
   t: Tx,
-  j: { source: string; ref: string; memo: string; int?: string; branch?: string; user?: string; date?: string },
+  j: { source: string; ref: string; memo: string; int?: string; branch?: string; user?: string; date?: string; allowClosed?: boolean },
   lines: JLine[],
 ): Promise<string> {
+  // FR-27: posting ke periode yang sudah ditutup ditolak (kecuali jurnal penutup tahun).
+  if (!j.allowClosed) {
+    const per = await t.one<{ period: string; status: string }>(
+      `select p.period, p.status from period p
+       where p.period = to_char(coalesce($1::date, (now() at time zone 'Asia/Jakarta')::date), 'YYYY-MM')`,
+      [j.date ?? null],
+    );
+    if (per?.status === "CLOSED") {
+      throw new UserError(`Periode ${per.period} sudah ditutup. Buka periode di menu FI › Periode & tutup buku, atau posting ke periode berjalan.`);
+    }
+  }
   const clean = lines
     .map((l) => ({ acc: l.acc, d: Math.round(l.d ?? 0), k: Math.round(l.k ?? 0) }))
     .filter((l) => l.d !== 0 || l.k !== 0);
