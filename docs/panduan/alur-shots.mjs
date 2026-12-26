@@ -187,7 +187,7 @@ async function runOps(spkPath, pctSusut, prefix) {
 
 // ================= TAHAP 1: persiapan =================
 await login("sales");
-await go("/master/harga");
+await go("/sd/harga");
 await act("1 harga", "Simpan harga", null, { key: "AU:75", price: 1225000 });
 await shot("01-harga", "top");
 

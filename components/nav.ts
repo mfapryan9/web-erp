@@ -50,6 +50,7 @@ export const NAV: NavGroup[] = [
     title: "Sales & Distribution",
     owner: "ChokDee",
     items: [
+      { href: "/sd/harga", icon: Tag, label: "Kondisi harga (emas & desain)", tcode: "VK11" },
       { href: "/sd/so", icon: Receipt, label: "Sales order", tcode: "VA01" },
       { href: "/sd/retur", icon: Undo2, label: "Retur penjualan", tcode: "VA01-RE" },
       { href: "/sd/laporan", icon: ChartColumn, label: "Analisis penjualan", tcode: "MCTA" },
@@ -75,7 +76,6 @@ export const NAV: NavGroup[] = [
     title: "Master Data",
     items: [
       { href: "/master/material", icon: Package, label: "Material", tcode: "MM01" },
-      { href: "/master/harga", icon: Tag, label: "Harga emas & perak", tcode: "VK11" },
       { href: "/master/customer", icon: Users, label: "Pelanggan", tcode: "XD01" },
       { href: "/master/vendor", icon: Building2, label: "Vendor", tcode: "XK01" },
       { href: "/master/lokasi", icon: MapPin, label: "Lokasi gudang & toko" },
@@ -93,8 +93,8 @@ export const ROLE_MENU: Record<string, string[]> = {
   GUDANG: ["/", "/audit", "/integrasi", "/mm/*", "/pp/spk", "/sd/so", "/sd/telusur", "/master/material", "/master/lokasi"],
   PPIC: ["/", "/audit", "/integrasi", "/mm/stok", "/mm/mr", "/mm/pr", "/mm/po", "/pp/*", "/master/material"],
   PRODUKSI: ["/", "/audit", "/mm/stok", "/mm/mr", "/pp/bom", "/pp/workcenter", "/pp/spk", "/sd/telusur"],
-  SALES: ["/", "/audit", "/integrasi", "/sd/*", "/mm/stok", "/mm/transfer", "/fi/ar", "/master/harga", "/master/customer"],
-  KEUANGAN: ["/", "/audit", "/integrasi", "/fi/*", "/sd/so", "/sd/laporan", "/sd/telusur", "/mm/po", "/mm/gr", "/master/harga", "/master/customer", "/master/vendor"],
+  SALES: ["/", "/audit", "/integrasi", "/sd/*", "/mm/stok", "/mm/transfer", "/fi/ar", "/master/customer"],
+  KEUANGAN: ["/", "/audit", "/integrasi", "/fi/*", "/sd/so", "/sd/laporan", "/sd/telusur", "/mm/po", "/mm/gr", "/sd/harga", "/master/customer", "/master/vendor"],
 };
 
 export function menuFor(role: string | null | undefined): NavGroup[] {

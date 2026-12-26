@@ -189,7 +189,7 @@
   </ul>
   <p>Karena setiap SPK mencatat lot bahan yang dipakai, sebuah serial bisa ditelusuri sampai ke SPK, lot emas, PO, dan vendornya (menu <b>Riwayat serial FG</b>).</p>
   <h3>4.4 Harga jual otomatis</h3>
-  <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu − diskon</b>Ongkos, harga batu, dan diskon adalah kondisi harga per kode desain (Master › Harga). Contoh tanpa diskon: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram diperbarui di menu Harga emas &amp; perak (VK11).</div>
+  <div class="box"><b>Harga jual = berat × harga per gram (sesuai kadar) + ongkos pembuatan + harga batu − diskon</b>Ongkos, harga batu, dan diskon adalah kondisi harga per kode desain (SD › Kondisi harga). Contoh tanpa diskon: cincin 18K seberat 3,24 g, harga emas 18K Rp1.200.000/g, ongkos Rp300.000, batu Rp75.000 → 3,24 × 1.200.000 + 300.000 + 75.000 = <b>Rp4.263.000</b>. Harga per gram juga diperbarui di menu SD › Kondisi harga (VK11).</div>
   <h3>4.5 Susut dan scrap</h3>
   <p>Di setiap operasi SPK, operator mengisi <b>berat masuk</b>, <b>berat batu yang dipasang</b> (hanya pada operasi pasang batu), <b>berat keluar</b>, dan <b>scrap</b> (serbuk/potongan emas yang masih bisa dikumpulkan).</p>
   <div class="box"><b>Susut = berat masuk + berat batu dipasang − berat keluar − scrap</b>Berat batu diisi pada operasi pasang batu (terisi otomatis dari BOM: karat × 0,2 g). Jika persentase susut melewati toleransi per operasi (toleransi BOM dibagi jumlah operasi produksi), muncul peringatan. Scrap dikembalikan ke gudang sebagai stok <code>SC-SCR-AU750</code>.</div>
@@ -295,6 +295,8 @@
 <div class="section">
   <div class="kicker">Bab 8</div>
   <h2>Modul SD: Sales &amp; Distribution</h2>
+  <h3>8.0 Kondisi harga (VK11/VK12)</h3>
+  <p>Menu <b>SD › Kondisi harga</b>. Harga emas dan perak per gram per kadar diperbarui harian dengan riwayat perubahan; SO memakai harga terbaru. Tabel <b>kondisi harga per kode desain</b> berisi ongkos, harga batu, dan diskon tiap produk. Karena nilainya berubah-ubah, kondisi harga diperlakukan sebagai <b>data transaksi SD</b>, bukan master data.</p>
   <h3>8.1 Sales order (VA01)</h3>
   <div class="shot"><img src="shots/sd_so.png"><div class="cap">Daftar SO dengan tab lokasi penjualan dan form SO baru.</div></div>
   <div class="step"><div class="n">1</div><div><b>Buat SO</b>: pilih pelanggan, lokasi (Toko Pusat / Cabang Surabaya / Event), jenis (ready stock, pesanan khusus, atau <b>quotation</b>). Quotation bernomor <code>QT-</code>, berlaku 14 hari, hanya memuat pesanan khusus, bisa dicetak, lalu <b>dikonversi ke sales order</b> bila pelanggan setuju.</div></div>
@@ -359,7 +361,6 @@
   <table>
     <tr><th style="width:26%">Menu</th><th>Fungsi</th></tr>
     <tr><td>Material (MM01)</td><td>Daftar material dengan tab jenis, dan form material baru dengan kode otomatis. Reorder point bisa diubah langsung di tabel.</td></tr>
-    <tr><td>Harga emas &amp; perak (VK11)</td><td>Harga per gram per kadar dengan riwayat perubahan; SO memakai harga terbaru. Tabel <b>Kondisi harga per kode desain</b> berisi ongkos, harga batu, dan diskon tiap produk.</td></tr>
     <tr><td>Pelanggan (XD01)</td><td>Retail atau reseller, dengan alamat dan telepon. Reseller punya batas kredit dan termin.</td></tr>
     <tr><td>Vendor (XK01)</td><td>Lead time, harga terakhir per material, PO terlambat, dan hutang.</td></tr>
     <tr><td>Lokasi</td><td>Gudang RM, WIP, Gudang FG, Toko Pusat, Cabang Surabaya, Event, dan kode cabang jurnalnya. Form "Lokasi baru" (gudang/manager) untuk menambah cabang atau event; lokasi penjualan baru otomatis muncul di sales order, transfer, dashboard, dan laporan per cabang.</td></tr>
@@ -429,7 +430,7 @@
   <h3>12.2 Pain point ChokDee (P1 – P9)</h3>
   <table>
     <tr><th style="width:42%">Pain point</th><th>Solusi di web</th></tr>
-    <tr><td>P1 Harga dihitung manual</td><td>Harga otomatis saat scan serial (master harga VK11)</td></tr>
+    <tr><td>P1 Harga dihitung manual</td><td>Harga otomatis saat scan serial (kondisi harga VK11)</td></tr>
     <tr><td>P2 Cabang/event tidak bisa input langsung</td><td>Lokasi Cabang Surabaya dan Event di form SO</td></tr>
     <tr><td>P3 Cek stok lewat telepon</td><td>Daftar serial per lokasi saat scan (INT-02), pencarian dokumen</td></tr>
     <tr><td>P4 Penjualan tanpa serial</td><td>Setiap baris SO terikat serial SN-</td></tr>

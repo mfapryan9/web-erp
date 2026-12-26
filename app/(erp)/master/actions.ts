@@ -59,20 +59,6 @@ export async function updateROP(_: ActionState, fd: FormData) {
   });
 }
 
-/** Harga emas/perak harian (VK11/VK12). */
-export async function setPrice(_: ActionState, fd: FormData) {
-  return act(async () => {
-    const s = await requireRole("SALES", "KEUANGAN", "MANAGER");
-    const [metal, kadar] = str(fd.get("key"), "Logam").split(":");
-    const price = num(fd.get("price"), "Harga per gram");
-    return tx(async (t) => {
-      await t.q("insert into price_condition (metal, kadar, price_per_gram, valid_from, created_by) values ($1,$2,$3,$4,$5)", [
-        metal, Number(kadar), price, str(fd.get("valid_from"), "Berlaku mulai"), s.username,
-      ]);
-      return `Harga ${metal} ${kadar}% diperbarui.`;
-    });
-  });
-}
 
 export async function createCustomer(_: ActionState, fd: FormData) {
   return act(async () => {
@@ -140,18 +126,3 @@ export async function createLocation(_: ActionState, fd: FormData) {
   });
 }
 
-/** Kondisi harga per kode desain FG: ongkos, harga batu, diskon (VK11, CR-01, FR-03). */
-export async function setDesignCondition(_: ActionState, fd: FormData) {
-  return act(async () => {
-    await requireRole("SALES", "KEUANGAN", "MANAGER");
-    const id = num(fd.get("id"), "Desain");
-    const ongkos = num(fd.get("ongkos"), "Ongkos", { allowZero: true });
-    const stone = num(fd.get("stone_price"), "Harga batu", { allowZero: true });
-    const discount = num(fd.get("discount"), "Diskon", { allowZero: true });
-    return tx(async (t) => {
-      const m = await t.one<{ code: string }>("update material set ongkos=$2, stone_price=$3, discount=$4 where id=$1 and mtype='FG' returning code", [id, ongkos, stone, discount]);
-      if (!m) throw new UserError("Desain tidak ditemukan.");
-      return `Kondisi harga ${m.code} disimpan.`;
-    });
-  });
-}

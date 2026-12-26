@@ -101,7 +101,7 @@ export async function pricePerGram(t: Tx, metal: string | null, kadar: number | 
      order by valid_from desc, id desc limit 1`,
     [metal, kadar],
   );
-  if (!r) throw new UserError(`Harga ${metal} kadar ${kadar}% belum diisi di master harga.`);
+  if (!r) throw new UserError(`Harga ${metal} kadar ${kadar}% belum diisi di menu SD › Kondisi harga.`);
   return Number(r.price_per_gram);
 }
 
