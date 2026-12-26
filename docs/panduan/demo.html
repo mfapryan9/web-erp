@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Naskah Demo Integrasi Web ERP PT Megah Abadi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  table.lt td.hs { width: 52mm; color: #1f5f40; font-style: italic; }
+  .timer { float: right; font-size: 9pt; font-weight: 700; color: #1f8a5c; background: #e8f3ec; border-radius: 1mm; padding: .6mm 2mm; }
+  .win { display: inline-block; font-size: 7.6pt; font-weight: 700; border-radius: 1mm; padding: .2mm 1.4mm; margin-left: 1mm; color: #fff; }
+  .w1 { background: #257de0; } .w2 { background: #f47230; } .w3 { background: #6a3d9a; }
+  .say { border-left: 1.2mm solid #a6e03a; background: #f2f5f1; padding: 2mm 3mm; margin: 2mm 0 3mm; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="top">Naskah Demo · Prototype ERP</div>
+  <div class="brand"><span>M</span>PT Megah Abadi</div>
+  <h1>Naskah Demo<br>Integrasi SD · FI · MM · PP</h1>
+  <div class="sub"><b>Versi 5 menit</b> untuk presentasi singkat, dan versi lengkap 20 menit dalam empat babak. Satu pesanan pelanggan bergerak dari toko ke produksi, gudang, dan keuangan, lalu semua jejak integrasinya ditunjukkan di akhir.</div>
+  <div class="mods">
+    <div><b>1</b><span>Penjualan ready stock<br>SD → MM → FI</span></div>
+    <div><b>2</b><span>Pesanan khusus<br>SD → PP → MM → FI</span></div>
+    <div><b>3</b><span>Pengadaan bahan<br>MM → FI</span></div>
+    <div><b>4</b><span>Bukti integrasi<br>log, jurnal, laporan</span></div>
+  </div>
+  <div class="meta">
+    Alamat web: <b>https://erpchookdeexjapunda.vercel.app</b> · Password semua akun: <b>megah123</b><br>
+    Pendamping: "Alur Penggunaan Web ERP" (47 langkah lengkap) dan "Panduan Web ERP" (penjelasan menu dan hak akses).<br>
+    Versi: {{TANGGAL}}
+  </div>
+</div>
+
+<!-- ===== Persiapan ===== -->
+<div class="section">
+  <div class="kicker">10 menit sebelum demo</div>
+  <h2>Persiapan</h2>
+  <p class="lead">Supaya tidak bolak-balik keluar-masuk akun, buka <b>tiga jendela browser</b> yang sesinya terpisah. Setiap langkah di naskah diberi label jendela yang dipakai.</p>
+  <table>
+    <tr><th style="width:24%">Jendela</th><th style="width:30%">Cara membuka</th><th>Akun yang login</th></tr>
+    <tr><td><span class="win w1">J1</span> Toko</td><td>Edge biasa</td><td><code>sales</code> sepanjang demo</td></tr>
+    <tr><td><span class="win w2">J2</span> Pabrik &amp; gudang</td><td>Edge InPrivate (Ctrl+Shift+N)</td><td>Ganti sesuai langkah: <code>ppic</code>, <code>produksi</code>, <code>gudang</code>, <code>purchasing</code></td></tr>
+    <tr><td><span class="win w3">J3</span> Kantor</td><td>Chrome atau Firefox</td><td><code>manager</code>, lalu <code>keuangan</code></td></tr>
+  </table>
+  <div class="box">
+    <b>Checklist</b>
+    <ul style="margin:1mm 0 0">
+      <li>Login ketiga jendela lebih dulu, dan buka menu yang dipakai di langkah pertama tiap jendela.</li>
+      <li>Di <span class="win w3">J3</span> buka juga tab kedua: <b>Ringkasan › Log integrasi</b>. Tab ini di-refresh setiap kali naskah menulis "tunjukkan log".</li>
+      <li>Tutup notifikasi lain dan perbesar tampilan browser ke 110–125% agar terbaca di proyektor.</li>
+      <li><b>Jangan latihan di web online.</b> Setiap transaksi benar-benar tersimpan: serial yang sudah terjual tidak bisa dijual lagi, PR yang sudah disetujui tidak bisa disetujui lagi. Kalau sudah terlanjur latihan, pakai tabel pengganti di halaman terakhir.</li>
+      <li>Nomor dokumen (SO-, DO-, INV-, SPK-, JV-) dibuat otomatis, jadi bisa berbeda dari contoh di naskah. Itu normal.</li>
+    </ul>
+  </div>
+
+  <h3>Peta integrasi yang akan ditunjukkan</h3>
+  <table>
+    <tr><th style="width:12%">Kode</th><th style="width:15%">Arah</th><th>Terjadi saat</th><th style="width:12%">Babak</th></tr>
+    <tr><td><span class="tag">INT-01</span></td><td>SD → PP</td><td>SO pesanan khusus dikonfirmasi, menjadi demand MRP</td><td>2</td></tr>
+    <tr><td><span class="tag">INT-02</span></td><td>MM → SD</td><td>Serial di-scan di SO: stok dan lokasinya dicek</td><td>1, 2</td></tr>
+    <tr><td><span class="tag">INT-03</span></td><td>PP → SD</td><td>Status SPK (released, selesai) tampil di halaman SO</td><td>2</td></tr>
+    <tr><td><span class="tag">INT-04</span></td><td>SD → MM</td><td>Goods issue saat pengiriman: stok serial keluar</td><td>1, 2</td></tr>
+    <tr><td><span class="tag">INT-05</span></td><td>SD → MM</td><td>Permintaan transfer stok ke cabang</td><td>4</td></tr>
+    <tr><td><span class="tag">INT-06</span></td><td>MM → FI</td><td>Nilai persediaan berubah (GR, issue material)</td><td>2, 3</td></tr>
+    <tr><td><span class="tag">INT-07</span></td><td>MM → FI</td><td>PO dan GR untuk 3-way match tagihan vendor</td><td>3</td></tr>
+    <tr><td><span class="tag">INT-08</span></td><td>PP → FI</td><td>SPK ditutup: biaya material, susut, dan konversi</td><td>2</td></tr>
+    <tr><td><span class="tag">SD-FI</span></td><td>internal</td><td>Faktur → jurnal piutang &amp; pendapatan; goods issue → jurnal HPP; pembayaran → jurnal kas</td><td>1, 2</td></tr>
+  </table>
+</div>
+
+<!-- ===== Versi 5 menit ===== -->
+<div class="section">
+  <div class="kicker">Presentasi singkat</div>
+  <h2>Versi 5 menit</h2>
+  <p class="lead">Fokusnya satu pesan: <b>data diinput sekali di toko, lalu MM, PP, dan FI langsung bekerja dari data yang sama</b>. Agar cepat, jendela <span class="win w2">J2</span> memakai akun <code>admin</code> sehingga tidak perlu ganti login antara PPIC dan gudang.</p>
+  <table>
+    <tr><th style="width:24%">Jendela</th><th>Login sebelum mulai, dan menu yang sudah dibuka</th></tr>
+    <tr><td><span class="win w1">J1</span> Edge biasa</td><td><code>sales</code> · SD › Sales order</td></tr>
+    <tr><td><span class="win w2">J2</span> Edge InPrivate</td><td><code>admin</code> · PP › Forecast, MPS &amp; MRP</td></tr>
+    <tr><td><span class="win w3">J3</span> Chrome</td><td><code>keuangan</code> · tab 1 Ringkasan › Log integrasi, tab 2 FI › Jurnal umum</td></tr>
+  </table>
+
+  <table class="lt">
+    <tr><th>Waktu</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">0:00</td><td class="ak"><span class="win w3">J3</span></td><td class="mn">Log integrasi</td><td>Tunjukkan kotak INT-01 sampai INT-08 yang masih kosong.</td><td class="hs">"Satu web untuk SD, FI, MM, dan PP dengan satu basis data. Setiap pertukaran data antarmodul tercatat di sini."</td></tr>
+    <tr><td class="no">0:30</td><td class="ak"><span class="win w1">J1</span></td><td class="mn">SD › Sales order</td><td><b>Pelanggan Umum</b>, Toko Pusat, Ready stock → <b>Buat &amp; isi barang</b>. Scan <code>SN-000003</code> → ditolak. Scan <code>SN-000001</code> → masuk Rp4.263.000. <span class="tag">INT-02</span></td><td class="hs">"Scan serial mengecek stok di MM: serial yang ada di cabang lain ditolak, yang benar langsung keluar harganya."</td></tr>
+    <tr><td class="no">1:15</td><td class="ak"><span class="win w1">J1</span></td><td class="mn">SO detail</td><td><b>Konfirmasi</b> → picking <code>SN-000001</code> → <b>Posting pengiriman &amp; goods issue</b> → <b>Terbitkan faktur</b>. <span class="tag">INT-04</span> <span class="tag">SD-FI</span></td><td class="hs">"Pengiriman mengurangi stok MM, faktur membentuk jurnal di FI."</td></tr>
+    <tr><td class="no">2:00</td><td class="ak"><span class="win w1">J1</span></td><td class="mn">SD › Sales order</td><td><b>Toko Emas Sinar Jaya</b>, Toko Pusat, <b>Pesanan khusus</b>, janji selesai 14 hari → <b>Buat</b>. Pilih <b>Gelang Rantai 18K</b> qty 1 → <b>Tambah pesanan</b> → <b>Konfirmasi</b>. <span class="tag">INT-01</span></td><td class="hs">"Barang yang belum ada stoknya otomatis menjadi permintaan produksi di PP."</td></tr>
+    <tr><td class="no">2:45</td><td class="ak"><span class="win w2">J2</span></td><td class="mn">PP › Forecast, MPS &amp; MRP, lalu PP › SPK</td><td><b>Jalankan MRP</b> → buka SPK gelang (bertanda nomor SO) → <b>Release SPK &amp; issue material</b>. <span class="tag">INT-06</span> <span class="tag">INT-03</span></td><td class="hs">"MRP membuat SPK dari pesanan toko. Saat release, emas keluar FIFO dari gudang ke WIP dan nilainya tercatat di FI."</td></tr>
+    <tr><td class="no">3:30</td><td class="ak"><span class="win w1">J1</span></td><td class="mn">SO detail (refresh)</td><td>Tunjukkan tabel <b>status produksi</b>: SPK Released.</td><td class="hs">"Toko langsung tahu status pesanannya tanpa menelepon pabrik."</td></tr>
+    <tr><td class="no">3:50</td><td class="ak"><span class="win w3">J3</span></td><td class="mn">Log integrasi, lalu Jurnal umum</td><td>Refresh log: INT-01, 02, 03, 04, 06 terisi; buka satu data JSON. Pindah ke Jurnal umum, klik tab SD lalu PP.</td><td class="hs">"Semua jurnal ini otomatis dari transaksi tadi, lengkap dengan kode integrasi dan dokumen sumbernya. Keuangan tidak mengetik ulang."</td></tr>
+    <tr><td class="no">4:30</td><td class="ak"><span class="win w3">J3</span></td><td class="mn">FI › Bagan akun &amp; saldo</td><td>Tunjukkan label <b>Seimbang</b>.</td><td class="hs">"Debit sama dengan kredit. Setelah produksi selesai, biaya dan susut SPK juga otomatis masuk ke FI lewat INT-08."</td></tr>
+  </table>
+  <div class="say">Kalimat penutup (5:00): "Satu pesanan diinput sekali di toko, lalu PP, MM, dan FI bekerja dari data yang sama, dan setiap angka bisa ditelusuri ke dokumen asalnya."</div>
+  <div class="box"><b>Supaya pas 5 menit</b>Bagian produksi (konfirmasi operasi dan QC) sengaja dilewati karena paling lama. Kalau ditanya, jawab bahwa setiap operasi mencatat berat masuk/keluar dan susut, lalu QC menutup SPK dan mengirim biaya ke FI. Kalau penguji ingin melihatnya, lanjutkan dengan langkah 15–17 di versi lengkap.</div>
+  <div class="shots">
+    <figure><img src="shots/alur/21-serial-masuk.jpg"><figcaption><b>0:30</b> · Serial masuk dengan harga otomatis</figcaption></figure>
+    <figure><img src="shots/alur/45-integrasi.jpg"><figcaption><b>3:50</b> · Log integrasi terisi</figcaption></figure>
+  </div>
+</div>
+
+<!-- ===== Pembukaan + Babak 1 ===== -->
+<div class="section">
+  <div class="kicker">Menit 0–5</div>
+  <h2>Versi lengkap 20 menit · Pembukaan dan Babak 1: penjualan ready stock</h2>
+
+  <div class="phase"><span class="pn">0</span><h3>Pembukaan</h3><span class="ps"><span class="timer">1 menit</span></span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">0a</td><td class="ak"><span class="win w3">J3</span> manager</td><td class="mn">Dashboard</td><td>Tunjukkan sidebar empat modul dan kartu ringkasan.</td><td class="hs">"Ini satu web ERP untuk empat modul: SD dan FI dari ChokDee, MM dan PP dari JAPUNDA, dengan satu basis data."</td></tr>
+    <tr><td class="no">0b</td><td class="ak"><span class="win w3">J3</span> manager</td><td class="mn">Ringkasan › Log integrasi</td><td>Tunjukkan kotak INT-01 sampai INT-08 yang masih kosong.</td><td class="hs">"Semua pertukaran data antarmodul akan tercatat di sini. Kita lihat terisi satu per satu."</td></tr>
+  </table>
+
+  <div class="phase"><span class="pn">1</span><h3>Penjualan ready stock di toko pusat</h3><span class="ps">SD → MM → FI <span class="timer">4 menit</span></span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">1</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SD › Kondisi harga</td><td>Tunjukkan harga emas 18K Rp1.200.000/g dan tabel kondisi per desain (ongkos, batu, diskon).</td><td class="hs">"Harga jual tidak diketik manual: berat × harga per gram + ongkos + batu − diskon."</td></tr>
+    <tr><td class="no">2</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SD › Sales order</td><td>Form kanan: <b>Pelanggan Umum</b>, lokasi <b>Toko Pusat</b>, jenis <b>Ready stock</b> → <b>Buat &amp; isi barang</b>.</td><td class="hs">"Kasir membuat sales order."</td></tr>
+    <tr><td class="no">3</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td>Scan / ketik <code>SN-000003</code> → <b>Tambah</b>. Muncul pesan merah. <span class="tag">INT-02</span></td><td class="hs">"Sistem mengecek stok ke MM: serial ini ada di Cabang Surabaya, bukan di toko ini, jadi ditolak."</td></tr>
+    <tr><td class="no">4</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td>Scan <code>SN-000001</code> → <b>Tambah</b>. Harga muncul <b>Rp4.263.000</b> (3,24 g × 1.200.000 + 300.000 + 75.000).</td><td class="hs">"Serial yang benar langsung masuk dengan harga otomatis."</td></tr>
+    <tr><td class="no">5</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td><b>Konfirmasi sales order</b>. Lalu di kolom <i>Scan serial saat picking</i> isi <code>SN-000001</code> → <b>Posting pengiriman &amp; goods issue</b> → <b>Terbitkan faktur</b>. <span class="tag">INT-04</span> <span class="tag">SD-FI</span></td><td class="hs">"Pengiriman mengurangi stok di MM, dan faktur langsung membentuk jurnal di FI tanpa input ulang."</td></tr>
+    <tr><td class="no">6</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td>Metode <b>Tunai</b>, jumlah penuh → <b>Terima pembayaran</b>. Bar progres hijau semua. Tunjukkan tombol <b>Cetak faktur</b>.</td><td class="hs">"Satu transaksi toko selesai: order, kirim, faktur, lunas."</td></tr>
+    <tr><td class="no">7</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Jurnal umum, tab SD</td><td>Login <code>keuangan</code> di J3. Tunjukkan tiga jurnal baru: HPP, piutang &amp; pendapatan, kas.</td><td class="hs">"Bagian keuangan tidak mengetik apa pun, tetapi jurnalnya sudah ada lengkap dengan nomor dokumen sumber."</td></tr>
+  </table>
+  <div class="shots">
+    <figure><img src="shots/alur/20-serial-ditolak.jpg"><figcaption><b>Langkah 3</b> · Serial di lokasi lain ditolak (cek stok INT-02)</figcaption></figure>
+    <figure><img src="shots/alur/21-serial-masuk.jpg"><figcaption><b>Langkah 4</b> · Serial masuk dengan harga otomatis</figcaption></figure>
+    <figure><img src="shots/alur/24-lunas.jpg"><figcaption><b>Langkah 6</b> · SO lunas, bar progres hijau</figcaption></figure>
+    <figure><img src="shots/alur/39-jurnal.jpg"><figcaption><b>Langkah 7</b> · Jurnal otomatis di FI</figcaption></figure>
+  </div>
+</div>
+
+<!-- ===== Babak 2 ===== -->
+<div class="section">
+  <div class="kicker">Menit 5–13 · inti demo</div>
+  <h2>Babak 2: pesanan khusus reseller</h2>
+  <p class="lead">Babak ini menunjukkan keempat modul bekerja dalam satu pesanan: toko menerima order, PP merencanakan dan memproduksi, MM mengeluarkan bahan, dan FI mencatat biaya sampai piutang.</p>
+
+  <div class="phase"><span class="pn">2</span><h3>Dari order toko sampai barang jadi</h3><span class="ps">SD → PP → MM → FI <span class="timer">8 menit</span></span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">8</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SD › Sales order</td><td><b>Toko Emas Sinar Jaya</b> (reseller), <b>Toko Pusat</b>, jenis <b>Pesanan khusus</b>, isi janji selesai 14 hari lagi → <b>Buat</b>.</td><td class="hs">"Reseller memesan gelang yang belum ada stoknya."</td></tr>
+    <tr><td class="no">9</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td>Scan <code>SN-000008</code> (anting ruby). Di <i>Pesanan khusus</i> pilih <b>Gelang Rantai 18K</b>, qty 1 → <b>Tambah pesanan</b>.</td><td class="hs">"Satu barang dari stok, satu harus diproduksi. Harga gelang masih estimasi dari berat BOM."</td></tr>
+    <tr><td class="no">10</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td><b>Konfirmasi sales order</b>. <span class="tag">INT-01</span></td><td class="hs">"Batas kredit reseller dicek, lalu pesanan gelang otomatis dikirim ke PP sebagai demand."</td></tr>
+    <tr><td class="no">11</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail</td><td>Isi picking <code>SN-000008</code> → coba <b>Posting pengiriman</b>. Muncul pesan merah.</td><td class="hs">"Kontrol: barang belum bisa dikirim karena gelang belum selesai diproduksi."</td></tr>
+    <tr><td class="no">12</td><td class="ak"><span class="win w2">J2</span> ppic</td><td class="mn">PP › Forecast, MPS &amp; MRP</td><td>Klik <b>Jalankan MRP</b>.</td><td class="hs">"PPIC tidak menerima order lewat WhatsApp: demand dari toko sudah ada, MRP langsung membuat SPK bertanda nomor SO."</td></tr>
+    <tr><td class="no">13</td><td class="ak"><span class="win w2">J2</span> ppic</td><td class="mn">PP › SPK, tab Planned</td><td>Buka SPK gelang (ada nomor SO-nya). Tunjukkan tabel kebutuhan material "cukup" → <b>Release SPK &amp; issue material</b>. <span class="tag">INT-06</span> <span class="tag">INT-03</span></td><td class="hs">"Emas dikeluarkan dari gudang secara FIFO ke WIP, nilainya ikut tercatat di FI."</td></tr>
+    <tr><td class="no">14</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail (refresh)</td><td>Tunjukkan tabel <b>status produksi</b>: SPK berstatus Released.</td><td class="hs">"Toko bisa menjawab pelanggan tanpa telepon ke pabrik."</td></tr>
+    <tr><td class="no">15</td><td class="ak"><span class="win w2">J2</span> produksi</td><td class="mn">SPK detail</td><td>Logout, login <code>produksi</code>, buka SPK gelang. Konfirmasi <b>Lilin, Cor, Rakit, Poles</b>: berat masuk terisi otomatis; isi berat keluar ±0,05 g lebih kecil dan scrap <code>0,02</code>.</td><td class="hs">"Setiap operasi mencatat berat. Susut emas dihitung otomatis, dan sistem memberi peringatan bila melewati toleransi."</td></tr>
+    <tr><td class="no">16</td><td class="ak"><span class="win w2">J2</span> produksi</td><td class="mn">SPK detail</td><td>QC pilih <b>Lulus</b> → simpan. <span class="tag">INT-08</span> <span class="tag">INT-03</span></td><td class="hs">"Gelang mendapat serial baru di gudang FG, SPK ditutup, dan biaya material, susut, serta ongkos kerja dikirim ke FI."</td></tr>
+    <tr><td class="no">17</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">SO detail (refresh)</td><td>Picking <code>SN-000008</code> → <b>Posting pengiriman &amp; goods issue</b> → <b>Terbitkan faktur</b>. <span class="tag">INT-04</span> <span class="tag">SD-FI</span></td><td class="hs">"Serial gelang diambil otomatis dari SPK. Harganya dihitung ulang dari berat aktual. Faktur reseller jatuh tempo 30 hari."</td></tr>
+    <tr><td class="no">18</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Piutang (AR)</td><td>Pada faktur reseller pilih <b>Transfer</b>, isi <code>5000000</code> → <b>Clearing</b>. Tunjukkan umur piutang.</td><td class="hs">"Pembayaran sebagian langsung mengurangi sisa piutang."</td></tr>
+  </table>
+  <div class="shots">
+    <figure><img src="shots/alur/26-so-pesanan.jpg"><figcaption><b>Langkah 9</b> · SO berisi satu serial dan satu pesanan khusus</figcaption></figure>
+    <figure><img src="shots/alur/28-kirim-ditolak.jpg"><figcaption><b>Langkah 11</b> · Pengiriman ditolak karena produksi belum selesai</figcaption></figure>
+    <figure><img src="shots/alur/30-status-produksi.jpg"><figcaption><b>Langkah 14</b> · Status SPK tampil di halaman SO (INT-03)</figcaption></figure>
+    <figure><img src="shots/alur/32-produksi-selesai.jpg"><figcaption><b>Langkah 16</b> · SPK selesai, gelang mendapat serial baru</figcaption></figure>
+  </div>
+</div>
+
+<!-- ===== Babak 3 ===== -->
+<div class="section">
+  <div class="kicker">Menit 13–17</div>
+  <h2>Babak 3: pengadaan bahan</h2>
+
+  <div class="phase"><span class="pn">3</span><h3>Dari permintaan pembelian sampai hutang dibayar</h3><span class="ps">MM → FI <span class="timer">4 menit</span></span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">19</td><td class="ak"><span class="win w1">J1</span> sales</td><td class="mn">MM › Purchase requisition</td><td>Klik <b>Setujui</b> pada PR-0001. Muncul pesan merah.</td><td class="hs">"Hak akses dibatasi per peran: sales tidak bisa menyetujui pembelian."</td></tr>
+    <tr><td class="no">20</td><td class="ak"><span class="win w3">J3</span> manager</td><td class="mn">MM › Purchase requisition</td><td>Login <code>manager</code>. PR-0001 (batu ruby 50 pcs) → <b>Setujui</b>.</td><td class="hs">"Manager menyetujui; antrean di lonceng berkurang."</td></tr>
+    <tr><td class="no">21</td><td class="ak"><span class="win w2">J2</span> purchasing</td><td class="mn">MM › Purchase requisition</td><td>Login <code>purchasing</code>. Pilih vendor <b>CV Permata Nusantara</b> (harga terakhir tampil) → <b>Terbitkan PO</b>.</td><td class="hs">"PO terbit dari PR yang sudah disetujui."</td></tr>
+    <tr><td class="no">22</td><td class="ak"><span class="win w2">J2</span> gudang</td><td class="mn">MM › Goods receipt &amp; QC</td><td>Login <code>gudang</code>. Pada <b>PO-0001</b> (emas 24K) isi berat <code>100</code>, QC <b>Lulus</b> → <b>Posting GR</b>. <span class="tag">INT-06</span> <span class="tag">INT-07</span></td><td class="hs">"Barang diterima menjadi lot baru, dan jurnal persediaan langsung terbentuk di FI."</td></tr>
+    <tr><td class="no">23</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Hutang &amp; 3-way match</td><td>Login <code>keuangan</code>. Pada GR PO-0001 isi no. tagihan <code>INV-LMS-881</code>, nilai <code>136500000</code> → <b>Cocokkan &amp; posting</b>. Muncul pesan merah. Ulangi dengan <code>130000000</code>.</td><td class="hs">"3-way match: PO × GR dibandingkan dengan tagihan. Selisih 5% ditahan; yang sesuai tercatat sebagai hutang."</td></tr>
+    <tr><td class="no">24</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Hutang &amp; 3-way match</td><td>Di tabel tagihan vendor klik <b>Bayar</b> → konfirmasi.</td><td class="hs">"Hutang lunas, jurnal bank terbentuk."</td></tr>
+  </table>
+  <div class="shots">
+    <figure><img src="shots/alur/08-gr-lulus.jpg"><figcaption><b>Langkah 22</b> · GR lulus QC menjadi lot baru</figcaption></figure>
+    <figure><img src="shots/alur/09-3way-ditahan.jpg"><figcaption><b>Langkah 23</b> · Tagihan dengan selisih di atas 1% ditahan</figcaption></figure>
+  </div>
+</div>
+
+<!-- ===== Babak 4 ===== -->
+<div class="section">
+  <div class="kicker">Menit 17–20 · penutup</div>
+  <h2>Babak 4: bukti integrasi</h2>
+
+  <div class="phase"><span class="pn">4</span><h3>Semua jejak dalam satu tempat</h3><span class="ps"><span class="timer">3 menit</span></span></div>
+  <table class="lt">
+    <tr><th>No</th><th>Jendela</th><th>Menu</th><th>Yang dilakukan</th><th>Yang diucapkan</th></tr>
+    <tr><td class="no">25</td><td class="ak"><span class="win w1">J1</span> sales, lalu <span class="win w2">J2</span> gudang</td><td class="mn">MM › Transfer stok</td><td>Sales: Cincin Solitaire 1 pcs, dari Gudang Barang Jadi ke Cabang Surabaya → <b>Kirim permintaan</b>. Gudang: <b>Jalankan transfer</b>. <span class="tag">INT-05</span></td><td class="hs">"Toko meminta stok, gudang memindahkan. Ini melengkapi delapan integrasi."</td></tr>
+    <tr><td class="no">26</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">Ringkasan › Log integrasi</td><td>Refresh. Klik kotak INT-01 sampai INT-08 satu per satu; buka salah satu data JSON.</td><td class="hs">"Kedelapan antarmuka sudah terisi dari demo tadi, lengkap dengan data yang dikirim."</td></tr>
+    <tr><td class="no">27</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Jurnal umum</td><td>Klik tab SD, MM, PP bergantian.</td><td class="hs">"Semua jurnal ini otomatis, masing-masing dengan kode integrasi dan dokumen sumbernya."</td></tr>
+    <tr><td class="no">28</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">FI › Bagan akun &amp; saldo, lalu Neraca &amp; laba rugi</td><td>Tunjukkan label <b>Seimbang</b>, lalu laba rugi dan neraca per lokasi.</td><td class="hs">"Debit sama dengan kredit, dan laporan keuangan langsung tersedia per pusat, cabang, dan event."</td></tr>
+    <tr><td class="no">29</td><td class="ak"><span class="win w3">J3</span> keuangan</td><td class="mn">Kolom pencarian</td><td>Ketik serial gelang dari langkah 16 → Enter.</td><td class="hs">"Satu serial bisa ditelusuri penuh: PO dan vendor emasnya, lot, SPK, susut, SO, faktur, sampai pembayaran. Ini inti integrasinya."</td></tr>
+    <tr><td class="no">30</td><td class="ak"><span class="win w3">J3</span> manager</td><td class="mn">Dashboard</td><td>Tunjukkan pipeline SO, grafik penjualan, dan timeline aktivitas yang terisi transaksi demo.</td><td class="hs">"Manajemen melihat semuanya di satu layar."</td></tr>
+  </table>
+  <div class="shots">
+    <figure><img src="shots/alur/45-integrasi.jpg"><figcaption><b>Langkah 26</b> · Log integrasi INT-01 sampai INT-08</figcaption></figure>
+    <figure><img src="shots/alur/47-jejak-gelang.jpg"><figcaption><b>Langkah 29</b> · Jejak lengkap satu serial gelang</figcaption></figure>
+  </div>
+  <div class="say">Kalimat penutup: "Satu pesanan diinput sekali di toko, lalu PP, MM, dan FI bekerja dari data yang sama. Tidak ada rekap manual, dan setiap angka bisa ditelusuri ke dokumen asalnya."</div>
+</div>
+
+<!-- ===== Cadangan ===== -->
+<div class="section">
+  <div class="kicker">Jika waktu tersisa atau ada pertanyaan</div>
+  <h2>Fitur tambahan dan rencana cadangan</h2>
+  <h3>Fitur tambahan (masing-masing ±1 menit)</h3>
+  <table>
+    <tr><th style="width:28%">Fitur</th><th style="width:28%">Menu</th><th>Yang ditunjukkan</th></tr>
+    <tr><td>Menu per peran</td><td>Login akun mana pun</td><td>Sidebar <code>produksi</code> hanya berisi menu produksi; <code>keuangan</code> hanya menu FI dan pendukungnya.</td></tr>
+    <tr><td>Quotation</td><td>SD › Sales order, jenis Quotation</td><td>Nomor QT-, berlaku 14 hari, cetak penawaran, lalu <b>Konversi ke sales order</b>.</td></tr>
+    <tr><td>Kas &amp; bank</td><td>FI › Kas, bank &amp; rekonsiliasi</td><td>Saldo per lokasi, kas keluar event, unggah mutasi bank lalu dicocokkan otomatis.</td></tr>
+    <tr><td>Pengingat tagihan</td><td>FI › Piutang (AR)</td><td>Faktur lewat jatuh tempo → <b>Kirim pengingat</b> → surat siap cetak.</td></tr>
+    <tr><td>QC tolak</td><td>SPK detail, QC pilih Tolak</td><td>Produk gagal dilebur menjadi lot scrap; kerugian dijurnal; pesanan pelanggan mendapat SPK pengganti.</td></tr>
+    <tr><td>Audit trail</td><td>Ringkasan › Audit trail</td><td>Siapa melakukan transaksi apa, kapan, dari halaman mana.</td></tr>
+  </table>
+
+  <h3>Jika ada kendala</h3>
+  <table>
+    <tr><th style="width:34%">Kendala</th><th>Yang dilakukan</th></tr>
+    <tr><td>Pesan "Koneksi ke database terputus"</td><td>Tunggu 2–3 detik, klik tombol yang sama lagi. Data belum tersimpan, jadi aman diulang.</td></tr>
+    <tr><td>Pesan merah yang tidak ada di naskah</td><td>Baca alasannya keras-keras; biasanya salah akun atau salah isian. Pesan seperti ini justru menunjukkan kontrol sistem.</td></tr>
+    <tr><td><code>SN-000001</code> sudah terjual (pernah latihan)</td><td>Pakai <code>SN-000002</code> (cincin solitaire, Toko Pusat).</td></tr>
+    <tr><td><code>SN-000008</code> sudah terjual</td><td>Pakai <code>SN-000009</code> (anting ruby), atau lewati baris anting dan langsung pesan gelang.</td></tr>
+    <tr><td>PR-0001 / PO-0001 sudah diproses</td><td>Di Babak 3, tunjukkan dokumen yang sudah ada lewat kolom pencarian (ketik <code>PO-0001</code>) dan jelaskan alurnya dari jurnal di FI.</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

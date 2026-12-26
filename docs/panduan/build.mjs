@@ -203,3 +203,4 @@ function buildPdf(template, pdfName) {
 
 buildPdf("template.html", "Panduan-Web-ERP.pdf");
 buildPdf("alur.html", "Alur-Penggunaan-Web-ERP.pdf");
+buildPdf("demo.html", "Naskah-Demo-Integrasi.pdf");

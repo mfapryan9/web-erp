@@ -20,7 +20,7 @@ export default async function IntegrasiPage({ searchParams }: PageProps<"/integr
     <>
       <PageHeader
         title="Log integrasi antarmodul"
-        desc="Setiap transaksi pemicu mencatat kode antarmuka, arah, dan data yang dipertukarkan. MM–PP dan SD–FI berbagi basis data; INT-02 dan INT-03 juga tersedia sebagai REST API JSON."
+        desc="Setiap transaksi pemicu mencatat kode antarmuka, arah, dan data yang dipertukarkan. Keempat modul (SD, FI, MM, PP) berbagi satu basis data; INT-02, INT-03, dan log integrasi juga tersedia sebagai REST API JSON."
       >
         <a href="/api/int/stok-fg" className="btn" target="_blank">GET /api/int/stok-fg</a>
         <a href="/api/int/spk-status" className="btn" target="_blank">GET /api/int/spk-status</a>
